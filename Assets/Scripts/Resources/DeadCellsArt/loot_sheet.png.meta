@@ -1,0 +1,2109 @@
+fileFormatVersion: 2
+guid: f28d5659ebf73af4185b82201293ae42
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2989522492783905230
+    second: loot_sheet_0
+  - first:
+      213: 1643220431088616176
+    second: loot_sheet_1
+  - first:
+      213: 7961998898704297770
+    second: loot_sheet_2
+  - first:
+      213: -3242555364890009561
+    second: loot_sheet_3
+  - first:
+      213: -3594639153160497952
+    second: loot_sheet_4
+  - first:
+      213: -423340380815456544
+    second: loot_sheet_5
+  - first:
+      213: -1249320973059438027
+    second: loot_sheet_6
+  - first:
+      213: 6159559422300752634
+    second: loot_sheet_7
+  - first:
+      213: 7477460440159204674
+    second: loot_sheet_8
+  - first:
+      213: -5979622948599661460
+    second: loot_sheet_9
+  - first:
+      213: 4374246479389242830
+    second: loot_sheet_10
+  - first:
+      213: -4942324651582703418
+    second: loot_sheet_11
+  - first:
+      213: 7725075267175281590
+    second: loot_sheet_12
+  - first:
+      213: 1848568510554642016
+    second: loot_sheet_13
+  - first:
+      213: -7324779412024529252
+    second: loot_sheet_14
+  - first:
+      213: 7538238587767387309
+    second: loot_sheet_15
+  - first:
+      213: -3379231819097450316
+    second: loot_sheet_16
+  - first:
+      213: -7968841929601331930
+    second: loot_sheet_17
+  - first:
+      213: 7602879397795809055
+    second: loot_sheet_18
+  - first:
+      213: 6846037801113886481
+    second: loot_sheet_19
+  - first:
+      213: -4363218771383662496
+    second: loot_sheet_20
+  - first:
+      213: 1080226813901215357
+    second: loot_sheet_21
+  - first:
+      213: 1767081207047985816
+    second: loot_sheet_22
+  - first:
+      213: -5424143391055090341
+    second: loot_sheet_23
+  - first:
+      213: -8494621501960608565
+    second: loot_sheet_24
+  - first:
+      213: -1324406084848161495
+    second: loot_sheet_25
+  - first:
+      213: -6392784996080242495
+    second: loot_sheet_26
+  - first:
+      213: -7275659929177561871
+    second: loot_sheet_27
+  - first:
+      213: 2038387517181783479
+    second: loot_sheet_28
+  - first:
+      213: 8962562808821596280
+    second: loot_sheet_29
+  - first:
+      213: 1165815109351959480
+    second: loot_sheet_30
+  - first:
+      213: -1757962521493445039
+    second: loot_sheet_31
+  - first:
+      213: 317783895027495332
+    second: loot_sheet_32
+  - first:
+      213: 3207333050669989519
+    second: loot_sheet_33
+  - first:
+      213: 7191378533994552768
+    second: loot_sheet_34
+  - first:
+      213: 8468675711180892910
+    second: loot_sheet_35
+  - first:
+      213: -2172071035593117019
+    second: loot_sheet_36
+  - first:
+      213: -985705978513067860
+    second: loot_sheet_37
+  - first:
+      213: 5300832783420631722
+    second: loot_sheet_38
+  - first:
+      213: -8447697538230308293
+    second: loot_sheet_39
+  - first:
+      213: 4737653323953004428
+    second: loot_sheet_40
+  - first:
+      213: 4387062217676051056
+    second: loot_sheet_41
+  - first:
+      213: -1959600913148417733
+    second: loot_sheet_42
+  - first:
+      213: -7569292431339312664
+    second: loot_sheet_43
+  - first:
+      213: 811887240474720512
+    second: loot_sheet_44
+  - first:
+      213: -3964404611550227334
+    second: loot_sheet_45
+  - first:
+      213: 7739856107167513594
+    second: loot_sheet_46
+  - first:
+      213: -8991456860447330588
+    second: loot_sheet_47
+  - first:
+      213: -1011246419105039859
+    second: loot_sheet_48
+  - first:
+      213: 1311708195447454991
+    second: loot_sheet_49
+  - first:
+      213: -699181295878697247
+    second: loot_sheet_50
+  - first:
+      213: -2026929749259336204
+    second: loot_sheet_51
+  - first:
+      213: 1526977805181923494
+    second: loot_sheet_52
+  - first:
+      213: 8014932687770954635
+    second: loot_sheet_53
+  - first:
+      213: -2200326530226139724
+    second: loot_sheet_54
+  - first:
+      213: -8671420261298444106
+    second: loot_sheet_55
+  - first:
+      213: 5095477856076150852
+    second: loot_sheet_56
+  - first:
+      213: 3835061376584968114
+    second: loot_sheet_57
+  - first:
+      213: -4441243136228200182
+    second: loot_sheet_58
+  - first:
+      213: 4535759286478993145
+    second: loot_sheet_59
+  - first:
+      213: -5503591698091309733
+    second: loot_sheet_60
+  - first:
+      213: -5022945463992213254
+    second: loot_sheet_61
+  - first:
+      213: -7729124254101953882
+    second: loot_sheet_62
+  - first:
+      213: -1908617360589505674
+    second: loot_sheet_63
+  - first:
+      213: 5144453422932677526
+    second: loot_sheet_64
+  - first:
+      213: 8636737265424605032
+    second: loot_sheet_65
+  - first:
+      213: 2460162138765649859
+    second: loot_sheet_66
+  - first:
+      213: 463208244824020881
+    second: loot_sheet_67
+  - first:
+      213: -1509243238932998750
+    second: loot_sheet_68
+  - first:
+      213: -4740322944045088012
+    second: loot_sheet_69
+  - first:
+      213: -6749823756066005848
+    second: loot_sheet_70
+  - first:
+      213: 5427470835024967086
+    second: loot_sheet_71
+  - first:
+      213: 5447937311953351513
+    second: loot_sheet_72
+  - first:
+      213: 6513799518499283091
+    second: loot_sheet_73
+  - first:
+      213: 3461785270397753934
+    second: loot_sheet_74
+  - first:
+      213: -3193848851408185206
+    second: loot_sheet_75
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: loot_sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 996
+        width: 1034
+        height: 1052
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2363399c1251386d0800000000000000
+      internalID: -2989522492783905230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_1
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 0
+        width: 1037
+        height: 2048
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f283b2a644edc610800000000000000
+      internalID: 1643220431088616176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_2
+      rect:
+        serializedVersion: 2
+        x: 1854
+        y: 2020
+        width: 36
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2f225b50d3be7e60800000000000000
+      internalID: 7961998898704297770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_3
+      rect:
+        serializedVersion: 2
+        x: 1888
+        y: 2036
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 720a13f43112003d0800000000000000
+      internalID: -3242555364890009561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_4
+      rect:
+        serializedVersion: 2
+        x: 1890
+        y: 2025
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e458244cb64d1ec0800000000000000
+      internalID: -3594639153160497952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_5
+      rect:
+        serializedVersion: 2
+        x: 1912
+        y: 2017
+        width: 27
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e68a66aa2eff1af0800000000000000
+      internalID: -423340380815456544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_6
+      rect:
+        serializedVersion: 2
+        x: 1850
+        y: 2028
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53ac856b13589aee0800000000000000
+      internalID: -1249320973059438027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_7
+      rect:
+        serializedVersion: 2
+        x: 1934
+        y: 2028
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afa852be8a62b7550800000000000000
+      internalID: 6159559422300752634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_8
+      rect:
+        serializedVersion: 2
+        x: 1866
+        y: 2014
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 245b9bd27a645c760800000000000000
+      internalID: 7477460440159204674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_9
+      rect:
+        serializedVersion: 2
+        x: 1928
+        y: 2016
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6c71f11c9c140da0800000000000000
+      internalID: -5979622948599661460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_10
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 1774
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec5bffb4ff174bc30800000000000000
+      internalID: 4374246479389242830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_11
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 1662
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c8b1c93ae5596bb0800000000000000
+      internalID: -4942324651582703418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_12
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 1644
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b3732bb60bf43b60800000000000000
+      internalID: 7725075267175281590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_13
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1599
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0661596244f67a910800000000000000
+      internalID: 1848568510554642016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_14
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 1602
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9eee20eee7295a90800000000000000
+      internalID: -7324779412024529252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_15
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 1516
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da474086e043d9860800000000000000
+      internalID: 7538238587767387309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_16
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 1520
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b8dff0809e8a11d0800000000000000
+      internalID: -3379231819097450316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_17
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 1515
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62dcfda5c7cf86190800000000000000
+      internalID: -7968841929601331930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_18
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 1482
+        width: 18
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1741cfc78ad28960800000000000000
+      internalID: 7602879397795809055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_19
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 1407
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11f1a46bb13020f50800000000000000
+      internalID: 6846037801113886481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_20
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 1399
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0684c5e05abb273c0800000000000000
+      internalID: -4363218771383662496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_21
+      rect:
+        serializedVersion: 2
+        x: 1052
+        y: 1391
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d761f6f509cbdfe00800000000000000
+      internalID: 1080226813901215357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_22
+      rect:
+        serializedVersion: 2
+        x: 1041
+        y: 1385
+        width: 17
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89a1d53defee58810800000000000000
+      internalID: 1767081207047985816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_23
+      rect:
+        serializedVersion: 2
+        x: 1052
+        y: 1349
+        width: 30
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5de06df25299b4b0800000000000000
+      internalID: -5424143391055090341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_24
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 1340
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc42e3a10ca0d1a80800000000000000
+      internalID: -8494621501960608565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_25
+      rect:
+        serializedVersion: 2
+        x: 1060
+        y: 1331
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92d624ecea3ce9de0800000000000000
+      internalID: -1324406084848161495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_26
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 1328
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c0b03f9ae34847a0800000000000000
+      internalID: -6392784996080242495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_27
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 1311
+        width: 12
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f4e3dea7d9a70b90800000000000000
+      internalID: -7275659929177561871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_28
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 1294
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bde534a5aec94c10800000000000000
+      internalID: 2038387517181783479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_29
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 1026
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87040f0936b616c70800000000000000
+      internalID: 8962562808821596280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_30
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 1017
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bbe4ba4aaecd2010800000000000000
+      internalID: 1165815109351959480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_31
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 1023
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 156eee996667a97e0800000000000000
+      internalID: -1757962521493445039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_32
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 1018
+        width: 6
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a13472d4cef86400800000000000000
+      internalID: 317783895027495332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_33
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 1026
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8efd899a6cb28c20800000000000000
+      internalID: 3207333050669989519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_34
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 1013
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cd5d14dca8ecc360800000000000000
+      internalID: 7191378533994552768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_35
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 983
+        height: 1000
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eea6aeab0b7c68570800000000000000
+      internalID: 8468675711180892910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_36
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 993
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a2be88b6e04bd1e0800000000000000
+      internalID: -2172071035593117019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_37
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 994
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca0ffb192a11252f0800000000000000
+      internalID: -985705978513067860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_38
+      rect:
+        serializedVersion: 2
+        x: 1030
+        y: 198
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaa288dd457509940800000000000000
+      internalID: 5300832783420631722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_39
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 21
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3237d7c8dfb3ca80800000000000000
+      internalID: -8447697538230308293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_40
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 15
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8fda23d8968fb140800000000000000
+      internalID: 4737653323953004428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_41
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 19
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0725e14e7d9f1ec30800000000000000
+      internalID: 4387062217676051056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_42
+      rect:
+        serializedVersion: 2
+        x: 1130
+        y: 14
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b39e1461a591ec4e0800000000000000
+      internalID: -1959600913148417733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_43
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 12
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e9a7f433a874f690800000000000000
+      internalID: -7569292431339312664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_44
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 16
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 009fa26c427644b00800000000000000
+      internalID: 811887240474720512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_45
+      rect:
+        serializedVersion: 2
+        x: 1194
+        y: 17
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a74d0a6920b9bf8c0800000000000000
+      internalID: -3964404611550227334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_46
+      rect:
+        serializedVersion: 2
+        x: 1212
+        y: 17
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afb7b583f1e796b60800000000000000
+      internalID: 7739856107167513594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_47
+      rect:
+        serializedVersion: 2
+        x: 1236
+        y: 11
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4eea9cbcf9de73380800000000000000
+      internalID: -8991456860447330588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_48
+      rect:
+        serializedVersion: 2
+        x: 1256
+        y: 17
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0abbd85db457f1f0800000000000000
+      internalID: -1011246419105039859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_49
+      rect:
+        serializedVersion: 2
+        x: 1274
+        y: 14
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0d3d9e67af143210800000000000000
+      internalID: 1311708195447454991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_50
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 5
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ee8d89d0520c46f0800000000000000
+      internalID: -699181295878697247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_51
+      rect:
+        serializedVersion: 2
+        x: 1124
+        y: 13
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f5c9b6d126eed3e0800000000000000
+      internalID: -2026929749259336204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_52
+      rect:
+        serializedVersion: 2
+        x: 1138
+        y: 12
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a036c9393ae03510800000000000000
+      internalID: 1526977805181923494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_53
+      rect:
+        serializedVersion: 2
+        x: 1194
+        y: 9
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8b214980d2ca3f60800000000000000
+      internalID: 8014932687770954635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_54
+      rect:
+        serializedVersion: 2
+        x: 1224
+        y: 9
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bdc008bdaed671e0800000000000000
+      internalID: -2200326530226139724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_55
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 10
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b86e2b273de8a780800000000000000
+      internalID: -8671420261298444106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_56
+      rect:
+        serializedVersion: 2
+        x: 1260
+        y: 11
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 448b944fc16c6b640800000000000000
+      internalID: 5095477856076150852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_57
+      rect:
+        serializedVersion: 2
+        x: 1272
+        y: 4
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b7ea23c000e83530800000000000000
+      internalID: 3835061376584968114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_58
+      rect:
+        serializedVersion: 2
+        x: 1282
+        y: 11
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a01f9f7f5e88d52c0800000000000000
+      internalID: -4441243136228200182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_59
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 0
+        width: 14
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f672412a0142fe30800000000000000
+      internalID: 4535759286478993145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_60
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 0
+        width: 22
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b558a7682805f93b0800000000000000
+      internalID: -5503591698091309733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_61
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 5
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af0a59496b9ea4ab0800000000000000
+      internalID: -5022945463992213254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_62
+      rect:
+        serializedVersion: 2
+        x: 399
+        y: 0
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a2a5690172acb490800000000000000
+      internalID: -7729124254101953882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_63
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 0
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67b3be17f9a3385e0800000000000000
+      internalID: -1908617360589505674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_64
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 0
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 693d175b125c46740800000000000000
+      internalID: 5144453422932677526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_65
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 2
+        width: 12
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86f130498cadbd770800000000000000
+      internalID: 8636737265424605032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_66
+      rect:
+        serializedVersion: 2
+        x: 1142
+        y: 0
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c7edf24e60442220800000000000000
+      internalID: 2460162138765649859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_67
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 1
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19794c9c175ad6600800000000000000
+      internalID: 463208244824020881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_68
+      rect:
+        serializedVersion: 2
+        x: 1209
+        y: 0
+        width: 22
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a51dbf35471e0be0800000000000000
+      internalID: -1509243238932998750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_69
+      rect:
+        serializedVersion: 2
+        x: 1230
+        y: 4
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f20f8fc56df63eb0800000000000000
+      internalID: -4740322944045088012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_70
+      rect:
+        serializedVersion: 2
+        x: 1272
+        y: 0
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ac51335e0fc352a0800000000000000
+      internalID: -6749823756066005848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_71
+      rect:
+        serializedVersion: 2
+        x: 1298
+        y: 1
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea5b47ee7ff325b40800000000000000
+      internalID: 5427470835024967086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_72
+      rect:
+        serializedVersion: 2
+        x: 1424
+        y: 1
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 953739dee16fa9b40800000000000000
+      internalID: 5447937311953351513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_73
+      rect:
+        serializedVersion: 2
+        x: 1568
+        y: 1
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 390a246862aa56a50800000000000000
+      internalID: 6513799518499283091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_74
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 6
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4adcb2bc5bba0030800000000000000
+      internalID: 3461785270397753934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: loot_sheet_75
+      rect:
+        serializedVersion: 2
+        x: 1591
+        y: 0
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a889681346b2da3d0800000000000000
+      internalID: -3193848851408185206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      loot_sheet_0: -2989522492783905230
+      loot_sheet_1: 1643220431088616176
+      loot_sheet_10: 4374246479389242830
+      loot_sheet_11: -4942324651582703418
+      loot_sheet_12: 7725075267175281590
+      loot_sheet_13: 1848568510554642016
+      loot_sheet_14: -7324779412024529252
+      loot_sheet_15: 7538238587767387309
+      loot_sheet_16: -3379231819097450316
+      loot_sheet_17: -7968841929601331930
+      loot_sheet_18: 7602879397795809055
+      loot_sheet_19: 6846037801113886481
+      loot_sheet_2: 7961998898704297770
+      loot_sheet_20: -4363218771383662496
+      loot_sheet_21: 1080226813901215357
+      loot_sheet_22: 1767081207047985816
+      loot_sheet_23: -5424143391055090341
+      loot_sheet_24: -8494621501960608565
+      loot_sheet_25: -1324406084848161495
+      loot_sheet_26: -6392784996080242495
+      loot_sheet_27: -7275659929177561871
+      loot_sheet_28: 2038387517181783479
+      loot_sheet_29: 8962562808821596280
+      loot_sheet_3: -3242555364890009561
+      loot_sheet_30: 1165815109351959480
+      loot_sheet_31: -1757962521493445039
+      loot_sheet_32: 317783895027495332
+      loot_sheet_33: 3207333050669989519
+      loot_sheet_34: 7191378533994552768
+      loot_sheet_35: 8468675711180892910
+      loot_sheet_36: -2172071035593117019
+      loot_sheet_37: -985705978513067860
+      loot_sheet_38: 5300832783420631722
+      loot_sheet_39: -8447697538230308293
+      loot_sheet_4: -3594639153160497952
+      loot_sheet_40: 4737653323953004428
+      loot_sheet_41: 4387062217676051056
+      loot_sheet_42: -1959600913148417733
+      loot_sheet_43: -7569292431339312664
+      loot_sheet_44: 811887240474720512
+      loot_sheet_45: -3964404611550227334
+      loot_sheet_46: 7739856107167513594
+      loot_sheet_47: -8991456860447330588
+      loot_sheet_48: -1011246419105039859
+      loot_sheet_49: 1311708195447454991
+      loot_sheet_5: -423340380815456544
+      loot_sheet_50: -699181295878697247
+      loot_sheet_51: -2026929749259336204
+      loot_sheet_52: 1526977805181923494
+      loot_sheet_53: 8014932687770954635
+      loot_sheet_54: -2200326530226139724
+      loot_sheet_55: -8671420261298444106
+      loot_sheet_56: 5095477856076150852
+      loot_sheet_57: 3835061376584968114
+      loot_sheet_58: -4441243136228200182
+      loot_sheet_59: 4535759286478993145
+      loot_sheet_6: -1249320973059438027
+      loot_sheet_60: -5503591698091309733
+      loot_sheet_61: -5022945463992213254
+      loot_sheet_62: -7729124254101953882
+      loot_sheet_63: -1908617360589505674
+      loot_sheet_64: 5144453422932677526
+      loot_sheet_65: 8636737265424605032
+      loot_sheet_66: 2460162138765649859
+      loot_sheet_67: 463208244824020881
+      loot_sheet_68: -1509243238932998750
+      loot_sheet_69: -4740322944045088012
+      loot_sheet_7: 6159559422300752634
+      loot_sheet_70: -6749823756066005848
+      loot_sheet_71: 5427470835024967086
+      loot_sheet_72: 5447937311953351513
+      loot_sheet_73: 6513799518499283091
+      loot_sheet_74: 3461785270397753934
+      loot_sheet_75: -3193848851408185206
+      loot_sheet_8: 7477460440159204674
+      loot_sheet_9: -5979622948599661460
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

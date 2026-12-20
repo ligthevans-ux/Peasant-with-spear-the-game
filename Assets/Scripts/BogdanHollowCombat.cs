@@ -1,0 +1,1222 @@
+using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+[DefaultExecutionOrder(950)]
+public class BogdanHollowCombat : MonoBehaviour
+{
+    public static BogdanHollowCombat Instance;
+
+    // Внешние модификаторы для будущих амулетов (BogdanSoulslike)
+    public static float SoulGainMult = 1f;
+    public static float DashCooldownMult = 1f;
+    public static float FocusSpeedMult = 1f;
+    public static float SlashRangeMult = 1f;
+    public static int BonusMaxHP = 0;
+
+    OstrieGenerator game;
+    BogdanExpansion expansion;
+    BogdanAdventure adventure;
+    BogdanSaveRoom save;
+    BogdanApocalypse apocalypse;
+    BogdanCampaign campaign;
+    BogdanGifts gifts;
+
+    Transform player;
+    Transform body;
+    Transform spear;
+    Camera cam;
+
+    Sprite pixel;
+    Texture2D soulOrbTex;
+    GUIStyle uiStyle;
+
+    AudioSource fx;
+    AudioClip dashClip;
+    AudioClip slashClip;
+    AudioClip pogoBounceClip;
+    AudioClip metalClangClip;
+    AudioClip focusTickClip;
+    AudioClip healClip;
+
+    bool ready;
+
+    // --- ДУША И ФОКУС-ЛЕЧЕНИЕ ---
+    public float soul = 33f;
+    public const float MaxSoul = 100f;
+    const float HealCost = 33f;
+    const float FocusDuration = 1.0f;
+
+    float focusProgress;
+    float focusFxTimer;
+    float healFlash;
+    bool focusing;
+    bool prevSitting;
+    int lastRenderedSoul = -1;
+
+    // --- ТЕНЕВОЙ РЫВОК ---
+    float dashTimer;
+    float dashCooldown;
+    float dashDir = 1f;
+    float dashLockY;
+    float ghostTimer;
+    bool airDashUsed;
+
+    // --- ПОГО (УДАР ВНИЗ) И УДАР ВВЕРХ ---
+    int slashMode; // 0 = нет, 1 = вниз (пого), 2 = вверх
+    float slashTimer;
+    float slashCooldown;
+    bool slashHitBoss;
+    bool slashHitKnight;
+    HashSet<object> slashHitEnemies = new HashSet<object>();
+
+    // --- ОТСЛЕЖИВАНИЕ ПОПАДАНИЙ ДЛЯ НАБОРА ДУШИ И ИМПАКТА ---
+    Dictionary<object, int> trackedEnemyHP = new Dictionary<object, int>();
+    int lastBossHP = -1;
+    int lastBossID = -1;
+    int lastState = -1;
+    bool prevKnightDead;
+
+    // --- КАМЕРА И ХИТСТОП ---
+    float shakeTimer;
+    float shakeDuration;
+    float shakePower;
+    Vector3 lastShake;
+    bool hitStopping;
+
+    const BindingFlags Flags =
+        BindingFlags.Instance |
+        BindingFlags.Public |
+        BindingFlags.NonPublic;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void AutoStart()
+    {
+        if (FindFirstObjectByType<BogdanHollowCombat>() != null)
+            return;
+
+        new GameObject("BOGDAN - Hollow Combat").AddComponent<BogdanHollowCombat>();
+    }
+
+    object Get(object target, string field)
+    {
+        if (target == null) return null;
+        FieldInfo f = target.GetType().GetField(field, Flags);
+        return f != null ? f.GetValue(target) : null;
+    }
+
+    void Set(object target, string field, object value)
+    {
+        if (target == null) return;
+        FieldInfo f = target.GetType().GetField(field, Flags);
+        if (f != null) f.SetValue(target, value);
+    }
+
+    object Call(object target, string method, params object[] args)
+    {
+        if (target == null) return null;
+        MethodInfo m = target.GetType().GetMethod(method, Flags);
+        return m != null ? m.Invoke(target, args) : null;
+    }
+
+    int GetInt(object target, string field)
+    {
+        object v = Get(target, field);
+        return v is int i ? i : 0;
+    }
+
+    float GetFloat(object target, string field)
+    {
+        object v = Get(target, field);
+        return v is float f ? f : 0f;
+    }
+
+    bool GetBool(object target, string field)
+    {
+        object v = Get(target, field);
+        return v is bool b && b;
+    }
+
+    IEnumerator Start()
+    {
+        Instance = this;
+
+        while (true)
+        {
+            game = FindFirstObjectByType<OstrieGenerator>();
+            expansion = FindFirstObjectByType<BogdanExpansion>();
+            adventure = FindFirstObjectByType<BogdanAdventure>();
+            save = FindFirstObjectByType<BogdanSaveRoom>();
+            apocalypse = FindFirstObjectByType<BogdanApocalypse>();
+            campaign = FindFirstObjectByType<BogdanCampaign>();
+            gifts = FindFirstObjectByType<BogdanGifts>();
+
+            if (game != null && expansion != null && adventure != null &&
+                save != null && apocalypse != null && gifts != null &&
+                GetBool(apocalypse, "ready") && GetBool(gifts, "ready"))
+            {
+                break;
+            }
+
+            yield return null;
+        }
+
+        player = Get(game, "player") as Transform;
+        body = Get(game, "body") as Transform;
+        spear = Get(game, "spear") as Transform;
+        cam = Camera.main;
+
+        CreateTextures();
+        CreateSounds();
+        SnapshotEnemies();
+
+        prevKnightDead = GetBool(game, "knightDead");
+        lastState = GetInt(apocalypse, "state");
+
+        ready = true;
+        Debug.Log("HOLLOW COMBAT READY (Dash, Pogo, Up-Slash, Soul & Focus)");
+    }
+
+    void CreateTextures()
+    {
+        Texture2D tex = new Texture2D(1, 1);
+        tex.SetPixel(0, 0, Color.white);
+        tex.filterMode = FilterMode.Point;
+        tex.Apply();
+
+        pixel = Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1);
+
+        soulOrbTex = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+        soulOrbTex.filterMode = FilterMode.Bilinear;
+        soulOrbTex.wrapMode = TextureWrapMode.Clamp;
+        RedrawSoulOrb(Mathf.RoundToInt(soul));
+    }
+
+    void RedrawSoulOrb(int soulInt)
+    {
+        lastRenderedSoul = soulInt;
+        float fill = Mathf.Clamp01(soulInt / MaxSoul);
+        float fillY = -0.82f + fill * 1.64f;
+        bool canHeal = soulInt >= 33;
+
+        Color borderCol = canHeal ? new Color(0.92f, 0.96f, 1f, 0.96f) : new Color(0.55f, 0.56f, 0.64f, 0.9f);
+        Color bgCol = new Color(0.06f, 0.07f, 0.11f, 0.92f);
+        Color liquidCol = canHeal ? new Color(0.84f, 0.96f, 1f, 0.96f) : new Color(0.52f, 0.68f, 0.78f, 0.85f);
+        Color glowCol = new Color(0.55f, 0.88f, 1f, 0.5f);
+
+        for (int y = 0; y < 64; y++)
+        {
+            float ny = (y - 31.5f) / 31.5f;
+            for (int x = 0; x < 64; x++)
+            {
+                float nx = (x - 31.5f) / 31.5f;
+                float dist = Mathf.Sqrt(nx * nx + ny * ny);
+
+                if (dist > 0.98f)
+                {
+                    soulOrbTex.SetPixel(x, y, Color.clear);
+                }
+                else if (dist > 0.84f)
+                {
+                    soulOrbTex.SetPixel(x, y, borderCol);
+                }
+                else
+                {
+                    float wave = Mathf.Sin(nx * 5f + Time.unscaledTime * 3.5f) * 0.045f;
+                    if (ny <= fillY + wave && fill > 0.01f)
+                    {
+                        float surf = Mathf.Clamp01(1f - Mathf.Abs(ny - (fillY + wave)) * 10f);
+                        Color c = Color.Lerp(liquidCol, Color.white, surf * 0.55f);
+                        soulOrbTex.SetPixel(x, y, c);
+                    }
+                    else
+                    {
+                        float innerGlow = canHeal ? Mathf.Clamp01(1f - dist) * 0.25f : 0f;
+                        soulOrbTex.SetPixel(x, y, Color.Lerp(bgCol, glowCol, innerGlow));
+                    }
+                }
+            }
+        }
+
+        soulOrbTex.Apply();
+    }
+
+    void CreateSounds()
+    {
+        fx = gameObject.AddComponent<AudioSource>();
+        fx.playOnAwake = false;
+        fx.spatialBlend = 0f;
+
+        dashClip = MakeNoiseSweep(0.17f, 0.14f, 220f, 70f, 0.65f);
+        slashClip = MakeNoiseSweep(0.11f, 0.22f, 480f, 190f, 0.45f);
+        pogoBounceClip = MakeToneSweep(280f, 590f, 0.13f);
+        metalClangClip = MakeMetalClang(0.24f);
+        focusTickClip = MakeToneSweep(340f, 420f, 0.16f);
+        healClip = MakeHealChord(0.52f);
+    }
+
+    AudioClip MakeNoiseSweep(float duration, float smooth, float f0, float f1, float noiseMix)
+    {
+        int rate = 22050;
+        int count = Mathf.CeilToInt(rate * duration);
+        float[] data = new float[count];
+        System.Random rng = new System.Random(101);
+        float filt = 0f;
+        float ph = 0f;
+
+        for (int i = 0; i < count; i++)
+        {
+            float t = (float)i / rate;
+            float p = t / duration;
+            float n = (float)rng.NextDouble() * 2f - 1f;
+            filt = Mathf.Lerp(filt, n, smooth);
+
+            float freq = Mathf.Lerp(f0, f1, p);
+            ph += 6.283185f * freq / rate;
+
+            float env = Mathf.Sin(Mathf.PI * p) * Mathf.Exp(-2.2f * p);
+            float sample = filt * noiseMix + Mathf.Sin(ph) * (1f - noiseMix) * 0.5f;
+            data[i] = Mathf.Clamp(sample * env, -0.95f, 0.95f);
+        }
+
+        AudioClip clip = AudioClip.Create("HK_NoiseSweep", count, 1, rate, false);
+        clip.SetData(data, 0);
+        return clip;
+    }
+
+    AudioClip MakeToneSweep(float f0, float f1, float duration)
+    {
+        int rate = 22050;
+        int count = Mathf.CeilToInt(rate * duration);
+        float[] data = new float[count];
+        float ph = 0f;
+
+        for (int i = 0; i < count; i++)
+        {
+            float p = (float)i / count;
+            float freq = Mathf.Lerp(f0, f1, p);
+            ph += 6.283185f * freq / rate;
+            float env = Mathf.Sin(Mathf.PI * p) * Mathf.Exp(-1.6f * p);
+            data[i] = (Mathf.Sin(ph) * 0.6f + Mathf.Sin(ph * 2f) * 0.15f) * env;
+        }
+
+        AudioClip clip = AudioClip.Create("HK_Tone", count, 1, rate, false);
+        clip.SetData(data, 0);
+        return clip;
+    }
+
+    AudioClip MakeMetalClang(float duration)
+    {
+        int rate = 22050;
+        int count = Mathf.CeilToInt(rate * duration);
+        float[] data = new float[count];
+
+        for (int i = 0; i < count; i++)
+        {
+            float t = (float)i / rate;
+            float v =
+                Mathf.Sin(6.283185f * 1240f * t) * 0.35f * Mathf.Exp(-14f * t) +
+                Mathf.Sin(6.283185f * 1890f * t) * 0.25f * Mathf.Exp(-17f * t) +
+                Mathf.Sin(6.283185f * 2650f * t) * 0.15f * Mathf.Exp(-21f * t);
+            data[i] = Mathf.Clamp(v, -0.9f, 0.9f);
+        }
+
+        AudioClip clip = AudioClip.Create("HK_Clang", count, 1, rate, false);
+        clip.SetData(data, 0);
+        return clip;
+    }
+
+    AudioClip MakeHealChord(float duration)
+    {
+        int rate = 22050;
+        int count = Mathf.CeilToInt(rate * duration);
+        float[] data = new float[count];
+
+        for (int i = 0; i < count; i++)
+        {
+            float t = (float)i / rate;
+            float p = t / duration;
+            float env = Mathf.Clamp01(t / 0.03f) * Mathf.Exp(-3.2f * p);
+            float v =
+                Mathf.Sin(6.283185f * 523.25f * t) * 0.32f +
+                Mathf.Sin(6.283185f * 659.25f * t) * 0.26f +
+                Mathf.Sin(6.283185f * 783.99f * t) * 0.22f +
+                Mathf.Sin(6.283185f * 1046.5f * t) * 0.16f;
+            data[i] = Mathf.Clamp(v * env, -0.9f, 0.9f);
+        }
+
+        AudioClip clip = AudioClip.Create("HK_Heal", count, 1, rate, false);
+        clip.SetData(data, 0);
+        return clip;
+    }
+
+    public void AddSoul(float amount)
+    {
+        soul = Mathf.Clamp(soul + amount * SoulGainMult, 0f, MaxSoul);
+    }
+
+    public int GetMaxPlayerHP()
+    {
+        return 5 + BonusMaxHP;
+    }
+
+    int CurrentRoom()
+    {
+        if (GetBool(save, "inside"))
+            return -1;
+
+        int r = GetInt(adventure, "room");
+        return r >= 4 ? r : GetInt(expansion, "zone");
+    }
+
+    int GetMeleeDamage()
+    {
+        int mask = GetInt(apocalypse, "defeated");
+        int count = 0;
+        for (int i = 0; i < 12; i++)
+        {
+            if ((mask & (1 << i)) != 0)
+                count++;
+        }
+        return count >= 12 ? 2 : 1;
+    }
+
+    void SnapshotEnemies()
+    {
+        trackedEnemyHP.Clear();
+        IList enemies = Get(expansion, "enemies") as IList;
+        if (enemies == null) return;
+
+        foreach (object e in enemies)
+            trackedEnemyHP[e] = GetInt(e, "hp");
+    }
+
+    void Update()
+    {
+        if (!ready || player == null)
+            return;
+
+        if (cam != null && lastShake != Vector3.zero)
+        {
+            cam.transform.position -= lastShake;
+            lastShake = Vector3.zero;
+        }
+
+        int state = GetInt(apocalypse, "state");
+        bool inside = GetBool(save, "inside");
+
+        // Полное восстановление Души при отдыхе за ПК в Синей комнате
+        bool sitting = GetBool(save, "sitting");
+        if (sitting && !prevSitting)
+            soul = MaxSoul;
+        prevSitting = sitting;
+
+        if (state != lastState)
+        {
+            if (state == 3 && lastState != 6)
+            {
+                lastBossHP = GetInt(apocalypse, "hp");
+                lastBossID = GetInt(apocalypse, "bossID");
+                dashTimer = 0f;
+                slashTimer = 0f;
+                focusing = false;
+                focusProgress = 0f;
+            }
+            else if (state != 2 && state != 3 && state != 6)
+            {
+                dashTimer = 0f;
+                slashTimer = 0f;
+                focusing = false;
+                focusProgress = 0f;
+            }
+            lastState = state;
+        }
+
+        healFlash = Mathf.MoveTowards(healFlash, 0f, Time.unscaledDeltaTime * 1.4f);
+
+        if ((state != 2 && state != 3) || inside || Time.timeScale <= 0f)
+        {
+            focusing = false;
+            focusProgress = 0f;
+            return;
+        }
+
+        float dt = Time.deltaTime;
+        dashCooldown -= dt;
+        slashCooldown -= dt;
+
+        // Чтение ввода
+        bool dashPressed = false;
+        bool downHeld = false;
+        bool upHeld = false;
+        bool attackPressed = false;
+        bool focusHeld = false;
+        bool moveInput = false;
+
+#if ENABLE_INPUT_SYSTEM
+        var kb = Keyboard.current;
+        if (kb != null)
+        {
+            dashPressed = kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame;
+            downHeld = kb.sKey.isPressed || kb.downArrowKey.isPressed;
+            upHeld = kb.wKey.isPressed || kb.upArrowKey.isPressed;
+            attackPressed = kb.jKey.wasPressedThisFrame;
+            focusHeld = kb.cKey.isPressed;
+            moveInput = kb.aKey.isPressed || kb.dKey.isPressed ||
+                        kb.leftArrowKey.isPressed || kb.rightArrowKey.isPressed ||
+                        kb.spaceKey.isPressed;
+        }
+        var ms = Mouse.current;
+        if (ms != null)
+        {
+            attackPressed |= ms.leftButton.wasPressedThisFrame;
+            focusHeld |= ms.rightButton.isPressed;
+        }
+#else
+        dashPressed = Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift);
+        downHeld = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
+        upHeld = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
+        attackPressed = Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.J);
+        focusHeld = Input.GetKey(KeyCode.C) || Input.GetMouseButton(1);
+        moveInput = Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.D) ||
+                    Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.RightArrow) ||
+                    Input.GetKey(KeyCode.Space);
+#endif
+
+        bool grounded = GetBool(game, "grounded");
+        if (grounded)
+            airDashUsed = false;
+
+        // 1. Теневой рывок (Shift)
+        if (dashPressed && dashTimer <= 0f && dashCooldown <= 0f && (grounded || !airDashUsed))
+            StartDash(grounded);
+
+        if (dashTimer > 0f)
+        {
+            UpdateDash(dt, state);
+        }
+        else
+        {
+            // 2. Пого (S + ЛКМ в воздухе) и Удар вверх (W + ЛКМ)
+            if (attackPressed && slashTimer <= 0f && slashCooldown <= 0f)
+            {
+                if (downHeld && !grounded)
+                    StartVerticalSlash(1);
+                else if (upHeld)
+                    StartVerticalSlash(2);
+            }
+
+            if (slashTimer > 0f)
+                UpdateVerticalSlash(dt, state);
+
+            // 3. Фокус-лечение (зажать ПКМ или C на земле)
+            UpdateFocus(dt, state, grounded, focusHeld, moveInput || attackPressed);
+        }
+
+        // 4. Отслеживаем обычные попадания копьём для набора Души и сочного импакта
+        TrackCombatHits(state);
+    }
+
+    // -----------------------------------------
+    // ТЕНЕВОЙ РЫВОК
+    // -----------------------------------------
+
+    void StartDash(bool grounded)
+    {
+        focusing = false;
+        focusProgress = 0f;
+        slashTimer = 0f;
+        slashMode = 0;
+
+        dashDir = Mathf.Sign(GetFloat(game, "facing"));
+        if (dashDir == 0f) dashDir = 1f;
+
+        dashTimer = 0.17f;
+        dashCooldown = 0.65f * DashCooldownMult;
+        dashLockY = player.position.y;
+        ghostTimer = 0f;
+
+        if (!grounded)
+            airDashUsed = true;
+
+        GrantIFrames(0.24f);
+        Set(game, "velocityY", 0f);
+        Set(game, "velocityX", dashDir * 19f);
+
+        fx.PlayOneShot(dashClip, 0.7f);
+        SpawnSparks(player.position + Vector3.up * 0.9f, 10, new Color(0.75f, 0.92f, 1f, 0.9f), 5f);
+    }
+
+    void UpdateDash(float dt, int state)
+    {
+        dashTimer -= dt;
+        ghostTimer -= dt;
+
+        GrantIFrames(0.12f);
+
+        Vector3 pos = player.position;
+        pos.y = dashLockY;
+        pos.x += dashDir * 13.5f * dt;
+
+        if (state == 3)
+            pos.x = Mathf.Clamp(pos.x, 16f - 8f, 16f + 8f);
+        else
+            pos.x = Mathf.Clamp(pos.x, -8f, 44f);
+
+        player.position = pos;
+        Set(game, "velocityX", dashDir * 19f);
+        Set(game, "velocityY", 0f);
+
+        if (ghostTimer <= 0f)
+        {
+            ghostTimer = 0.032f;
+            SpawnDashGhost(pos);
+        }
+
+        if (dashTimer <= 0f)
+            Set(game, "velocityX", dashDir * 5.5f);
+    }
+
+    void GrantIFrames(float duration)
+    {
+        float expInv = GetFloat(expansion, "invulnerable");
+        if (expInv < duration)
+            Set(expansion, "invulnerable", duration);
+
+        float apocInv = GetFloat(apocalypse, "invulnerability");
+        if (apocInv < duration)
+            Set(apocalypse, "invulnerability", duration);
+
+        if (campaign != null)
+        {
+            float campInv = GetFloat(campaign, "customInvulnerability");
+            if (campInv < duration)
+                Set(campaign, "customInvulnerability", duration);
+        }
+    }
+
+    void SpawnDashGhost(Vector3 pos)
+    {
+        GameObject ghost = new GameObject("Dash Ghost");
+        ghost.transform.position = pos + new Vector3(0, 1.05f, 0);
+        ghost.transform.localScale = new Vector3(0.85f, 1.85f, 1f);
+
+        SpriteRenderer sr = ghost.AddComponent<SpriteRenderer>();
+        sr.sprite = pixel;
+        sr.color = new Color(0.16f, 0.22f, 0.34f, 0.52f);
+        sr.sortingOrder = 17;
+
+        StartCoroutine(FadeObject(ghost, 0.18f));
+    }
+
+    // -----------------------------------------
+    // ПОГО (УДАР ВНИЗ) И УДАР ВВЕРХ
+    // -----------------------------------------
+
+    void StartVerticalSlash(int mode)
+    {
+        slashMode = mode;
+        slashTimer = 0.16f;
+        slashCooldown = 0.32f;
+        slashHitBoss = false;
+        slashHitKnight = false;
+        slashHitEnemies.Clear();
+
+        // Отменяем горизонтальный укол OstrieGenerator на этом кадре, чтобы не было двойного удара
+        Set(game, "attackTimer", 0f);
+
+        fx.PlayOneShot(slashClip, 0.55f);
+        SpawnSlashArc(mode);
+    }
+
+    void UpdateVerticalSlash(float dt, int state)
+    {
+        slashTimer -= dt;
+
+        Vector3 hitCenter = slashMode == 1
+            ? player.position + new Vector3(0f, -0.45f, 0f)
+            : player.position + new Vector3(0f, 2.55f, 0f);
+
+        float reachX = 1.45f * SlashRangeMult;
+        float reachY = 1.55f * SlashRangeMult;
+        int dmg = GetMeleeDamage();
+
+        if (state == 3)
+        {
+            Transform boss = Get(apocalypse, "boss") as Transform;
+            if (boss != null && !slashHitBoss)
+            {
+                Vector3 bCenter = boss.position + Vector3.up * 1.65f;
+                if (Mathf.Abs(bCenter.x - hitCenter.x) < reachX + 0.75f &&
+                    Mathf.Abs(bCenter.y - hitCenter.y) < reachY + 0.9f)
+                {
+                    slashHitBoss = true;
+                    Call(gifts, "DamageBoss", dmg);
+                    lastBossHP = GetInt(apocalypse, "hp");
+                    OnSuccessfulSlashHit(bCenter, true);
+                }
+            }
+        }
+        else if (state == 2)
+        {
+            int room = CurrentRoom();
+
+            // 1. Враги в текущей комнате
+            IList enemies = Get(expansion, "enemies") as IList;
+            if (enemies != null)
+            {
+                foreach (object enemy in enemies)
+                {
+                    if (slashHitEnemies.Contains(enemy)) continue;
+                    if (GetBool(enemy, "dead")) continue;
+                    if (GetInt(enemy, "zone") != room) continue;
+
+                    Transform root = Get(enemy, "root") as Transform;
+                    if (root == null) continue;
+
+                    int type = GetInt(enemy, "type");
+                    Vector3 eCenter = root.position + Vector3.up * (type == 0 ? 1.0f : 0f);
+
+                    if (Mathf.Abs(eCenter.x - hitCenter.x) < reachX + 0.45f &&
+                        Mathf.Abs(eCenter.y - hitCenter.y) < reachY + 0.45f)
+                    {
+                        slashHitEnemies.Add(enemy);
+                        Call(gifts, "DamageEnemy", enemy, dmg);
+                        trackedEnemyHP[enemy] = GetInt(enemy, "hp");
+                        OnSuccessfulSlashHit(eCenter, true);
+                    }
+                }
+            }
+
+            // 2. Сир Вельвет (пого от шлема или смертельный удар в окно уязвимости)
+            if (room == 0 && !GetBool(game, "knightDead") && !slashHitKnight)
+            {
+                Transform knight = Get(game, "knight") as Transform;
+                if (knight != null)
+                {
+                    Vector3 kHead = knight.position + Vector3.up * 2.2f;
+                    if (Mathf.Abs(kHead.x - hitCenter.x) < reachX + 0.8f &&
+                        Mathf.Abs(kHead.y - hitCenter.y) < reachY + 1.2f)
+                    {
+                        slashHitKnight = true;
+                        float cycle = GetFloat(game, "knightTimer") % 4f;
+                        bool vulnerable = cycle > 1.5f && cycle < 3f;
+
+                        if (vulnerable)
+                        {
+                            Set(game, "knightDead", true);
+                            knight.gameObject.SetActive(false);
+                            Call(game, "ShowMessage",
+                                "ТЕОРЕМА ДОКАЗАНА\nКрестьянин с копьём может победить элитного рыцаря.", 7f);
+                            OnSuccessfulSlashHit(kHead, true);
+                            AddSoul(36f);
+                        }
+                        else
+                        {
+                            // Классический Hollow Knight отскок от золотого шлема со звоном!
+                            fx.PlayOneShot(metalClangClip, 0.85f);
+                            SpawnSparks(kHead, 16, new Color(1f, 0.9f, 0.55f), 8f);
+                            StartShake(0.08f, 0.1f);
+                            if (slashMode == 1)
+                                ApplyPogoBounce();
+                        }
+                    }
+                }
+            }
+        }
+
+        if (slashTimer <= 0f)
+            slashMode = 0;
+    }
+
+    void OnSuccessfulSlashHit(Vector3 pos, bool giveSoul)
+    {
+        if (giveSoul)
+            AddSoul(14f);
+
+        SpawnSparks(pos, 14, new Color(1f, 0.95f, 0.82f), 7.5f);
+        StartShake(0.09f, 0.1f);
+        StartCoroutine(HitStop(0.032f));
+
+        if (slashMode == 1)
+        {
+            ApplyPogoBounce();
+            fx.PlayOneShot(pogoBounceClip, 0.65f);
+        }
+    }
+
+    void ApplyPogoBounce()
+    {
+        Set(game, "velocityY", 13.8f);
+        Set(game, "grounded", false);
+        Set(adventure, "airJumpUsed", false);
+        Set(apocalypse, "airJumpUsed", false);
+        airDashUsed = false;
+    }
+
+    void SpawnSlashArc(int mode)
+    {
+        Transform arc = new GameObject("Slash Arc").transform;
+        arc.position = mode == 1
+            ? player.position + new Vector3(0f, -0.35f, 0f)
+            : player.position + new Vector3(0f, 2.45f, 0f);
+
+        float sign = mode == 1 ? -1f : 1f;
+        for (int i = -3; i <= 3; i++)
+        {
+            float angle = i * 20f * Mathf.Deg2Rad;
+            GameObject seg = new GameObject("ArcSeg");
+            seg.transform.SetParent(arc, false);
+            seg.transform.localPosition = new Vector3(
+                Mathf.Sin(angle) * 1.15f * SlashRangeMult,
+                Mathf.Cos(angle) * 0.45f * sign * SlashRangeMult,
+                0f);
+            seg.transform.localScale = new Vector3(0.36f, 0.09f, 1f);
+            seg.transform.localRotation = Quaternion.Euler(0, 0, -i * 18f * sign);
+
+            SpriteRenderer sr = seg.AddComponent<SpriteRenderer>();
+            sr.sprite = pixel;
+            sr.color = new Color(0.94f, 0.97f, 1f, 0.92f);
+            sr.sortingOrder = 72;
+        }
+
+        StartCoroutine(FadeObject(arc.gameObject, 0.14f));
+    }
+
+    // -----------------------------------------
+    // ФОКУС-ЛЕЧЕНИЕ (КАК В HOLLOW KNIGHT)
+    // -----------------------------------------
+
+    void UpdateFocus(float dt, int state, bool grounded, bool focusHeld, bool interruptedByInput)
+    {
+        int currentHP = state == 3 ? GetInt(apocalypse, "playerHP") : GetInt(expansion, "hp");
+        int maxHP = GetMaxPlayerHP();
+        bool justHurt = state == 3
+            ? GetFloat(apocalypse, "hurtTimer") > 0.05f
+            : GetFloat(expansion, "invulnerable") > 1.05f;
+
+        bool canChannel = focusHeld && grounded && !interruptedByInput && !justHurt &&
+                          currentHP < maxHP && (soul >= HealCost || (focusing && soul > 0.5f));
+
+        if (!canChannel)
+        {
+            focusing = false;
+            focusProgress = 0f;
+            return;
+        }
+
+        focusing = true;
+        Set(game, "velocityX", 0f);
+        Set(game, "attackCooldown", 0.15f);
+
+        float rate = FocusSpeedMult / FocusDuration;
+        float drain = HealCost * rate * dt;
+
+        soul = Mathf.Max(0f, soul - drain);
+        focusProgress += rate * dt;
+
+        focusFxTimer -= dt;
+        if (focusFxTimer <= 0f)
+        {
+            focusFxTimer = 0.075f;
+            SpawnFocusParticle();
+            if (focusProgress < 0.12f || Mathf.Abs(focusProgress - 0.5f) < 0.06f)
+                fx.PlayOneShot(focusTickClip, 0.28f);
+        }
+
+        if (focusProgress >= 1f)
+        {
+            focusProgress = 0f;
+            int newHP = Mathf.Min(maxHP, currentHP + 1);
+
+            if (state == 3)
+                Set(apocalypse, "playerHP", newHP);
+            else
+                Set(expansion, "hp", newHP);
+
+            healFlash = 0.35f;
+            fx.PlayOneShot(healClip, 0.85f);
+            SpawnSparks(player.position + Vector3.up * 1.05f, 26, new Color(0.85f, 0.97f, 1f), 6.5f);
+            StartShake(0.06f, 0.12f);
+        }
+    }
+
+    void SpawnFocusParticle()
+    {
+        float a = Random.Range(0f, Mathf.PI * 2f);
+        float dist = Random.Range(1.2f, 2.2f);
+        Vector3 center = player.position + Vector3.up * 1.05f;
+        Vector3 startPos = center + new Vector3(Mathf.Cos(a) * dist, Mathf.Sin(a) * dist, 0f);
+
+        GameObject obj = new GameObject("Focus Soul");
+        obj.transform.position = startPos;
+        obj.transform.localScale = Vector3.one * Random.Range(0.07f, 0.14f);
+
+        SpriteRenderer sr = obj.AddComponent<SpriteRenderer>();
+        sr.sprite = pixel;
+        sr.color = new Color(0.86f, 0.97f, 1f, 0.9f);
+        sr.sortingOrder = 76;
+
+        StartCoroutine(PullToPlayer(obj, 0.26f));
+    }
+
+    IEnumerator PullToPlayer(GameObject obj, float duration)
+    {
+        float elapsed = 0f;
+        Vector3 start = obj.transform.position;
+        SpriteRenderer sr = obj.GetComponent<SpriteRenderer>();
+
+        while (elapsed < duration && obj != null && player != null)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            Vector3 target = player.position + Vector3.up * 1.05f;
+            obj.transform.position = Vector3.Lerp(start, target, t * t);
+            if (sr != null)
+                sr.color = new Color(0.88f, 0.97f, 1f, (1f - t) * 0.9f);
+            yield return null;
+        }
+
+        if (obj != null) Destroy(obj);
+    }
+
+    // -----------------------------------------
+    // НАБОР ДУШИ И БОЕВОЙ ИМПАКТ ПРИ УДАРАХ
+    // -----------------------------------------
+
+    void TrackCombatHits(int state)
+    {
+        float attackTimer = GetFloat(game, "attackTimer");
+        bool meleeActive = attackTimer > 0f;
+
+        if (state == 3)
+        {
+            int bossID = GetInt(apocalypse, "bossID");
+            int bossHP = GetInt(apocalypse, "hp");
+
+            if (bossID != lastBossID)
+            {
+                lastBossID = bossID;
+                lastBossHP = bossHP;
+            }
+            else if (bossHP < lastBossHP)
+            {
+                if (meleeActive)
+                {
+                    AddSoul(14f);
+                    ApplyMeleeRecoil();
+                    Transform boss = Get(apocalypse, "boss") as Transform;
+                    if (boss != null)
+                        SpawnSparks(boss.position + Vector3.up * 1.6f, 16, new Color(1f, 0.92f, 0.68f), 8f);
+                    StartShake(0.1f, 0.1f);
+                    StartCoroutine(HitStop(0.03f));
+                }
+                else
+                {
+                    // Способности дают меньше Души, чтобы мотивировать ближний бой
+                    AddSoul(4f);
+                }
+                lastBossHP = bossHP;
+            }
+            else
+            {
+                lastBossHP = bossHP;
+            }
+        }
+        else if (state == 2)
+        {
+            IList enemies = Get(expansion, "enemies") as IList;
+            if (enemies != null)
+            {
+                foreach (object enemy in enemies)
+                {
+                    int hp = GetInt(enemy, "hp");
+                    if (!trackedEnemyHP.TryGetValue(enemy, out int prevHP))
+                    {
+                        trackedEnemyHP[enemy] = hp;
+                        continue;
+                    }
+
+                    if (hp < prevHP)
+                    {
+                        if (meleeActive)
+                        {
+                            AddSoul(14f);
+                            ApplyMeleeRecoil();
+                            Transform root = Get(enemy, "root") as Transform;
+                            if (root != null)
+                                SpawnSparks(root.position + Vector3.up * 0.9f, 12, Color.white, 7f);
+                            StartShake(0.07f, 0.08f);
+                            StartCoroutine(HitStop(0.025f));
+                        }
+                        else
+                        {
+                            AddSoul(4f);
+                        }
+                    }
+
+                    trackedEnemyHP[enemy] = hp;
+                }
+            }
+
+            bool knightDead = GetBool(game, "knightDead");
+            if (knightDead && !prevKnightDead)
+                AddSoul(50f);
+            prevKnightDead = knightDead;
+        }
+    }
+
+    void ApplyMeleeRecoil()
+    {
+        if (dashTimer > 0f) return;
+        float facing = Mathf.Sign(GetFloat(game, "facing"));
+        if (facing == 0f) facing = 1f;
+        Set(game, "velocityX", -facing * 4.6f);
+    }
+
+    // -----------------------------------------
+    // ЭФФЕКТЫ И LATEUPDATE
+    // -----------------------------------------
+
+    void SpawnSparks(Vector3 pos, int count, Color color, float speed)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            GameObject p = new GameObject("HK Spark");
+            p.transform.position = pos;
+            SpriteRenderer sr = p.AddComponent<SpriteRenderer>();
+            sr.sprite = pixel;
+            sr.color = i % 3 == 0 ? Color.white : color;
+            sr.sortingOrder = 85;
+
+            float a = Random.Range(0f, Mathf.PI * 2f);
+            float spd = Random.Range(speed * 0.45f, speed);
+            Vector3 vel = new Vector3(Mathf.Cos(a) * spd, Mathf.Sin(a) * spd + 1.2f, 0f);
+            StartCoroutine(AnimateSpark(p, vel, sr.color));
+        }
+    }
+
+    IEnumerator AnimateSpark(GameObject obj, Vector3 vel, Color col)
+    {
+        float life = Random.Range(0.14f, 0.3f);
+        float elapsed = 0f;
+        SpriteRenderer sr = obj.GetComponent<SpriteRenderer>();
+
+        while (elapsed < life && obj != null)
+        {
+            float dt = Time.unscaledDeltaTime;
+            elapsed += dt;
+            float k = Mathf.Clamp01(1f - elapsed / life);
+
+            vel.y -= 18f * dt;
+            obj.transform.position += vel * dt;
+            obj.transform.localScale = new Vector3(0.24f * k, 0.05f * k, 1f);
+            obj.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg);
+
+            if (sr != null)
+                sr.color = new Color(col.r, col.g, col.b, k);
+
+            yield return null;
+        }
+
+        if (obj != null) Destroy(obj);
+    }
+
+    IEnumerator FadeObject(GameObject obj, float duration)
+    {
+        SpriteRenderer[] srs = obj.GetComponentsInChildren<SpriteRenderer>();
+        Color[] baseCols = new Color[srs.Length];
+        for (int i = 0; i < srs.Length; i++)
+            baseCols[i] = srs[i].color;
+
+        float elapsed = 0f;
+        while (elapsed < duration && obj != null)
+        {
+            elapsed += Time.deltaTime;
+            float k = Mathf.Clamp01(1f - elapsed / duration);
+            for (int i = 0; i < srs.Length; i++)
+            {
+                if (srs[i] != null)
+                    srs[i].color = new Color(baseCols[i].r, baseCols[i].g, baseCols[i].b, baseCols[i].a * k);
+            }
+            yield return null;
+        }
+
+        if (obj != null) Destroy(obj);
+    }
+
+    void StartShake(float power, float duration)
+    {
+        if (power >= shakePower || shakeTimer <= 0f)
+        {
+            shakePower = power;
+            shakeDuration = duration;
+            shakeTimer = duration;
+        }
+    }
+
+    IEnumerator HitStop(float duration)
+    {
+        if (hitStopping || Time.timeScale <= 0f)
+            yield break;
+
+        hitStopping = true;
+        Time.timeScale = 0f;
+        yield return new WaitForSecondsRealtime(duration);
+        if (GetInt(apocalypse, "state") != 6)
+            Time.timeScale = 1f;
+        hitStopping = false;
+    }
+
+    void LateUpdate()
+    {
+        if (!ready) return;
+
+        // Поворачиваем копьё вниз (пого) или вверх во время вертикального удара
+        if (slashTimer > 0f && spear != null)
+        {
+            float angle = slashMode == 1 ? -90f : 90f;
+            float offsetY = slashMode == 1 ? 0.55f : 1.75f;
+            spear.localPosition = new Vector3(0.05f, offsetY, 0f);
+            spear.localRotation = Quaternion.Euler(0, 0, angle);
+
+            Transform secondSpear = Get(apocalypse, "secondSpear") as Transform;
+            if (secondSpear != null && secondSpear.gameObject.activeSelf)
+            {
+                secondSpear.localPosition = spear.localPosition + new Vector3(-0.22f, 0f, 0f);
+                secondSpear.localRotation = spear.localRotation;
+            }
+        }
+
+        // Тряска камеры поверх OstrieGenerator и BogdanApocalypse
+        if (cam != null && shakeTimer > 0f)
+        {
+            shakeTimer -= Time.unscaledDeltaTime;
+            float k = shakeDuration > 0f ? Mathf.Clamp01(shakeTimer / shakeDuration) : 0f;
+            Vector2 rnd = Random.insideUnitCircle * shakePower * k;
+            lastShake = new Vector3(rnd.x, rnd.y, 0f);
+            cam.transform.position += lastShake;
+        }
+    }
+
+    // -----------------------------------------
+    // ИНТЕРФЕЙС (СОСУД ДУШИ + ИНДИКАТОР РЫВКА)
+    // -----------------------------------------
+
+    void OnGUI()
+    {
+        if (!ready) return;
+
+        int state = GetInt(apocalypse, "state");
+        if ((state != 2 && state != 3) || GetBool(save, "inside"))
+            return;
+
+        int oldDepth = GUI.depth;
+        Color oldColor = GUI.color;
+        GUI.depth = -115;
+
+        int soulInt = Mathf.RoundToInt(soul);
+        if (soulInt != lastRenderedSoul || focusing)
+            RedrawSoulOrb(soulInt);
+
+        if (uiStyle == null)
+        {
+            uiStyle = new GUIStyle(GUI.skin.label);
+            uiStyle.fontStyle = FontStyle.Bold;
+        }
+
+        // Сосуд Души — ровно справа от 5 полосок ХП (x=200, y=14)
+        float ox = 200f;
+        float oy = 13f;
+
+        GUI.color = Color.white;
+        GUI.DrawTexture(new Rect(ox, oy, 46, 46), soulOrbTex);
+
+        // Текст и 3 деления заряда Души
+        float bx = ox + 54f;
+        float by = oy + 4f;
+
+        uiStyle.alignment = TextAnchor.MiddleLeft;
+        uiStyle.fontSize = 12;
+        uiStyle.normal.textColor = soul >= HealCost
+            ? new Color(0.84f, 0.96f, 1f)
+            : new Color(0.68f, 0.72f, 0.78f);
+
+        GUI.Label(new Rect(bx, by - 3f, 150, 18),
+            "ДУША " + soulInt + "/100" + (soul >= HealCost ? "  [ПКМ/C]" : ""), uiStyle);
+
+        // Полоска Души с 3 сегментами
+        GUI.color = new Color(0.08f, 0.09f, 0.14f, 0.92f);
+        GUI.DrawTexture(new Rect(bx, by + 16f, 126, 8), Texture2D.whiteTexture);
+
+        GUI.color = soul >= HealCost
+            ? new Color(0.76f, 0.94f, 1f, 0.95f)
+            : new Color(0.45f, 0.62f, 0.74f, 0.9f);
+        GUI.DrawTexture(new Rect(bx, by + 16f, 126f * (soul / MaxSoul), 8), Texture2D.whiteTexture);
+
+        // Разделители на 33 и 66 Души
+        GUI.color = new Color(0.05f, 0.06f, 0.09f, 1f);
+        GUI.DrawTexture(new Rect(bx + 42f, by + 16f, 2, 8), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(bx + 84f, by + 16f, 2, 8), Texture2D.whiteTexture);
+
+        // Индикатор готовности рывка (Shift)
+        float dashReady = dashCooldown <= 0f
+            ? 1f
+            : Mathf.Clamp01(1f - dashCooldown / (0.65f * DashCooldownMult));
+
+        GUI.color = new Color(0.08f, 0.09f, 0.14f, 0.9f);
+        GUI.DrawTexture(new Rect(bx, by + 30f, 126, 5), Texture2D.whiteTexture);
+
+        GUI.color = dashReady >= 0.99f
+            ? new Color(0.65f, 0.85f, 1f, 0.95f)
+            : new Color(0.35f, 0.4f, 0.5f, 0.85f);
+        GUI.DrawTexture(new Rect(bx, by + 30f, 126f * dashReady, 5), Texture2D.whiteTexture);
+
+        uiStyle.fontSize = 10;
+        uiStyle.normal.textColor = new Color(0.72f, 0.78f, 0.86f);
+        GUI.Label(new Rect(bx + 132f, by + 23f, 95, 18), "[SHIFT] РЫВОК", uiStyle);
+
+        // Полоска концентрации над головой Богдана во время Фокуса
+        if (focusing && cam != null && player != null)
+        {
+            Vector3 sp = cam.WorldToScreenPoint(player.position + Vector3.up * 2.55f);
+            float fxX = sp.x - 32f;
+            float fxY = Screen.height - sp.y;
+
+            GUI.color = new Color(0.06f, 0.08f, 0.12f, 0.9f);
+            GUI.DrawTexture(new Rect(fxX - 1, fxY - 1, 66, 8), Texture2D.whiteTexture);
+
+            GUI.color = new Color(0.88f, 0.98f, 1f, 0.98f);
+            GUI.DrawTexture(new Rect(fxX, fxY, 64f * Mathf.Clamp01(focusProgress), 6), Texture2D.whiteTexture);
+        }
+
+        // Мягкая белая вспышка при исцелении
+        if (healFlash > 0f)
+        {
+            GUI.color = new Color(0.85f, 0.97f, 1f, healFlash * 0.45f);
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+        }
+
+        GUI.color = oldColor;
+        GUI.depth = oldDepth;
+    }
+
+    void OnDisable()
+    {
+        if (hitStopping)
+        {
+            Time.timeScale = 1f;
+            hitStopping = false;
+        }
+        if (cam != null && lastShake != Vector3.zero)
+        {
+            cam.transform.position -= lastShake;
+            lastShake = Vector3.zero;
+        }
+    }
+}

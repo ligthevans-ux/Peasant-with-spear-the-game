@@ -1,0 +1,1199 @@
+fileFormatVersion: 2
+guid: f525387ed668b5f4dbcea39abd018181
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7367421981432394961
+    second: npc_blind_0
+  - first:
+      213: -6174993185128642613
+    second: npc_blind_1
+  - first:
+      213: 7954948319689378536
+    second: npc_blind_2
+  - first:
+      213: -3245087819390366903
+    second: npc_blind_3
+  - first:
+      213: -171922264158757903
+    second: npc_blind_4
+  - first:
+      213: -9184703731817545704
+    second: npc_blind_5
+  - first:
+      213: -8654592337644083001
+    second: npc_blind_6
+  - first:
+      213: 3445986629373970930
+    second: npc_blind_7
+  - first:
+      213: 3347697181437624441
+    second: npc_blind_8
+  - first:
+      213: 7526318286593305197
+    second: npc_blind_9
+  - first:
+      213: 5129388873617769559
+    second: npc_blind_10
+  - first:
+      213: -5711062223581206729
+    second: npc_blind_11
+  - first:
+      213: -1388711203231788013
+    second: npc_blind_12
+  - first:
+      213: -4848843643083844969
+    second: npc_blind_13
+  - first:
+      213: -7576098469137726610
+    second: npc_blind_14
+  - first:
+      213: -4867243435469347063
+    second: npc_blind_15
+  - first:
+      213: 4002945707284059693
+    second: npc_blind_16
+  - first:
+      213: -7587879525003389533
+    second: npc_blind_17
+  - first:
+      213: -5841433167802425867
+    second: npc_blind_18
+  - first:
+      213: -6527346560281368673
+    second: npc_blind_19
+  - first:
+      213: -3344912067201254866
+    second: npc_blind_20
+  - first:
+      213: -3017187176818690843
+    second: npc_blind_21
+  - first:
+      213: 2258124059290262128
+    second: npc_blind_22
+  - first:
+      213: -4614423095289299796
+    second: npc_blind_23
+  - first:
+      213: 4596057255130360855
+    second: npc_blind_24
+  - first:
+      213: -6323316118797940160
+    second: npc_blind_25
+  - first:
+      213: -953143815265240706
+    second: npc_blind_26
+  - first:
+      213: 6844126157889868678
+    second: npc_blind_27
+  - first:
+      213: 6823472720560933502
+    second: npc_blind_28
+  - first:
+      213: 3154184020919714647
+    second: npc_blind_29
+  - first:
+      213: 3077625948507423366
+    second: npc_blind_30
+  - first:
+      213: 9049579684389915746
+    second: npc_blind_31
+  - first:
+      213: -1747482295842923713
+    second: npc_blind_32
+  - first:
+      213: -5210353497188929145
+    second: npc_blind_33
+  - first:
+      213: 5585028835720004652
+    second: npc_blind_34
+  - first:
+      213: -2298675318770679381
+    second: npc_blind_35
+  - first:
+      213: 7977883905672019712
+    second: npc_blind_36
+  - first:
+      213: 3719784714306859748
+    second: npc_blind_37
+  - first:
+      213: -3470105805770440286
+    second: npc_blind_38
+  - first:
+      213: 9022529963888414704
+    second: npc_blind_39
+  - first:
+      213: 6820267075891308878
+    second: npc_blind_40
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: npc_blind_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1694
+        height: 2048
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d4bea102475e3660800000000000000
+      internalID: 7367421981432394961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1507
+        width: 58
+        height: 409
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc703f52a640e4aa0800000000000000
+      internalID: -6174993185128642613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_2
+      rect:
+        serializedVersion: 2
+        x: 1622
+        y: 1311
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ea0da18957a56e60800000000000000
+      internalID: 7954948319689378536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_3
+      rect:
+        serializedVersion: 2
+        x: 1638
+        y: 1282
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94b4a4c42d127f2d0800000000000000
+      internalID: -3245087819390366903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_4
+      rect:
+        serializedVersion: 2
+        x: 1650
+        y: 1285
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fb16d39c953d9df0800000000000000
+      internalID: -171922264158757903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_5
+      rect:
+        serializedVersion: 2
+        x: 1626
+        y: 1269
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8108fc95e90698080800000000000000
+      internalID: -9184703731817545704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_6
+      rect:
+        serializedVersion: 2
+        x: 1642
+        y: 1275
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c828e67f16b4e780800000000000000
+      internalID: -8654592337644083001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_7
+      rect:
+        serializedVersion: 2
+        x: 1626
+        y: 1261
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f9c490f49a92df20800000000000000
+      internalID: 3445986629373970930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_8
+      rect:
+        serializedVersion: 2
+        x: 1636
+        y: 1258
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9708a2389d8657e20800000000000000
+      internalID: 3347697181437624441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_9
+      rect:
+        serializedVersion: 2
+        x: 1646
+        y: 1257
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6aabe20b9ad27860800000000000000
+      internalID: 7526318286593305197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_10
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 1241
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75404def0004f2740800000000000000
+      internalID: 5129388873617769559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_11
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 1220
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7372a498a2b3eb0b0800000000000000
+      internalID: -5711062223581206729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_12
+      rect:
+        serializedVersion: 2
+        x: 1657
+        y: 1218
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31493c3b48e4abce0800000000000000
+      internalID: -1388711203231788013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_13
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 1205
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 792939a956275bcb0800000000000000
+      internalID: -4848843643083844969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_14
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 1212
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e634aab059a4cd690800000000000000
+      internalID: -7576098469137726610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_15
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 1200
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9076f7912e3147cb0800000000000000
+      internalID: -4867243435469347063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_16
+      rect:
+        serializedVersion: 2
+        x: 1626
+        y: 1197
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2657d989e15d8730800000000000000
+      internalID: 4002945707284059693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_17
+      rect:
+        serializedVersion: 2
+        x: 1650
+        y: 1200
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a596b936cf62b690800000000000000
+      internalID: -7587879525003389533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_18
+      rect:
+        serializedVersion: 2
+        x: 1660
+        y: 1197
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fd93fdab7f0feea0800000000000000
+      internalID: -5841433167802425867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_19
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 1186
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f97af8403e43a65a0800000000000000
+      internalID: -6527346560281368673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_20
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 1185
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2a3d8d623c7491d0800000000000000
+      internalID: -3344912067201254866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_21
+      rect:
+        serializedVersion: 2
+        x: 1626
+        y: 1189
+        width: 14
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e4bbd89f3cc026d0800000000000000
+      internalID: -3017187176818690843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_22
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 1168
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07a52cc2ed7765f10800000000000000
+      internalID: 2258124059290262128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_23
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 1157
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cac3ce1a4a646ffb0800000000000000
+      internalID: -4614423095289299796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_24
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 1153
+        width: 15
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71ce66bf8b978cf30800000000000000
+      internalID: 4596057255130360855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_25
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 1141
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04a0c880e711f38a0800000000000000
+      internalID: -6323316118797940160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_26
+      rect:
+        serializedVersion: 2
+        x: 1634
+        y: 1135
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e79314fffb0c5c2f0800000000000000
+      internalID: -953143815265240706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_27
+      rect:
+        serializedVersion: 2
+        x: 1626
+        y: 1128
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6831cf69a783bfe50800000000000000
+      internalID: 6844126157889868678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_28
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 1109
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7a4a9b7948d1be50800000000000000
+      internalID: 6823472720560933502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_29
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 1100
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 753022bc7a9e5cb20800000000000000
+      internalID: 3154184020919714647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_30
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 1028
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6824f448e7ce5ba20800000000000000
+      internalID: 3077625948507423366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_31
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 714
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26c07a6b6c0969d70800000000000000
+      internalID: 9049579684389915746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_32
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 694
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3b9ff84c12bfb7e0800000000000000
+      internalID: -1747482295842923713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_33
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 682
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 781f6d5991b11b7b0800000000000000
+      internalID: -5210353497188929145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_34
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 685
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c248765a222028d40800000000000000
+      internalID: 5585028835720004652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_35
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 676
+        width: 14
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba147baf9f67910e0800000000000000
+      internalID: -2298675318770679381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 664
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00ff2e0c42327be60800000000000000
+      internalID: 7977883905672019712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_37
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 666
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e230394d745f9330800000000000000
+      internalID: 3719784714306859748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_38
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 676
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a14802b725b7dfc0800000000000000
+      internalID: -3470105805770440286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_39
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 661
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ff03e0e237763d70800000000000000
+      internalID: 9022529963888414704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: npc_blind_40
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 665
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e492bcb25c476ae50800000000000000
+      internalID: 6820267075891308878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      npc_blind_0: 7367421981432394961
+      npc_blind_1: -6174993185128642613
+      npc_blind_10: 5129388873617769559
+      npc_blind_11: -5711062223581206729
+      npc_blind_12: -1388711203231788013
+      npc_blind_13: -4848843643083844969
+      npc_blind_14: -7576098469137726610
+      npc_blind_15: -4867243435469347063
+      npc_blind_16: 4002945707284059693
+      npc_blind_17: -7587879525003389533
+      npc_blind_18: -5841433167802425867
+      npc_blind_19: -6527346560281368673
+      npc_blind_2: 7954948319689378536
+      npc_blind_20: -3344912067201254866
+      npc_blind_21: -3017187176818690843
+      npc_blind_22: 2258124059290262128
+      npc_blind_23: -4614423095289299796
+      npc_blind_24: 4596057255130360855
+      npc_blind_25: -6323316118797940160
+      npc_blind_26: -953143815265240706
+      npc_blind_27: 6844126157889868678
+      npc_blind_28: 6823472720560933502
+      npc_blind_29: 3154184020919714647
+      npc_blind_3: -3245087819390366903
+      npc_blind_30: 3077625948507423366
+      npc_blind_31: 9049579684389915746
+      npc_blind_32: -1747482295842923713
+      npc_blind_33: -5210353497188929145
+      npc_blind_34: 5585028835720004652
+      npc_blind_35: -2298675318770679381
+      npc_blind_36: 7977883905672019712
+      npc_blind_37: 3719784714306859748
+      npc_blind_38: -3470105805770440286
+      npc_blind_39: 9022529963888414704
+      npc_blind_4: -171922264158757903
+      npc_blind_40: 6820267075891308878
+      npc_blind_5: -9184703731817545704
+      npc_blind_6: -8654592337644083001
+      npc_blind_7: 3445986629373970930
+      npc_blind_8: 3347697181437624441
+      npc_blind_9: 7526318286593305197
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

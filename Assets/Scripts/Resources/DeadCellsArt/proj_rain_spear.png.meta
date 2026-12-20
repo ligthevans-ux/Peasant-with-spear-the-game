@@ -1,0 +1,1745 @@
+fileFormatVersion: 2
+guid: e0a93e05a75081448ac9dd9e7057915f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8275759205388571026
+    second: proj_rain_spear_0
+  - first:
+      213: 5764277004366013342
+    second: proj_rain_spear_1
+  - first:
+      213: -3609111795984628105
+    second: proj_rain_spear_2
+  - first:
+      213: -8212990982667926455
+    second: proj_rain_spear_3
+  - first:
+      213: -4979325971278710199
+    second: proj_rain_spear_4
+  - first:
+      213: -7635878916674734101
+    second: proj_rain_spear_5
+  - first:
+      213: -4028300857436097131
+    second: proj_rain_spear_6
+  - first:
+      213: -8756308859973247473
+    second: proj_rain_spear_7
+  - first:
+      213: 5550869440440970753
+    second: proj_rain_spear_8
+  - first:
+      213: -503698195128955350
+    second: proj_rain_spear_9
+  - first:
+      213: -8633497823548391571
+    second: proj_rain_spear_10
+  - first:
+      213: 3558524746377950489
+    second: proj_rain_spear_11
+  - first:
+      213: 2431494791047745024
+    second: proj_rain_spear_12
+  - first:
+      213: 334622666665529148
+    second: proj_rain_spear_13
+  - first:
+      213: 4737843139189932833
+    second: proj_rain_spear_14
+  - first:
+      213: 7668546615847026437
+    second: proj_rain_spear_15
+  - first:
+      213: 4634010333061184987
+    second: proj_rain_spear_16
+  - first:
+      213: 8578017162134335581
+    second: proj_rain_spear_17
+  - first:
+      213: -8837694918364637192
+    second: proj_rain_spear_18
+  - first:
+      213: 4761892286758964359
+    second: proj_rain_spear_19
+  - first:
+      213: -5365375208195140189
+    second: proj_rain_spear_20
+  - first:
+      213: 4971227791820926551
+    second: proj_rain_spear_21
+  - first:
+      213: 2234739834973514704
+    second: proj_rain_spear_22
+  - first:
+      213: 4826756870068930184
+    second: proj_rain_spear_23
+  - first:
+      213: 7907411645379208271
+    second: proj_rain_spear_24
+  - first:
+      213: 67170611755200573
+    second: proj_rain_spear_25
+  - first:
+      213: 3702745464412498383
+    second: proj_rain_spear_26
+  - first:
+      213: 4876237869419023389
+    second: proj_rain_spear_27
+  - first:
+      213: 2725768928613526388
+    second: proj_rain_spear_28
+  - first:
+      213: -343499882158873721
+    second: proj_rain_spear_29
+  - first:
+      213: -7586036183600831483
+    second: proj_rain_spear_30
+  - first:
+      213: 8282011396664582972
+    second: proj_rain_spear_31
+  - first:
+      213: -8655100684662791474
+    second: proj_rain_spear_32
+  - first:
+      213: 4538177643619680516
+    second: proj_rain_spear_33
+  - first:
+      213: -2649798366611371857
+    second: proj_rain_spear_34
+  - first:
+      213: -1022962864795669963
+    second: proj_rain_spear_35
+  - first:
+      213: -2573175690926333551
+    second: proj_rain_spear_36
+  - first:
+      213: 6266681833310237836
+    second: proj_rain_spear_37
+  - first:
+      213: -8696162940012547949
+    second: proj_rain_spear_38
+  - first:
+      213: -6385898419832699506
+    second: proj_rain_spear_39
+  - first:
+      213: 1809477460397777808
+    second: proj_rain_spear_40
+  - first:
+      213: 7546573201109118476
+    second: proj_rain_spear_41
+  - first:
+      213: 8620870084525186113
+    second: proj_rain_spear_42
+  - first:
+      213: 9095418202879050867
+    second: proj_rain_spear_43
+  - first:
+      213: 6486102463926332840
+    second: proj_rain_spear_44
+  - first:
+      213: -9039027955769493036
+    second: proj_rain_spear_45
+  - first:
+      213: 5338012569966933597
+    second: proj_rain_spear_46
+  - first:
+      213: -648813691442481171
+    second: proj_rain_spear_47
+  - first:
+      213: 1557877586124343140
+    second: proj_rain_spear_48
+  - first:
+      213: 519131196137266426
+    second: proj_rain_spear_49
+  - first:
+      213: -2343903319732303521
+    second: proj_rain_spear_50
+  - first:
+      213: -7592208141861102499
+    second: proj_rain_spear_51
+  - first:
+      213: -830393833746651451
+    second: proj_rain_spear_52
+  - first:
+      213: 4101686470667403679
+    second: proj_rain_spear_53
+  - first:
+      213: 6473049924603308921
+    second: proj_rain_spear_54
+  - first:
+      213: -7111588252676694547
+    second: proj_rain_spear_55
+  - first:
+      213: 3262207834957697893
+    second: proj_rain_spear_56
+  - first:
+      213: 4466957847050094414
+    second: proj_rain_spear_57
+  - first:
+      213: -7057400036459635971
+    second: proj_rain_spear_58
+  - first:
+      213: -1015436586920736983
+    second: proj_rain_spear_59
+  - first:
+      213: -8376954284802493455
+    second: proj_rain_spear_60
+  - first:
+      213: 8704889595121906664
+    second: proj_rain_spear_61
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: proj_rain_spear_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2048
+        height: 2048
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6e252c79d8962d80800000000000000
+      internalID: -8275759205388571026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_1
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 1294
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9360302563deff40800000000000000
+      internalID: 5764277004366013342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_2
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 1282
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7760aa581fbd9edc0800000000000000
+      internalID: -3609111795984628105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_3
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 744
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 944879e2738950e80800000000000000
+      internalID: -8212990982667926455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_4
+      rect:
+        serializedVersion: 2
+        x: 1366
+        y: 734
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94a3e052961e5eab0800000000000000
+      internalID: -4979325971278710199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_5
+      rect:
+        serializedVersion: 2
+        x: 1382
+        y: 736
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be735b7f498e70690800000000000000
+      internalID: -7635878916674734101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_6
+      rect:
+        serializedVersion: 2
+        x: 1396
+        y: 731
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 595be1886b99818c0800000000000000
+      internalID: -4028300857436097131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_7
+      rect:
+        serializedVersion: 2
+        x: 1368
+        y: 713
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0e50b91c775b7680800000000000000
+      internalID: -8756308859973247473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_8
+      rect:
+        serializedVersion: 2
+        x: 1400
+        y: 720
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10e2e08a856a80d40800000000000000
+      internalID: 5550869440440970753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_9
+      rect:
+        serializedVersion: 2
+        x: 1362
+        y: 703
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2e455509218209f0800000000000000
+      internalID: -503698195128955350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_10
+      rect:
+        serializedVersion: 2
+        x: 1374
+        y: 708
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6f3a42c877af2880800000000000000
+      internalID: -8633497823548391571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_11
+      rect:
+        serializedVersion: 2
+        x: 1380
+        y: 705
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9157b48276b626130800000000000000
+      internalID: 3558524746377950489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_12
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 695
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00e0d9d31a76eb120800000000000000
+      internalID: 2431494791047745024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_13
+      rect:
+        serializedVersion: 2
+        x: 1370
+        y: 698
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3f846cda81d4a400800000000000000
+      internalID: 334622666665529148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_14
+      rect:
+        serializedVersion: 2
+        x: 1382
+        y: 691
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12300f0ab3330c140800000000000000
+      internalID: 4737843139189932833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_15
+      rect:
+        serializedVersion: 2
+        x: 1376
+        y: 674
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50ff51574862c6a60800000000000000
+      internalID: 7668546615847026437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_16
+      rect:
+        serializedVersion: 2
+        x: 1386
+        y: 674
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bddf99b88df4f4040800000000000000
+      internalID: 4634010333061184987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_17
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 667
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d50b832292d3b0770800000000000000
+      internalID: 8578017162134335581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_18
+      rect:
+        serializedVersion: 2
+        x: 1366
+        y: 656
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f7d99dbb433a5580800000000000000
+      internalID: -8837694918364637192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_19
+      rect:
+        serializedVersion: 2
+        x: 1388
+        y: 661
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78cc0f22ec3a51240800000000000000
+      internalID: 4761892286758964359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_20
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 652
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a557d4dcab5a85b0800000000000000
+      internalID: -5365375208195140189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_21
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 640
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75e290586595df440800000000000000
+      internalID: 4971227791820926551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_22
+      rect:
+        serializedVersion: 2
+        x: 1378
+        y: 643
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dbe20d2a04630f10800000000000000
+      internalID: 2234739834973514704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_23
+      rect:
+        serializedVersion: 2
+        x: 1386
+        y: 642
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88682a1dcc51cf240800000000000000
+      internalID: 4826756870068930184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_24
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 597
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f446d970ff4ccbd60800000000000000
+      internalID: 7907411645379208271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_25
+      rect:
+        serializedVersion: 2
+        x: 1356
+        y: 600
+        width: 22
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d30b305c053aee000800000000000000
+      internalID: 67170611755200573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_26
+      rect:
+        serializedVersion: 2
+        x: 1368
+        y: 597
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc9eef3c16bc26330800000000000000
+      internalID: 3702745464412498383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_27
+      rect:
+        serializedVersion: 2
+        x: 1410
+        y: 597
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1c470fb180eba340800000000000000
+      internalID: 4876237869419023389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_28
+      rect:
+        serializedVersion: 2
+        x: 1380
+        y: 589
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47b6ec91660e3d520800000000000000
+      internalID: 2725768928613526388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_29
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 586
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78328875da4ab3bf0800000000000000
+      internalID: -343499882158873721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_30
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 561
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5046637984cf8b690800000000000000
+      internalID: -7586036183600831483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_31
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 568
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c33edeb3c7d9fe270800000000000000
+      internalID: 8282011396664582972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_32
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 436
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec22f63b8c7e2e780800000000000000
+      internalID: -8655100684662791474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_33
+      rect:
+        serializedVersion: 2
+        x: 1912
+        y: 57
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4010297c588dafe30800000000000000
+      internalID: 4538177643619680516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_34
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 0
+        width: 44
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa808bfbc660a3bd0800000000000000
+      internalID: -2649798366611371857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_35
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 26
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53a2071c1b4bdc1f0800000000000000
+      internalID: -1022962864795669963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_36
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 21
+        width: 14
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1916aa5a75e3a4cd0800000000000000
+      internalID: -2573175690926333551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_37
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 17
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c84b9d2dce9b7f650800000000000000
+      internalID: 6266681833310237836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_38
+      rect:
+        serializedVersion: 2
+        x: 1010
+        y: 26
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 390b2ab51e5015780800000000000000
+      internalID: -8696162940012547949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_39
+      rect:
+        serializedVersion: 2
+        x: 1012
+        y: 26
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e85c42a983bb067a0800000000000000
+      internalID: -6385898419832699506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_40
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 23
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 093e518c92e8c1910800000000000000
+      internalID: 1809477460397777808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_41
+      rect:
+        serializedVersion: 2
+        x: 1034
+        y: 24
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0e679bc750dab860800000000000000
+      internalID: 7546573201109118476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_42
+      rect:
+        serializedVersion: 2
+        x: 1128
+        y: 27
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14c5ae2aaab73a770800000000000000
+      internalID: 8620870084525186113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_43
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 4
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3744a3a7aaa693e70800000000000000
+      internalID: 9095418202879050867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_44
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 6
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ad6d1b73d3430a50800000000000000
+      internalID: 6486102463926332840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_45
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 0
+        width: 41
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d9b88d07fbee8280800000000000000
+      internalID: -9039027955769493036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_46
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 10
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d56f27f762e641a40800000000000000
+      internalID: 5338012569966933597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_47
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 7
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de7392c9263fef6f0800000000000000
+      internalID: -648813691442481171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_48
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 0
+        width: 14
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4670c7c1961be9510800000000000000
+      internalID: 1557877586124343140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_49
+      rect:
+        serializedVersion: 2
+        x: 982
+        y: 10
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afcd5998213543700800000000000000
+      internalID: 519131196137266426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_50
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 12
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f594f776958c87fd0800000000000000
+      internalID: -2343903319732303521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_51
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 5
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5c5a839bee03a690800000000000000
+      internalID: -7592208141861102499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_52
+      rect:
+        serializedVersion: 2
+        x: 1058
+        y: 12
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c62bd33539d974f0800000000000000
+      internalID: -830393833746651451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_53
+      rect:
+        serializedVersion: 2
+        x: 1082
+        y: 5
+        width: 20
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9108280d1e1ce830800000000000000
+      internalID: 4101686470667403679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_54
+      rect:
+        serializedVersion: 2
+        x: 1116
+        y: 15
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97b69595c94e4d950800000000000000
+      internalID: 6473049924603308921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_55
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 0
+        width: 26
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ded5d5ab9209e4d90800000000000000
+      internalID: -7111588252676694547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_56
+      rect:
+        serializedVersion: 2
+        x: 1022
+        y: 7
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5635622fdb0b54d20800000000000000
+      internalID: 3262207834957697893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_57
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 5
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e478014be72ddfd30800000000000000
+      internalID: 4466957847050094414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_58
+      rect:
+        serializedVersion: 2
+        x: 1048
+        y: 0
+        width: 43
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfa9efcfe041f0e90800000000000000
+      internalID: -7057400036459635971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_59
+      rect:
+        serializedVersion: 2
+        x: 1100
+        y: 0
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92787a0edc178e1f0800000000000000
+      internalID: -1015436586920736983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_60
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 6
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f339a206741fbb80800000000000000
+      internalID: -8376954284802493455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_rain_spear_61
+      rect:
+        serializedVersion: 2
+        x: 1033
+        y: 0
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e33c3e57fafdc870800000000000000
+      internalID: 8704889595121906664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      proj_rain_spear_0: -8275759205388571026
+      proj_rain_spear_1: 5764277004366013342
+      proj_rain_spear_10: -8633497823548391571
+      proj_rain_spear_11: 3558524746377950489
+      proj_rain_spear_12: 2431494791047745024
+      proj_rain_spear_13: 334622666665529148
+      proj_rain_spear_14: 4737843139189932833
+      proj_rain_spear_15: 7668546615847026437
+      proj_rain_spear_16: 4634010333061184987
+      proj_rain_spear_17: 8578017162134335581
+      proj_rain_spear_18: -8837694918364637192
+      proj_rain_spear_19: 4761892286758964359
+      proj_rain_spear_2: -3609111795984628105
+      proj_rain_spear_20: -5365375208195140189
+      proj_rain_spear_21: 4971227791820926551
+      proj_rain_spear_22: 2234739834973514704
+      proj_rain_spear_23: 4826756870068930184
+      proj_rain_spear_24: 7907411645379208271
+      proj_rain_spear_25: 67170611755200573
+      proj_rain_spear_26: 3702745464412498383
+      proj_rain_spear_27: 4876237869419023389
+      proj_rain_spear_28: 2725768928613526388
+      proj_rain_spear_29: -343499882158873721
+      proj_rain_spear_3: -8212990982667926455
+      proj_rain_spear_30: -7586036183600831483
+      proj_rain_spear_31: 8282011396664582972
+      proj_rain_spear_32: -8655100684662791474
+      proj_rain_spear_33: 4538177643619680516
+      proj_rain_spear_34: -2649798366611371857
+      proj_rain_spear_35: -1022962864795669963
+      proj_rain_spear_36: -2573175690926333551
+      proj_rain_spear_37: 6266681833310237836
+      proj_rain_spear_38: -8696162940012547949
+      proj_rain_spear_39: -6385898419832699506
+      proj_rain_spear_4: -4979325971278710199
+      proj_rain_spear_40: 1809477460397777808
+      proj_rain_spear_41: 7546573201109118476
+      proj_rain_spear_42: 8620870084525186113
+      proj_rain_spear_43: 9095418202879050867
+      proj_rain_spear_44: 6486102463926332840
+      proj_rain_spear_45: -9039027955769493036
+      proj_rain_spear_46: 5338012569966933597
+      proj_rain_spear_47: -648813691442481171
+      proj_rain_spear_48: 1557877586124343140
+      proj_rain_spear_49: 519131196137266426
+      proj_rain_spear_5: -7635878916674734101
+      proj_rain_spear_50: -2343903319732303521
+      proj_rain_spear_51: -7592208141861102499
+      proj_rain_spear_52: -830393833746651451
+      proj_rain_spear_53: 4101686470667403679
+      proj_rain_spear_54: 6473049924603308921
+      proj_rain_spear_55: -7111588252676694547
+      proj_rain_spear_56: 3262207834957697893
+      proj_rain_spear_57: 4466957847050094414
+      proj_rain_spear_58: -7057400036459635971
+      proj_rain_spear_59: -1015436586920736983
+      proj_rain_spear_6: -4028300857436097131
+      proj_rain_spear_60: -8376954284802493455
+      proj_rain_spear_61: 8704889595121906664
+      proj_rain_spear_7: -8756308859973247473
+      proj_rain_spear_8: 5550869440440970753
+      proj_rain_spear_9: -503698195128955350
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

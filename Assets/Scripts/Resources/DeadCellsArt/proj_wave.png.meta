@@ -1,0 +1,5749 @@
+fileFormatVersion: 2
+guid: 0f70bb8b91e28ae48977de3680cd7985
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5148049759367793748
+    second: proj_wave_0
+  - first:
+      213: 8959141969207036373
+    second: proj_wave_1
+  - first:
+      213: 6426623979733356063
+    second: proj_wave_2
+  - first:
+      213: -4838280353044128139
+    second: proj_wave_3
+  - first:
+      213: -2542353905972615520
+    second: proj_wave_4
+  - first:
+      213: 5204521630873608395
+    second: proj_wave_5
+  - first:
+      213: -7774689955371692682
+    second: proj_wave_6
+  - first:
+      213: 3100514695248390164
+    second: proj_wave_7
+  - first:
+      213: -881727930092822030
+    second: proj_wave_8
+  - first:
+      213: -218545817148148770
+    second: proj_wave_9
+  - first:
+      213: -7852037989756042177
+    second: proj_wave_10
+  - first:
+      213: 3450907472659626007
+    second: proj_wave_11
+  - first:
+      213: -6088395748804390087
+    second: proj_wave_12
+  - first:
+      213: 3341465242001560696
+    second: proj_wave_13
+  - first:
+      213: -7946540579254396825
+    second: proj_wave_14
+  - first:
+      213: 1259086814559882788
+    second: proj_wave_15
+  - first:
+      213: -7952601543731566625
+    second: proj_wave_16
+  - first:
+      213: 7624519388024152419
+    second: proj_wave_17
+  - first:
+      213: -7512258113565353880
+    second: proj_wave_18
+  - first:
+      213: -5920579507752040177
+    second: proj_wave_19
+  - first:
+      213: -6377595056169297840
+    second: proj_wave_20
+  - first:
+      213: 4995390842296494880
+    second: proj_wave_21
+  - first:
+      213: -1907382380921352189
+    second: proj_wave_22
+  - first:
+      213: -2111038504248579009
+    second: proj_wave_23
+  - first:
+      213: 6271964120435451575
+    second: proj_wave_24
+  - first:
+      213: 822630236218647901
+    second: proj_wave_25
+  - first:
+      213: 3425515779337611232
+    second: proj_wave_26
+  - first:
+      213: 604195433092736465
+    second: proj_wave_27
+  - first:
+      213: 254539982660316941
+    second: proj_wave_28
+  - first:
+      213: -3448172568261233792
+    second: proj_wave_29
+  - first:
+      213: -3005999519635979290
+    second: proj_wave_30
+  - first:
+      213: 1633750119852742318
+    second: proj_wave_31
+  - first:
+      213: 787593880948286489
+    second: proj_wave_32
+  - first:
+      213: 8810704927645044832
+    second: proj_wave_33
+  - first:
+      213: 8737653686565556957
+    second: proj_wave_34
+  - first:
+      213: 6085525589073698760
+    second: proj_wave_35
+  - first:
+      213: 7126236881283436691
+    second: proj_wave_36
+  - first:
+      213: -2397122573591719282
+    second: proj_wave_37
+  - first:
+      213: -6259990731111879799
+    second: proj_wave_38
+  - first:
+      213: 1607134406539013026
+    second: proj_wave_39
+  - first:
+      213: -1582177422637455561
+    second: proj_wave_40
+  - first:
+      213: -6787325543328110510
+    second: proj_wave_41
+  - first:
+      213: -6045655720830699768
+    second: proj_wave_42
+  - first:
+      213: 6339076786105746511
+    second: proj_wave_43
+  - first:
+      213: -7902407089058704558
+    second: proj_wave_44
+  - first:
+      213: 9199295871744022496
+    second: proj_wave_45
+  - first:
+      213: 959972019359572208
+    second: proj_wave_46
+  - first:
+      213: 4914359260082934010
+    second: proj_wave_47
+  - first:
+      213: 2664415998522341996
+    second: proj_wave_48
+  - first:
+      213: 5721946577371162579
+    second: proj_wave_49
+  - first:
+      213: -8928249381976429356
+    second: proj_wave_50
+  - first:
+      213: -6774875398462438504
+    second: proj_wave_51
+  - first:
+      213: -3092456407540363107
+    second: proj_wave_52
+  - first:
+      213: -8081982892291626228
+    second: proj_wave_53
+  - first:
+      213: 609971900220343535
+    second: proj_wave_54
+  - first:
+      213: 6610912742339581503
+    second: proj_wave_55
+  - first:
+      213: 7372274213065533103
+    second: proj_wave_56
+  - first:
+      213: 4763649724569176093
+    second: proj_wave_57
+  - first:
+      213: -7115264495306596551
+    second: proj_wave_58
+  - first:
+      213: -5805885217614573240
+    second: proj_wave_59
+  - first:
+      213: 4316311291076378894
+    second: proj_wave_60
+  - first:
+      213: -2952824362280825246
+    second: proj_wave_61
+  - first:
+      213: 5529958180609625903
+    second: proj_wave_62
+  - first:
+      213: 7729070027372069489
+    second: proj_wave_63
+  - first:
+      213: 2610748035313509617
+    second: proj_wave_64
+  - first:
+      213: 116208168215048453
+    second: proj_wave_65
+  - first:
+      213: -2520586257868435605
+    second: proj_wave_66
+  - first:
+      213: -8082034071503216122
+    second: proj_wave_67
+  - first:
+      213: 2388139588204861780
+    second: proj_wave_68
+  - first:
+      213: -5551248803907403835
+    second: proj_wave_69
+  - first:
+      213: -541352753118152316
+    second: proj_wave_70
+  - first:
+      213: 5729956364004709491
+    second: proj_wave_71
+  - first:
+      213: 627746418225158836
+    second: proj_wave_72
+  - first:
+      213: -8392481211551023824
+    second: proj_wave_73
+  - first:
+      213: 4473113439237810039
+    second: proj_wave_74
+  - first:
+      213: -6507470950514125505
+    second: proj_wave_75
+  - first:
+      213: 7539714183778138381
+    second: proj_wave_76
+  - first:
+      213: -320024664744057039
+    second: proj_wave_77
+  - first:
+      213: -8473423487145233658
+    second: proj_wave_78
+  - first:
+      213: 6225449697550094922
+    second: proj_wave_79
+  - first:
+      213: 3298253647815039817
+    second: proj_wave_80
+  - first:
+      213: -1610467625286647630
+    second: proj_wave_81
+  - first:
+      213: -8587062384365107442
+    second: proj_wave_82
+  - first:
+      213: 7710963599171778577
+    second: proj_wave_83
+  - first:
+      213: 3333291973587929515
+    second: proj_wave_84
+  - first:
+      213: 5283267790363937100
+    second: proj_wave_85
+  - first:
+      213: -3762027544136994049
+    second: proj_wave_86
+  - first:
+      213: 769144856343341272
+    second: proj_wave_87
+  - first:
+      213: 8567133147135257601
+    second: proj_wave_88
+  - first:
+      213: -1229049011035116130
+    second: proj_wave_89
+  - first:
+      213: -1747378098180955358
+    second: proj_wave_90
+  - first:
+      213: 1046073078088186545
+    second: proj_wave_91
+  - first:
+      213: 1234367446942008557
+    second: proj_wave_92
+  - first:
+      213: -7730849278982002272
+    second: proj_wave_93
+  - first:
+      213: -4542045504842563697
+    second: proj_wave_94
+  - first:
+      213: -7485166242869888161
+    second: proj_wave_95
+  - first:
+      213: -75660640347346683
+    second: proj_wave_96
+  - first:
+      213: 8140370343718293328
+    second: proj_wave_97
+  - first:
+      213: -8763823869026025205
+    second: proj_wave_98
+  - first:
+      213: 1207418822372753050
+    second: proj_wave_99
+  - first:
+      213: -2436769892286223633
+    second: proj_wave_100
+  - first:
+      213: -6417556939420211452
+    second: proj_wave_101
+  - first:
+      213: 402161294272790225
+    second: proj_wave_102
+  - first:
+      213: -2211963941687733028
+    second: proj_wave_103
+  - first:
+      213: 470321622925938910
+    second: proj_wave_104
+  - first:
+      213: -8406199383739879580
+    second: proj_wave_105
+  - first:
+      213: -1630571342007729492
+    second: proj_wave_106
+  - first:
+      213: -2428506273626859563
+    second: proj_wave_107
+  - first:
+      213: -1858752170753854336
+    second: proj_wave_108
+  - first:
+      213: -7830484664281345821
+    second: proj_wave_109
+  - first:
+      213: 3887219238916727435
+    second: proj_wave_110
+  - first:
+      213: -5515735781320125064
+    second: proj_wave_111
+  - first:
+      213: -1862125581042526457
+    second: proj_wave_112
+  - first:
+      213: -5616494812890898994
+    second: proj_wave_113
+  - first:
+      213: -8969896311149092230
+    second: proj_wave_114
+  - first:
+      213: -3841884394457360258
+    second: proj_wave_115
+  - first:
+      213: -8510318734408029009
+    second: proj_wave_116
+  - first:
+      213: -8563561061205634800
+    second: proj_wave_117
+  - first:
+      213: 1383684925562891087
+    second: proj_wave_118
+  - first:
+      213: -5689785619887494258
+    second: proj_wave_119
+  - first:
+      213: -8971882543270158496
+    second: proj_wave_120
+  - first:
+      213: 3695183065377420505
+    second: proj_wave_121
+  - first:
+      213: 8297794629820308499
+    second: proj_wave_122
+  - first:
+      213: 6592210433495994979
+    second: proj_wave_123
+  - first:
+      213: 5811924354447201305
+    second: proj_wave_124
+  - first:
+      213: -5604440954530884499
+    second: proj_wave_125
+  - first:
+      213: 8402123496408263528
+    second: proj_wave_126
+  - first:
+      213: -3381868655911022572
+    second: proj_wave_127
+  - first:
+      213: -1046658115298047810
+    second: proj_wave_128
+  - first:
+      213: 7505531928189018776
+    second: proj_wave_129
+  - first:
+      213: 5153745745665169190
+    second: proj_wave_130
+  - first:
+      213: -6272884176383181884
+    second: proj_wave_131
+  - first:
+      213: 8985724121493331322
+    second: proj_wave_132
+  - first:
+      213: -5506269497749033245
+    second: proj_wave_133
+  - first:
+      213: -6704980989576131509
+    second: proj_wave_134
+  - first:
+      213: -2863112777616763793
+    second: proj_wave_135
+  - first:
+      213: -4126569144740508836
+    second: proj_wave_136
+  - first:
+      213: 4901442388263984350
+    second: proj_wave_137
+  - first:
+      213: 7305498646252746333
+    second: proj_wave_138
+  - first:
+      213: -4860643764208502245
+    second: proj_wave_139
+  - first:
+      213: 8565585015518400772
+    second: proj_wave_140
+  - first:
+      213: 2241190201973403264
+    second: proj_wave_141
+  - first:
+      213: 4942704894850135752
+    second: proj_wave_142
+  - first:
+      213: -5222445003272173586
+    second: proj_wave_143
+  - first:
+      213: 3190891080762649283
+    second: proj_wave_144
+  - first:
+      213: 5846325281326546217
+    second: proj_wave_145
+  - first:
+      213: 7253532271010883602
+    second: proj_wave_146
+  - first:
+      213: 3305156225060759956
+    second: proj_wave_147
+  - first:
+      213: 5689125414057007379
+    second: proj_wave_148
+  - first:
+      213: 7325014366996663375
+    second: proj_wave_149
+  - first:
+      213: 8397773859504526318
+    second: proj_wave_150
+  - first:
+      213: 8822873027664968703
+    second: proj_wave_151
+  - first:
+      213: -527080432880376642
+    second: proj_wave_152
+  - first:
+      213: -6892315097994476806
+    second: proj_wave_153
+  - first:
+      213: 3606468344096917946
+    second: proj_wave_154
+  - first:
+      213: -9170849712814041540
+    second: proj_wave_155
+  - first:
+      213: 6870675827328380363
+    second: proj_wave_156
+  - first:
+      213: 8807815231639095319
+    second: proj_wave_157
+  - first:
+      213: -5408695461660814190
+    second: proj_wave_158
+  - first:
+      213: -293923920235988186
+    second: proj_wave_159
+  - first:
+      213: 986280315382424967
+    second: proj_wave_160
+  - first:
+      213: 2717935524270497874
+    second: proj_wave_161
+  - first:
+      213: 7900454939709999566
+    second: proj_wave_162
+  - first:
+      213: 4265616841835899191
+    second: proj_wave_163
+  - first:
+      213: -4058791534120027525
+    second: proj_wave_164
+  - first:
+      213: -5702366157773453138
+    second: proj_wave_165
+  - first:
+      213: -2028898794054765439
+    second: proj_wave_166
+  - first:
+      213: -2920783928825755585
+    second: proj_wave_167
+  - first:
+      213: -2857283013170812083
+    second: proj_wave_168
+  - first:
+      213: 800157942725050302
+    second: proj_wave_169
+  - first:
+      213: 7976468670576144814
+    second: proj_wave_170
+  - first:
+      213: -6570469490042725538
+    second: proj_wave_171
+  - first:
+      213: 2933001179954646345
+    second: proj_wave_172
+  - first:
+      213: 495529847624883252
+    second: proj_wave_173
+  - first:
+      213: 3001306595453669847
+    second: proj_wave_174
+  - first:
+      213: -4069877274750363733
+    second: proj_wave_175
+  - first:
+      213: -8436089995488065070
+    second: proj_wave_176
+  - first:
+      213: 1127673816495489779
+    second: proj_wave_177
+  - first:
+      213: -1543990881181758398
+    second: proj_wave_178
+  - first:
+      213: -7818913167237551872
+    second: proj_wave_179
+  - first:
+      213: 3251691607861692409
+    second: proj_wave_180
+  - first:
+      213: -4081505895723149127
+    second: proj_wave_181
+  - first:
+      213: -7467724536906901238
+    second: proj_wave_182
+  - first:
+      213: -7323584592774147786
+    second: proj_wave_183
+  - first:
+      213: 1343142421610918664
+    second: proj_wave_184
+  - first:
+      213: 1853918749797729240
+    second: proj_wave_185
+  - first:
+      213: -2332868083217609945
+    second: proj_wave_186
+  - first:
+      213: -6525758860054259024
+    second: proj_wave_187
+  - first:
+      213: -3254648771705320324
+    second: proj_wave_188
+  - first:
+      213: -1832360612083316956
+    second: proj_wave_189
+  - first:
+      213: -8608283593370650240
+    second: proj_wave_190
+  - first:
+      213: -8990009868109867145
+    second: proj_wave_191
+  - first:
+      213: 3044858187668968839
+    second: proj_wave_192
+  - first:
+      213: 5476231970995841412
+    second: proj_wave_193
+  - first:
+      213: -8704548871550755797
+    second: proj_wave_194
+  - first:
+      213: -2213826036310597059
+    second: proj_wave_195
+  - first:
+      213: -7594495331697407529
+    second: proj_wave_196
+  - first:
+      213: -3393235945389633682
+    second: proj_wave_197
+  - first:
+      213: -8972046812920477966
+    second: proj_wave_198
+  - first:
+      213: -7415439701494344967
+    second: proj_wave_199
+  - first:
+      213: -742309101623935656
+    second: proj_wave_200
+  - first:
+      213: 149164922806572644
+    second: proj_wave_201
+  - first:
+      213: -1815166862853754077
+    second: proj_wave_202
+  - first:
+      213: 3664575107434555363
+    second: proj_wave_203
+  - first:
+      213: -6798499141719251464
+    second: proj_wave_204
+  - first:
+      213: 8120507004552392141
+    second: proj_wave_205
+  - first:
+      213: -2537558135578396767
+    second: proj_wave_206
+  - first:
+      213: -1459251700755688069
+    second: proj_wave_207
+  - first:
+      213: 4854845527645731522
+    second: proj_wave_208
+  - first:
+      213: -327940385825698055
+    second: proj_wave_209
+  - first:
+      213: -7448682051778459603
+    second: proj_wave_210
+  - first:
+      213: 5401139231788514827
+    second: proj_wave_211
+  - first:
+      213: -2168097152516164859
+    second: proj_wave_212
+  - first:
+      213: 1882364727887917906
+    second: proj_wave_213
+  - first:
+      213: 4827912163899331227
+    second: proj_wave_214
+  - first:
+      213: 1943428298547962304
+    second: proj_wave_215
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: proj_wave_0
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 2022
+        width: 152
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca3f8d6f4047e88b0800000000000000
+      internalID: -5148049759367793748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1933
+        height: 1901
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d901e64724455c70800000000000000
+      internalID: 8959141969207036373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_2
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 1806
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1e8309b574ff2950800000000000000
+      internalID: 6426623979733356063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_3
+      rect:
+        serializedVersion: 2
+        x: 1254
+        y: 1798
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57e9d0937a9fadcb0800000000000000
+      internalID: -4838280353044128139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_4
+      rect:
+        serializedVersion: 2
+        x: 1828
+        y: 261
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a6ec2da79eb7bcd0800000000000000
+      internalID: -2542353905972615520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_5
+      rect:
+        serializedVersion: 2
+        x: 1856
+        y: 261
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc0ee0a39dc2a3840800000000000000
+      internalID: 5204521630873608395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_6
+      rect:
+        serializedVersion: 2
+        x: 1858
+        y: 252
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67dc54b7da0ca1490800000000000000
+      internalID: -7774689955371692682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_7
+      rect:
+        serializedVersion: 2
+        x: 1866
+        y: 253
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 418a82720bd370b20800000000000000
+      internalID: 3100514695248390164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_8
+      rect:
+        serializedVersion: 2
+        x: 1868
+        y: 265
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f1e6428e1973c3f0800000000000000
+      internalID: -881727930092822030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_9
+      rect:
+        serializedVersion: 2
+        x: 1868
+        y: 258
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed3bcb9bcb197fcf0800000000000000
+      internalID: -218545817148148770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_10
+      rect:
+        serializedVersion: 2
+        x: 1878
+        y: 263
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3408b9dc05f70390800000000000000
+      internalID: -7852037989756042177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_11
+      rect:
+        serializedVersion: 2
+        x: 1904
+        y: 257
+        width: 46
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7183e9c001614ef20800000000000000
+      internalID: 3450907472659626007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_12
+      rect:
+        serializedVersion: 2
+        x: 1912
+        y: 264
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 933148cf25ca18ba0800000000000000
+      internalID: -6088395748804390087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_13
+      rect:
+        serializedVersion: 2
+        x: 1937
+        y: 0
+        width: 111
+        height: 338
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87451da0fe44f5e20800000000000000
+      internalID: 3341465242001560696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_14
+      rect:
+        serializedVersion: 2
+        x: 1954
+        y: 261
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 768905c127738b190800000000000000
+      internalID: -7946540579254396825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_15
+      rect:
+        serializedVersion: 2
+        x: 1968
+        y: 269
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42e483379cc297110800000000000000
+      internalID: 1259086814559882788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_16
+      rect:
+        serializedVersion: 2
+        x: 1976
+        y: 267
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd728a9d70fa2a190800000000000000
+      internalID: -7952601543731566625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_17
+      rect:
+        serializedVersion: 2
+        x: 1882
+        y: 245
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 361224aacfbbfc960800000000000000
+      internalID: 7624519388024152419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_18
+      rect:
+        serializedVersion: 2
+        x: 1896
+        y: 245
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86814ef1c091fb790800000000000000
+      internalID: -7512258113565353880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_19
+      rect:
+        serializedVersion: 2
+        x: 1914
+        y: 235
+        width: 18
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f098bf76e40e5dda0800000000000000
+      internalID: -5920579507752040177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_20
+      rect:
+        serializedVersion: 2
+        x: 1934
+        y: 245
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 058ddbb161b3e77a0800000000000000
+      internalID: -6377595056169297840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_21
+      rect:
+        serializedVersion: 2
+        x: 1936
+        y: 229
+        width: 14
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02b625d1181335540800000000000000
+      internalID: 4995390842296494880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_22
+      rect:
+        serializedVersion: 2
+        x: 1954
+        y: 232
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 300185e84dd9785e0800000000000000
+      internalID: -1907382380921352189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_23
+      rect:
+        serializedVersion: 2
+        x: 1998
+        y: 232
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3c67174aa514b2e0800000000000000
+      internalID: -2111038504248579009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_24
+      rect:
+        serializedVersion: 2
+        x: 1972
+        y: 235
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b6ec82232e7a0750800000000000000
+      internalID: 6271964120435451575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_25
+      rect:
+        serializedVersion: 2
+        x: 1978
+        y: 233
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d55ee4367d19a6b00800000000000000
+      internalID: 822630236218647901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_26
+      rect:
+        serializedVersion: 2
+        x: 1802
+        y: 221
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e7e9efb370e98f20800000000000000
+      internalID: 3425515779337611232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_27
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 226
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d5e7649b88826800800000000000000
+      internalID: 604195433092736465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_28
+      rect:
+        serializedVersion: 2
+        x: 1816
+        y: 218
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0f2a9ff3ce488300800000000000000
+      internalID: 254539982660316941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_29
+      rect:
+        serializedVersion: 2
+        x: 1910
+        y: 205
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 083fa808151a520d0800000000000000
+      internalID: -3448172568261233792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_30
+      rect:
+        serializedVersion: 2
+        x: 1946
+        y: 207
+        width: 20
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e34a150d5b8846d0800000000000000
+      internalID: -3005999519635979290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_31
+      rect:
+        serializedVersion: 2
+        x: 1764
+        y: 209
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea61399f31f3ca610800000000000000
+      internalID: 1633750119852742318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_32
+      rect:
+        serializedVersion: 2
+        x: 1786
+        y: 206
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 914a13d36781eea00800000000000000
+      internalID: 787593880948286489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_33
+      rect:
+        serializedVersion: 2
+        x: 1810
+        y: 205
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06011195379e54a70800000000000000
+      internalID: 8810704927645044832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_34
+      rect:
+        serializedVersion: 2
+        x: 1838
+        y: 204
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd25f1edbb1624970800000000000000
+      internalID: 8737653686565556957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_35
+      rect:
+        serializedVersion: 2
+        x: 1844
+        y: 210
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cf9940e741247450800000000000000
+      internalID: 6085525589073698760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_36
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 206
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 390df26efaa75e260800000000000000
+      internalID: 7126236881283436691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_37
+      rect:
+        serializedVersion: 2
+        x: 1880
+        y: 207
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e82def548b5bbbed0800000000000000
+      internalID: -2397122573591719282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_38
+      rect:
+        serializedVersion: 2
+        x: 1932
+        y: 196
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98ba6dec89b0029a0800000000000000
+      internalID: -6259990731111879799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_39
+      rect:
+        serializedVersion: 2
+        x: 1970
+        y: 207
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2abe0105a30bd4610800000000000000
+      internalID: 1607134406539013026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_40
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 199
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7372d00540afa0ae0800000000000000
+      internalID: -1582177422637455561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_41
+      rect:
+        serializedVersion: 2
+        x: 1722
+        y: 198
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2582efe01639ec1a0800000000000000
+      internalID: -6787325543328110510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_42
+      rect:
+        serializedVersion: 2
+        x: 1800
+        y: 192
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 807f3953724891ca0800000000000000
+      internalID: -6045655720830699768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_43
+      rect:
+        serializedVersion: 2
+        x: 1814
+        y: 194
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4402c740cce8f750800000000000000
+      internalID: 6339076786105746511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_44
+      rect:
+        serializedVersion: 2
+        x: 1956
+        y: 202
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 253902a0f92055290800000000000000
+      internalID: -7902407089058704558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_45
+      rect:
+        serializedVersion: 2
+        x: 2000
+        y: 202
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e7150bfad67aaf70800000000000000
+      internalID: 9199295871744022496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_46
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 194
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f0ed382771825d00800000000000000
+      internalID: 959972019359572208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_47
+      rect:
+        serializedVersion: 2
+        x: 1860
+        y: 189
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af015eba5bf433440800000000000000
+      internalID: 4914359260082934010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_48
+      rect:
+        serializedVersion: 2
+        x: 1910
+        y: 180
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6abac5eb38e9f420800000000000000
+      internalID: 2664415998522341996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_49
+      rect:
+        serializedVersion: 2
+        x: 1926
+        y: 161
+        width: 28
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d768ff8810786f40800000000000000
+      internalID: 5721946577371162579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_50
+      rect:
+        serializedVersion: 2
+        x: 1762
+        y: 178
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dca131bd7c781480800000000000000
+      internalID: -8928249381976429356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_51
+      rect:
+        serializedVersion: 2
+        x: 1770
+        y: 164
+        width: 21
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8930d1d48becaf1a0800000000000000
+      internalID: -6774875398462438504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_52
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 185
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d901d2928436515d0800000000000000
+      internalID: -3092456407540363107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_53
+      rect:
+        serializedVersion: 2
+        x: 1816
+        y: 182
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0b6c20316707df80800000000000000
+      internalID: -8081982892291626228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_54
+      rect:
+        serializedVersion: 2
+        x: 1970
+        y: 181
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe48a93263e077800800000000000000
+      internalID: 609971900220343535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_55
+      rect:
+        serializedVersion: 2
+        x: 1978
+        y: 185
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f361140fc1eaebb50800000000000000
+      internalID: 6610912742339581503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_56
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 177
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa62b8836549f4660800000000000000
+      internalID: 7372274213065533103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_57
+      rect:
+        serializedVersion: 2
+        x: 1688
+        y: 172
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1845538f22eb1240800000000000000
+      internalID: 4763649724569176093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_58
+      rect:
+        serializedVersion: 2
+        x: 1754
+        y: 172
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93f1d4ac3a0814d90800000000000000
+      internalID: -7115264495306596551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_59
+      rect:
+        serializedVersion: 2
+        x: 1762
+        y: 173
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 841546dc72a5d6fa0800000000000000
+      internalID: -5805885217614573240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_60
+      rect:
+        serializedVersion: 2
+        x: 1890
+        y: 177
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e018d9c104e96eb30800000000000000
+      internalID: 4316311291076378894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_61
+      rect:
+        serializedVersion: 2
+        x: 1894
+        y: 169
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26ec12223e57507d0800000000000000
+      internalID: -2952824362280825246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_62
+      rect:
+        serializedVersion: 2
+        x: 1904
+        y: 164
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2f80029aab5ebc40800000000000000
+      internalID: 5529958180609625903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_63
+      rect:
+        serializedVersion: 2
+        x: 1954
+        y: 173
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17281a15d3c234b60800000000000000
+      internalID: 7729070027372069489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_64
+      rect:
+        serializedVersion: 2
+        x: 1964
+        y: 173
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f429ea718d3b3420800000000000000
+      internalID: 2610748035313509617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_65
+      rect:
+        serializedVersion: 2
+        x: 1974
+        y: 172
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 501f47a96badc9100800000000000000
+      internalID: 116208168215048453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_66
+      rect:
+        serializedVersion: 2
+        x: 1698
+        y: 165
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6f45023724150dd0800000000000000
+      internalID: -2520586257868435605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_67
+      rect:
+        serializedVersion: 2
+        x: 1750
+        y: 160
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 602627915d8d6df80800000000000000
+      internalID: -8082034071503216122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_68
+      rect:
+        serializedVersion: 2
+        x: 1764
+        y: 165
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4599ff47d40642120800000000000000
+      internalID: 2388139588204861780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_69
+      rect:
+        serializedVersion: 2
+        x: 1810
+        y: 161
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cf7947ef9006f2b0800000000000000
+      internalID: -5551248803907403835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_70
+      rect:
+        serializedVersion: 2
+        x: 1814
+        y: 166
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 489763c0a8abc78f0800000000000000
+      internalID: -541352753118152316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_71
+      rect:
+        serializedVersion: 2
+        x: 1889
+        y: 162
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3745df654f4e48f40800000000000000
+      internalID: 5729956364004709491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_72
+      rect:
+        serializedVersion: 2
+        x: 1956
+        y: 163
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ba955b9a0436b800800000000000000
+      internalID: 627746418225158836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_73
+      rect:
+        serializedVersion: 2
+        x: 1986
+        y: 160
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03d7c59adcae78b80800000000000000
+      internalID: -8392481211551023824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_74
+      rect:
+        serializedVersion: 2
+        x: 2000
+        y: 164
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 777abc139f0b31e30800000000000000
+      internalID: 4473113439237810039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_75
+      rect:
+        serializedVersion: 2
+        x: 1611
+        y: 154
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f359e6806a1d0b5a0800000000000000
+      internalID: -6507470950514125505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_76
+      rect:
+        serializedVersion: 2
+        x: 1778
+        y: 150
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d09f1106a1272a860800000000000000
+      internalID: 7539714183778138381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_77
+      rect:
+        serializedVersion: 2
+        x: 1844
+        y: 155
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1372192534b0f8bf0800000000000000
+      internalID: -320024664744057039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_78
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 149
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 603b1498b3a586a80800000000000000
+      internalID: -8473423487145233658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_79
+      rect:
+        serializedVersion: 2
+        x: 1920
+        y: 141
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a42598d148d356650800000000000000
+      internalID: 6225449697550094922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_80
+      rect:
+        serializedVersion: 2
+        x: 1936
+        y: 128
+        width: 24
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94bd621c730c5cd20800000000000000
+      internalID: 3298253647815039817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_81
+      rect:
+        serializedVersion: 2
+        x: 1958
+        y: 152
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b0c5883a3876a9e0800000000000000
+      internalID: -1610467625286647630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_82
+      rect:
+        serializedVersion: 2
+        x: 1964
+        y: 152
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e078cc3f140a4d880800000000000000
+      internalID: -8587062384365107442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_83
+      rect:
+        serializedVersion: 2
+        x: 1700
+        y: 140
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 118f99cf988d20b60800000000000000
+      internalID: 7710963599171778577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_84
+      rect:
+        serializedVersion: 2
+        x: 1748
+        y: 144
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba98e52b36b324e20800000000000000
+      internalID: 3333291973587929515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_85
+      rect:
+        serializedVersion: 2
+        x: 1786
+        y: 138
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c49c7e93010f15940800000000000000
+      internalID: 5283267790363937100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_86
+      rect:
+        serializedVersion: 2
+        x: 1842
+        y: 140
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff2ba7471e79acbc0800000000000000
+      internalID: -3762027544136994049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_87
+      rect:
+        serializedVersion: 2
+        x: 1906
+        y: 143
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d8e927fb2d8caa00800000000000000
+      internalID: 769144856343341272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_88
+      rect:
+        serializedVersion: 2
+        x: 1988
+        y: 147
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10ca87ae43294e670800000000000000
+      internalID: 8567133147135257601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_89
+      rect:
+        serializedVersion: 2
+        x: 1668
+        y: 138
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9de4bdaf6a81fee0800000000000000
+      internalID: -1229049011035116130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_90
+      rect:
+        serializedVersion: 2
+        x: 1678
+        y: 131
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22360a1b0e010c7e0800000000000000
+      internalID: -1747378098180955358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_91
+      rect:
+        serializedVersion: 2
+        x: 1700
+        y: 133
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1babb841ce5648e00800000000000000
+      internalID: 1046073078088186545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_92
+      rect:
+        serializedVersion: 2
+        x: 1826
+        y: 137
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de4c84d27aa512110800000000000000
+      internalID: 1234367446942008557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_93
+      rect:
+        serializedVersion: 2
+        x: 1838
+        y: 128
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a961326a8186b490800000000000000
+      internalID: -7730849278982002272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_94
+      rect:
+        serializedVersion: 2
+        x: 1910
+        y: 136
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8ff23a9da967f0c0800000000000000
+      internalID: -4542045504842563697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_95
+      rect:
+        serializedVersion: 2
+        x: 1960
+        y: 137
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5bbef0d5f85f1890800000000000000
+      internalID: -7485166242869888161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_96
+      rect:
+        serializedVersion: 2
+        x: 2006
+        y: 131
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5092e986c0333fef0800000000000000
+      internalID: -75660640347346683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_97
+      rect:
+        serializedVersion: 2
+        x: 2029
+        y: 133
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05f0475b2b768f070800000000000000
+      internalID: 8140370343718293328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_98
+      rect:
+        serializedVersion: 2
+        x: 1618
+        y: 125
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b014d94bf94a06680800000000000000
+      internalID: -8763823869026025205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_99
+      rect:
+        serializedVersion: 2
+        x: 1642
+        y: 130
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9ef5a2950d91c010800000000000000
+      internalID: 1207418822372753050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_100
+      rect:
+        serializedVersion: 2
+        x: 1724
+        y: 128
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: feaa9ea81bade2ed0800000000000000
+      internalID: -2436769892286223633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_101
+      rect:
+        serializedVersion: 2
+        x: 1742
+        y: 131
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 407e30c17f140f6a0800000000000000
+      internalID: -6417556939420211452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_102
+      rect:
+        serializedVersion: 2
+        x: 1770
+        y: 128
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1de7a8ff093c49500800000000000000
+      internalID: 402161294272790225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_103
+      rect:
+        serializedVersion: 2
+        x: 1824
+        y: 125
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd4dab7b3868d41e0800000000000000
+      internalID: -2211963941687733028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_104
+      rect:
+        serializedVersion: 2
+        x: 1834
+        y: 111
+        width: 40
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed09fa0360be68600800000000000000
+      internalID: 470321622925938910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_105
+      rect:
+        serializedVersion: 2
+        x: 1926
+        y: 118
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46fa31dc23e275b80800000000000000
+      internalID: -8406199383739879580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_106
+      rect:
+        serializedVersion: 2
+        x: 1614
+        y: 119
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca282bae00c0f59e0800000000000000
+      internalID: -1630571342007729492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_107
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 121
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d7d9a139663c4ed0800000000000000
+      internalID: -2428506273626859563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_108
+      rect:
+        serializedVersion: 2
+        x: 1688
+        y: 117
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 084fab0bfb26436e0800000000000000
+      internalID: -1858752170753854336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_109
+      rect:
+        serializedVersion: 2
+        x: 1742
+        y: 114
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e0dd5e7fa7845390800000000000000
+      internalID: -7830484664281345821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_110
+      rect:
+        serializedVersion: 2
+        x: 1810
+        y: 115
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8222bb6d4d22f530800000000000000
+      internalID: 3887219238916727435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_111
+      rect:
+        serializedVersion: 2
+        x: 1818
+        y: 108
+        width: 20
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 875908fc78b2473b0800000000000000
+      internalID: -5515735781320125064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_112
+      rect:
+        serializedVersion: 2
+        x: 1930
+        y: 101
+        width: 16
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 707dac666a66826e0800000000000000
+      internalID: -1862125581042526457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_113
+      rect:
+        serializedVersion: 2
+        x: 2010
+        y: 121
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecd50d2a9b33e02b0800000000000000
+      internalID: -5616494812890898994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_114
+      rect:
+        serializedVersion: 2
+        x: 2024
+        y: 113
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a722fdd54d6848380800000000000000
+      internalID: -8969896311149092230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_115
+      rect:
+        serializedVersion: 2
+        x: 1614
+        y: 109
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7890489f72eeaac0800000000000000
+      internalID: -3841884394457360258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_116
+      rect:
+        serializedVersion: 2
+        x: 1674
+        y: 107
+        width: 18
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: face14e533645e980800000000000000
+      internalID: -8510318734408029009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_117
+      rect:
+        serializedVersion: 2
+        x: 1702
+        y: 109
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0119876269e182980800000000000000
+      internalID: -8563561061205634800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_118
+      rect:
+        serializedVersion: 2
+        x: 1817
+        y: 97
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4b2d35db16d33310800000000000000
+      internalID: 1383684925562891087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_119
+      rect:
+        serializedVersion: 2
+        x: 1826
+        y: 101
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8bea7edf12d901b0800000000000000
+      internalID: -5689785619887494258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_120
+      rect:
+        serializedVersion: 2
+        x: 1842
+        y: 104
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06f9ad9ac587d7380800000000000000
+      internalID: -8971882543270158496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_121
+      rect:
+        serializedVersion: 2
+        x: 1872
+        y: 99
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d43cd78b6de74330800000000000000
+      internalID: 3695183065377420505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_122
+      rect:
+        serializedVersion: 2
+        x: 1880
+        y: 110
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31c55919040b72370800000000000000
+      internalID: 8297794629820308499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_123
+      rect:
+        serializedVersion: 2
+        x: 1976
+        y: 107
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3621725567c3c7b50800000000000000
+      internalID: 6592210433495994979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_124
+      rect:
+        serializedVersion: 2
+        x: 1698
+        y: 89
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9145440586a18a050800000000000000
+      internalID: 5811924354447201305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_125
+      rect:
+        serializedVersion: 2
+        x: 1710
+        y: 79
+        width: 20
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d64198c35a60932b0800000000000000
+      internalID: -5604440954530884499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_126
+      rect:
+        serializedVersion: 2
+        x: 1714
+        y: 93
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86ba06abdc65a9470800000000000000
+      internalID: 8402123496408263528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_127
+      rect:
+        serializedVersion: 2
+        x: 1722
+        y: 94
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 410556710603111d0800000000000000
+      internalID: -3381868655911022572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_128
+      rect:
+        serializedVersion: 2
+        x: 1864
+        y: 80
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb841645df58971f0800000000000000
+      internalID: -1046658115298047810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_129
+      rect:
+        serializedVersion: 2
+        x: 1890
+        y: 86
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8922f0ec581092860800000000000000
+      internalID: 7505531928189018776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_130
+      rect:
+        serializedVersion: 2
+        x: 1982
+        y: 92
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6279d013378c58740800000000000000
+      internalID: 5153745745665169190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_131
+      rect:
+        serializedVersion: 2
+        x: 1666
+        y: 85
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cbf285a31d32f8a0800000000000000
+      internalID: -6272884176383181884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_132
+      rect:
+        serializedVersion: 2
+        x: 1690
+        y: 75
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7dd447ea74b3bc70800000000000000
+      internalID: 8985724121493331322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_133
+      rect:
+        serializedVersion: 2
+        x: 1858
+        y: 85
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3eea915b01dc593b0800000000000000
+      internalID: -5506269497749033245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_134
+      rect:
+        serializedVersion: 2
+        x: 1908
+        y: 79
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4c4192805f13f2a0800000000000000
+      internalID: -6704980989576131509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_135
+      rect:
+        serializedVersion: 2
+        x: 1912
+        y: 85
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f645542291e2448d0800000000000000
+      internalID: -2863112777616763793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_136
+      rect:
+        serializedVersion: 2
+        x: 1914
+        y: 77
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5b87a2f93b7bb6c0800000000000000
+      internalID: -4126569144740508836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_137
+      rect:
+        serializedVersion: 2
+        x: 1924
+        y: 77
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edc548712eb650440800000000000000
+      internalID: 4901442388263984350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_138
+      rect:
+        serializedVersion: 2
+        x: 1944
+        y: 70
+        width: 8
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d56fdf40058526560800000000000000
+      internalID: 7305498646252746333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_139
+      rect:
+        serializedVersion: 2
+        x: 1978
+        y: 73
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1a72aecf368b8cb0800000000000000
+      internalID: -4860643764208502245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_140
+      rect:
+        serializedVersion: 2
+        x: 1674
+        y: 77
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 401126f60321fd670800000000000000
+      internalID: 8565585015518400772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_141
+      rect:
+        serializedVersion: 2
+        x: 1708
+        y: 73
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08ee5b64d9e4a1f10800000000000000
+      internalID: 2241190201973403264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_142
+      rect:
+        serializedVersion: 2
+        x: 1794
+        y: 73
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c6702f0ae3089440800000000000000
+      internalID: 4942704894850135752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_143
+      rect:
+        serializedVersion: 2
+        x: 1862
+        y: 76
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee7c2f070f52687b0800000000000000
+      internalID: -5222445003272173586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_144
+      rect:
+        serializedVersion: 2
+        x: 1879
+        y: 75
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cae1d92882584c20800000000000000
+      internalID: 3190891080762649283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_145
+      rect:
+        serializedVersion: 2
+        x: 1890
+        y: 67
+        width: 18
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92dbad24ed1522150800000000000000
+      internalID: 5846325281326546217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_146
+      rect:
+        serializedVersion: 2
+        x: 1928
+        y: 68
+        width: 18
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 218af6c6b29b9a460800000000000000
+      internalID: 7253532271010883602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_147
+      rect:
+        serializedVersion: 2
+        x: 1956
+        y: 75
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 499eae143164edd20800000000000000
+      internalID: 3305156225060759956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_148
+      rect:
+        serializedVersion: 2
+        x: 1962
+        y: 68
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 319d38bfb65d3fe40800000000000000
+      internalID: 5689125414057007379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_149
+      rect:
+        serializedVersion: 2
+        x: 1696
+        y: 66
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4c0877d1cda7a560800000000000000
+      internalID: 7325014366996663375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_150
+      rect:
+        serializedVersion: 2
+        x: 1774
+        y: 64
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee314d7f4d2ea8470800000000000000
+      internalID: 8397773859504526318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_151
+      rect:
+        serializedVersion: 2
+        x: 1818
+        y: 69
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffb7858e544217a70800000000000000
+      internalID: 8822873027664968703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_152
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 64
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb42b1e832f6fa8f0800000000000000
+      internalID: -527080432880376642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_153
+      rect:
+        serializedVersion: 2
+        x: 1854
+        y: 61
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af24af77fe39950a0800000000000000
+      internalID: -6892315097994476806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_154
+      rect:
+        serializedVersion: 2
+        x: 1876
+        y: 63
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab9869fd9dfbc0230800000000000000
+      internalID: 3606468344096917946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_155
+      rect:
+        serializedVersion: 2
+        x: 1882
+        y: 68
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c36d93386c89ab080800000000000000
+      internalID: -9170849712814041540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_156
+      rect:
+        serializedVersion: 2
+        x: 1918
+        y: 63
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcd65c6334b895f50800000000000000
+      internalID: 6870675827328380363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_157
+      rect:
+        serializedVersion: 2
+        x: 1946
+        y: 62
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7188f119945ab3a70800000000000000
+      internalID: 8807815231639095319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_158
+      rect:
+        serializedVersion: 2
+        x: 1954
+        y: 67
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2949075522470f4b0800000000000000
+      internalID: -5408695461660814190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_159
+      rect:
+        serializedVersion: 2
+        x: 1982
+        y: 65
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62bf75770c5cbebf0800000000000000
+      internalID: -293923920235988186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_160
+      rect:
+        serializedVersion: 2
+        x: 1870
+        y: 54
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7856457a8b8ffad00800000000000000
+      internalID: 986280315382424967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_161
+      rect:
+        serializedVersion: 2
+        x: 1874
+        y: 44
+        width: 24
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 250ee8685fb08b520800000000000000
+      internalID: 2717935524270497874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_162
+      rect:
+        serializedVersion: 2
+        x: 1912
+        y: 61
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec90565c8ed04ad60800000000000000
+      internalID: 7900454939709999566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_163
+      rect:
+        serializedVersion: 2
+        x: 1916
+        y: 53
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7396d8ddae3823b30800000000000000
+      internalID: 4265616841835899191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_164
+      rect:
+        serializedVersion: 2
+        x: 1926
+        y: 54
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7ab967aa964ca7c0800000000000000
+      internalID: -4058791534120027525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_165
+      rect:
+        serializedVersion: 2
+        x: 1932
+        y: 52
+        width: 20
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea844b221302dd0b0800000000000000
+      internalID: -5702366157773453138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_166
+      rect:
+        serializedVersion: 2
+        x: 1970
+        y: 58
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 184b52fdb47e7d3e0800000000000000
+      internalID: -2028898794054765439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_167
+      rect:
+        serializedVersion: 2
+        x: 1976
+        y: 56
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f38cba0ed7a4777d0800000000000000
+      internalID: -2920783928825755585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_168
+      rect:
+        serializedVersion: 2
+        x: 1619
+        y: 53
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4b2231fc34e858d0800000000000000
+      internalID: -2857283013170812083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_169
+      rect:
+        serializedVersion: 2
+        x: 1830
+        y: 44
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebf7554d86bba1b00800000000000000
+      internalID: 800157942725050302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_170
+      rect:
+        serializedVersion: 2
+        x: 1919
+        y: 41
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea139b7aefb12be60800000000000000
+      internalID: 7976468670576144814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_171
+      rect:
+        serializedVersion: 2
+        x: 1954
+        y: 48
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5b16768fc001d4a0800000000000000
+      internalID: -6570469490042725538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_172
+      rect:
+        serializedVersion: 2
+        x: 1850
+        y: 46
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94d8ff0980d14b820800000000000000
+      internalID: 2933001179954646345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_173
+      rect:
+        serializedVersion: 2
+        x: 1876
+        y: 42
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43cd84f55c970e600800000000000000
+      internalID: 495529847624883252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_174
+      rect:
+        serializedVersion: 2
+        x: 1890
+        y: 41
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d19d0c6278c6a920800000000000000
+      internalID: 3001306595453669847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_175
+      rect:
+        serializedVersion: 2
+        x: 1938
+        y: 42
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba7d1178e24e487c0800000000000000
+      internalID: -4069877274750363733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_176
+      rect:
+        serializedVersion: 2
+        x: 1946
+        y: 37
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d905bd68dcfcea80800000000000000
+      internalID: -8436089995488065070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_177
+      rect:
+        serializedVersion: 2
+        x: 1962
+        y: 40
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f209b68c5d46af00800000000000000
+      internalID: 1127673816495489779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_178
+      rect:
+        serializedVersion: 2
+        x: 1978
+        y: 45
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24c08b65974a29ae0800000000000000
+      internalID: -1543990881181758398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_179
+      rect:
+        serializedVersion: 2
+        x: 2000
+        y: 42
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0096e2996e3ad7390800000000000000
+      internalID: -7818913167237551872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_180
+      rect:
+        serializedVersion: 2
+        x: 1598
+        y: 36
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f707b50a44502d20800000000000000
+      internalID: 3251691607861692409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_181
+      rect:
+        serializedVersion: 2
+        x: 1782
+        y: 37
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b852c833049b57c0800000000000000
+      internalID: -4081505895723149127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_182
+      rect:
+        serializedVersion: 2
+        x: 1834
+        y: 34
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a09123179105d5890800000000000000
+      internalID: -7467724536906901238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_183
+      rect:
+        serializedVersion: 2
+        x: 1894
+        y: 34
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6315c296d966d5a90800000000000000
+      internalID: -7323584592774147786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_184
+      rect:
+        serializedVersion: 2
+        x: 1902
+        y: 33
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80370ea8aecc3a210800000000000000
+      internalID: 1343142421610918664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_185
+      rect:
+        serializedVersion: 2
+        x: 1912
+        y: 32
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d3412cc7417ab910800000000000000
+      internalID: 1853918749797729240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_186
+      rect:
+        serializedVersion: 2
+        x: 1918
+        y: 36
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72bc7ff96dcff9fd0800000000000000
+      internalID: -2332868083217609945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_187
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 34
+        width: 14
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ba9b9844e8df65a0800000000000000
+      internalID: -6525758860054259024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_188
+      rect:
+        serializedVersion: 2
+        x: 2010
+        y: 31
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7cc7dd9f2a25d2d0800000000000000
+      internalID: -3254648771705320324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_189
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 25
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4274b584bb52296e0800000000000000
+      internalID: -1832360612083316956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_190
+      rect:
+        serializedVersion: 2
+        x: 1874
+        y: 16
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 089b1533eab398880800000000000000
+      internalID: -8608283593370650240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_191
+      rect:
+        serializedVersion: 2
+        x: 1916
+        y: 29
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7771e04f7a11d3380800000000000000
+      internalID: -8990009868109867145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_192
+      rect:
+        serializedVersion: 2
+        x: 1928
+        y: 21
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 785d27ba362814a20800000000000000
+      internalID: 3044858187668968839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_193
+      rect:
+        serializedVersion: 2
+        x: 1940
+        y: 27
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48928da96fb7ffb40800000000000000
+      internalID: 5476231970995841412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_194
+      rect:
+        serializedVersion: 2
+        x: 1950
+        y: 18
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2c90358bea333780800000000000000
+      internalID: -8704548871550755797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_195
+      rect:
+        serializedVersion: 2
+        x: 1802
+        y: 14
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d32223703f8e641e0800000000000000
+      internalID: -2213826036310597059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_196
+      rect:
+        serializedVersion: 2
+        x: 1818
+        y: 12
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d940d1bbbeea9690800000000000000
+      internalID: -7594495331697407529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_197
+      rect:
+        serializedVersion: 2
+        x: 1842
+        y: 20
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6fc6f3c2edc8e0d0800000000000000
+      internalID: -3393235945389633682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_198
+      rect:
+        serializedVersion: 2
+        x: 1850
+        y: 14
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f603b7a5f2ec7380800000000000000
+      internalID: -8972046812920477966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_199
+      rect:
+        serializedVersion: 2
+        x: 1858
+        y: 9
+        width: 8
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f2d91351e0171990800000000000000
+      internalID: -7415439701494344967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_200
+      rect:
+        serializedVersion: 2
+        x: 1876
+        y: 10
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85d7a241ec9c2b5f0800000000000000
+      internalID: -742309101623935656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_201
+      rect:
+        serializedVersion: 2
+        x: 1908
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46695dcf4b0f11200800000000000000
+      internalID: 149164922806572644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_202
+      rect:
+        serializedVersion: 2
+        x: 2002
+        y: 16
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 323ba8bfa5b3fc6e0800000000000000
+      internalID: -1815166862853754077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_203
+      rect:
+        serializedVersion: 2
+        x: 2010
+        y: 15
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e7206bf4af2bd230800000000000000
+      internalID: 3664575107434555363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_204
+      rect:
+        serializedVersion: 2
+        x: 1650
+        y: 12
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f5a604fc01e6a1a0800000000000000
+      internalID: -6798499141719251464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_205
+      rect:
+        serializedVersion: 2
+        x: 1896
+        y: 9
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcdaa6aa816d1b070800000000000000
+      internalID: 8120507004552392141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_206
+      rect:
+        serializedVersion: 2
+        x: 1914
+        y: 8
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a772fbf158c8ccd0800000000000000
+      internalID: -2537558135578396767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_207
+      rect:
+        serializedVersion: 2
+        x: 1924
+        y: 11
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7592924f42bfbbe0800000000000000
+      internalID: -1459251700755688069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_208
+      rect:
+        serializedVersion: 2
+        x: 1976
+        y: 4
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cab7ba0940ef5340800000000000000
+      internalID: 4854845527645731522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_209
+      rect:
+        serializedVersion: 2
+        x: 1656
+        y: 0
+        width: 6
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9feca53e4fbe27bf0800000000000000
+      internalID: -327940385825698055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_210
+      rect:
+        serializedVersion: 2
+        x: 1784
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d28cae28327f0a890800000000000000
+      internalID: -7448682051778459603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_211
+      rect:
+        serializedVersion: 2
+        x: 1816
+        y: 0
+        width: 7
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0e3e2dc383b4fa40800000000000000
+      internalID: 5401139231788514827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_212
+      rect:
+        serializedVersion: 2
+        x: 1828
+        y: 0
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 503fcb9702f59e1e0800000000000000
+      internalID: -2168097152516164859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_213
+      rect:
+        serializedVersion: 2
+        x: 1873
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 253fb7f2fb08f1a10800000000000000
+      internalID: 1882364727887917906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_214
+      rect:
+        serializedVersion: 2
+        x: 1880
+        y: 0
+        width: 9
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b92d100a880300340800000000000000
+      internalID: 4827912163899331227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: proj_wave_215
+      rect:
+        serializedVersion: 2
+        x: 1960
+        y: 0
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c1a465adb178fa10800000000000000
+      internalID: 1943428298547962304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      proj_wave_0: -5148049759367793748
+      proj_wave_1: 8959141969207036373
+      proj_wave_10: -7852037989756042177
+      proj_wave_100: -2436769892286223633
+      proj_wave_101: -6417556939420211452
+      proj_wave_102: 402161294272790225
+      proj_wave_103: -2211963941687733028
+      proj_wave_104: 470321622925938910
+      proj_wave_105: -8406199383739879580
+      proj_wave_106: -1630571342007729492
+      proj_wave_107: -2428506273626859563
+      proj_wave_108: -1858752170753854336
+      proj_wave_109: -7830484664281345821
+      proj_wave_11: 3450907472659626007
+      proj_wave_110: 3887219238916727435
+      proj_wave_111: -5515735781320125064
+      proj_wave_112: -1862125581042526457
+      proj_wave_113: -5616494812890898994
+      proj_wave_114: -8969896311149092230
+      proj_wave_115: -3841884394457360258
+      proj_wave_116: -8510318734408029009
+      proj_wave_117: -8563561061205634800
+      proj_wave_118: 1383684925562891087
+      proj_wave_119: -5689785619887494258
+      proj_wave_12: -6088395748804390087
+      proj_wave_120: -8971882543270158496
+      proj_wave_121: 3695183065377420505
+      proj_wave_122: 8297794629820308499
+      proj_wave_123: 6592210433495994979
+      proj_wave_124: 5811924354447201305
+      proj_wave_125: -5604440954530884499
+      proj_wave_126: 8402123496408263528
+      proj_wave_127: -3381868655911022572
+      proj_wave_128: -1046658115298047810
+      proj_wave_129: 7505531928189018776
+      proj_wave_13: 3341465242001560696
+      proj_wave_130: 5153745745665169190
+      proj_wave_131: -6272884176383181884
+      proj_wave_132: 8985724121493331322
+      proj_wave_133: -5506269497749033245
+      proj_wave_134: -6704980989576131509
+      proj_wave_135: -2863112777616763793
+      proj_wave_136: -4126569144740508836
+      proj_wave_137: 4901442388263984350
+      proj_wave_138: 7305498646252746333
+      proj_wave_139: -4860643764208502245
+      proj_wave_14: -7946540579254396825
+      proj_wave_140: 8565585015518400772
+      proj_wave_141: 2241190201973403264
+      proj_wave_142: 4942704894850135752
+      proj_wave_143: -5222445003272173586
+      proj_wave_144: 3190891080762649283
+      proj_wave_145: 5846325281326546217
+      proj_wave_146: 7253532271010883602
+      proj_wave_147: 3305156225060759956
+      proj_wave_148: 5689125414057007379
+      proj_wave_149: 7325014366996663375
+      proj_wave_15: 1259086814559882788
+      proj_wave_150: 8397773859504526318
+      proj_wave_151: 8822873027664968703
+      proj_wave_152: -527080432880376642
+      proj_wave_153: -6892315097994476806
+      proj_wave_154: 3606468344096917946
+      proj_wave_155: -9170849712814041540
+      proj_wave_156: 6870675827328380363
+      proj_wave_157: 8807815231639095319
+      proj_wave_158: -5408695461660814190
+      proj_wave_159: -293923920235988186
+      proj_wave_16: -7952601543731566625
+      proj_wave_160: 986280315382424967
+      proj_wave_161: 2717935524270497874
+      proj_wave_162: 7900454939709999566
+      proj_wave_163: 4265616841835899191
+      proj_wave_164: -4058791534120027525
+      proj_wave_165: -5702366157773453138
+      proj_wave_166: -2028898794054765439
+      proj_wave_167: -2920783928825755585
+      proj_wave_168: -2857283013170812083
+      proj_wave_169: 800157942725050302
+      proj_wave_17: 7624519388024152419
+      proj_wave_170: 7976468670576144814
+      proj_wave_171: -6570469490042725538
+      proj_wave_172: 2933001179954646345
+      proj_wave_173: 495529847624883252
+      proj_wave_174: 3001306595453669847
+      proj_wave_175: -4069877274750363733
+      proj_wave_176: -8436089995488065070
+      proj_wave_177: 1127673816495489779
+      proj_wave_178: -1543990881181758398
+      proj_wave_179: -7818913167237551872
+      proj_wave_18: -7512258113565353880
+      proj_wave_180: 3251691607861692409
+      proj_wave_181: -4081505895723149127
+      proj_wave_182: -7467724536906901238
+      proj_wave_183: -7323584592774147786
+      proj_wave_184: 1343142421610918664
+      proj_wave_185: 1853918749797729240
+      proj_wave_186: -2332868083217609945
+      proj_wave_187: -6525758860054259024
+      proj_wave_188: -3254648771705320324
+      proj_wave_189: -1832360612083316956
+      proj_wave_19: -5920579507752040177
+      proj_wave_190: -8608283593370650240
+      proj_wave_191: -8990009868109867145
+      proj_wave_192: 3044858187668968839
+      proj_wave_193: 5476231970995841412
+      proj_wave_194: -8704548871550755797
+      proj_wave_195: -2213826036310597059
+      proj_wave_196: -7594495331697407529
+      proj_wave_197: -3393235945389633682
+      proj_wave_198: -8972046812920477966
+      proj_wave_199: -7415439701494344967
+      proj_wave_2: 6426623979733356063
+      proj_wave_20: -6377595056169297840
+      proj_wave_200: -742309101623935656
+      proj_wave_201: 149164922806572644
+      proj_wave_202: -1815166862853754077
+      proj_wave_203: 3664575107434555363
+      proj_wave_204: -6798499141719251464
+      proj_wave_205: 8120507004552392141
+      proj_wave_206: -2537558135578396767
+      proj_wave_207: -1459251700755688069
+      proj_wave_208: 4854845527645731522
+      proj_wave_209: -327940385825698055
+      proj_wave_21: 4995390842296494880
+      proj_wave_210: -7448682051778459603
+      proj_wave_211: 5401139231788514827
+      proj_wave_212: -2168097152516164859
+      proj_wave_213: 1882364727887917906
+      proj_wave_214: 4827912163899331227
+      proj_wave_215: 1943428298547962304
+      proj_wave_22: -1907382380921352189
+      proj_wave_23: -2111038504248579009
+      proj_wave_24: 6271964120435451575
+      proj_wave_25: 822630236218647901
+      proj_wave_26: 3425515779337611232
+      proj_wave_27: 604195433092736465
+      proj_wave_28: 254539982660316941
+      proj_wave_29: -3448172568261233792
+      proj_wave_3: -4838280353044128139
+      proj_wave_30: -3005999519635979290
+      proj_wave_31: 1633750119852742318
+      proj_wave_32: 787593880948286489
+      proj_wave_33: 8810704927645044832
+      proj_wave_34: 8737653686565556957
+      proj_wave_35: 6085525589073698760
+      proj_wave_36: 7126236881283436691
+      proj_wave_37: -2397122573591719282
+      proj_wave_38: -6259990731111879799
+      proj_wave_39: 1607134406539013026
+      proj_wave_4: -2542353905972615520
+      proj_wave_40: -1582177422637455561
+      proj_wave_41: -6787325543328110510
+      proj_wave_42: -6045655720830699768
+      proj_wave_43: 6339076786105746511
+      proj_wave_44: -7902407089058704558
+      proj_wave_45: 9199295871744022496
+      proj_wave_46: 959972019359572208
+      proj_wave_47: 4914359260082934010
+      proj_wave_48: 2664415998522341996
+      proj_wave_49: 5721946577371162579
+      proj_wave_5: 5204521630873608395
+      proj_wave_50: -8928249381976429356
+      proj_wave_51: -6774875398462438504
+      proj_wave_52: -3092456407540363107
+      proj_wave_53: -8081982892291626228
+      proj_wave_54: 609971900220343535
+      proj_wave_55: 6610912742339581503
+      proj_wave_56: 7372274213065533103
+      proj_wave_57: 4763649724569176093
+      proj_wave_58: -7115264495306596551
+      proj_wave_59: -5805885217614573240
+      proj_wave_6: -7774689955371692682
+      proj_wave_60: 4316311291076378894
+      proj_wave_61: -2952824362280825246
+      proj_wave_62: 5529958180609625903
+      proj_wave_63: 7729070027372069489
+      proj_wave_64: 2610748035313509617
+      proj_wave_65: 116208168215048453
+      proj_wave_66: -2520586257868435605
+      proj_wave_67: -8082034071503216122
+      proj_wave_68: 2388139588204861780
+      proj_wave_69: -5551248803907403835
+      proj_wave_7: 3100514695248390164
+      proj_wave_70: -541352753118152316
+      proj_wave_71: 5729956364004709491
+      proj_wave_72: 627746418225158836
+      proj_wave_73: -8392481211551023824
+      proj_wave_74: 4473113439237810039
+      proj_wave_75: -6507470950514125505
+      proj_wave_76: 7539714183778138381
+      proj_wave_77: -320024664744057039
+      proj_wave_78: -8473423487145233658
+      proj_wave_79: 6225449697550094922
+      proj_wave_8: -881727930092822030
+      proj_wave_80: 3298253647815039817
+      proj_wave_81: -1610467625286647630
+      proj_wave_82: -8587062384365107442
+      proj_wave_83: 7710963599171778577
+      proj_wave_84: 3333291973587929515
+      proj_wave_85: 5283267790363937100
+      proj_wave_86: -3762027544136994049
+      proj_wave_87: 769144856343341272
+      proj_wave_88: 8567133147135257601
+      proj_wave_89: -1229049011035116130
+      proj_wave_9: -218545817148148770
+      proj_wave_90: -1747378098180955358
+      proj_wave_91: 1046073078088186545
+      proj_wave_92: 1234367446942008557
+      proj_wave_93: -7730849278982002272
+      proj_wave_94: -4542045504842563697
+      proj_wave_95: -7485166242869888161
+      proj_wave_96: -75660640347346683
+      proj_wave_97: 8140370343718293328
+      proj_wave_98: -8763823869026025205
+      proj_wave_99: 1207418822372753050
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
