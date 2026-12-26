@@ -504,13 +504,13 @@ public class BogdanDeadCellsArt : MonoBehaviour
 
     void UpdateBogdanVisual()
     {
-        if (bogdanSR == null)
+        if (bogdanSR == null || game == null)
             return;
 
-        float attackTimer = GetFloat(game, "attackTimer");
-        float vx = GetFloat(game, "velocityX");
-        float vy = GetFloat(game, "velocityY");
-        bool grounded = GetBool(game, "grounded");
+        float attackTimer = game.AttackTimer;
+        float vx = game.VelocityX;
+        float vy = game.VelocityY;
+        bool grounded = game.Grounded;
 
         if (attackTimer > 0.01f && spBogdanAttack != null)
         {
@@ -549,13 +549,13 @@ public class BogdanDeadCellsArt : MonoBehaviour
 
     void UpdateSirVelvetVisual()
     {
-        if (velvetSR == null || knight == null || knightBody == null || !knight.gameObject.activeSelf)
+        if (velvetSR == null || knight == null || knightBody == null || !knight.gameObject.activeSelf || game == null)
             return;
 
-        if (GetBool(game, "knightDead"))
+        if (game.KnightDead)
             return;
 
-        float kt = GetFloat(game, "knightTimer");
+        float kt = game.KnightTimer;
         float cycle = kt % 4f;
         bool vulnerable = kt > 0.01f && cycle > 1.5f && cycle < 3.0f;
         bool attacking = kt > 0.01f && cycle > 3.05f && cycle < 3.55f;
@@ -627,11 +627,11 @@ public class BogdanDeadCellsArt : MonoBehaviour
 
     void UpdateBossVisual(int state)
     {
-        if (state != 3)
+        if (state != 3 || apocalypse == null || player == null)
             return;
 
-        Transform boss = Get(apocalypse, "boss") as Transform;
-        int id = GetInt(apocalypse, "bossID");
+        Transform boss = apocalypse.BossTransform;
+        int id = apocalypse.BossID;
 
         if (boss == null)
             return;
@@ -647,9 +647,9 @@ public class BogdanDeadCellsArt : MonoBehaviour
         if (Mathf.Abs(dx) > 0.25f)
             bossSR.flipX = dx > 0f;
 
-        float flash = GetFloat(apocalypse, "flashTimer");
-        float warning = GetFloat(apocalypse, "warningTimer");
-        bool second = GetBool(apocalypse, "secondPhase");
+        float flash = apocalypse.FlashTimer;
+        float warning = apocalypse.WarningTimer;
+        bool second = apocalypse.SecondPhase;
 
         if (flash > 0f)
         {

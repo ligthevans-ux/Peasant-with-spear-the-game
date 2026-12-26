@@ -11,6 +11,11 @@ using UnityEngine.InputSystem;
 public class BogdanGifts : MonoBehaviour
 {
     static BogdanGifts instance;
+    public static BogdanGifts Instance => instance;
+    public bool Ready => ready;
+    public void ClearMissilesPublic() => ClearMissiles();
+    public void PublicDamageEnemy(object enemy, int damage) => DamageEnemy(enemy, damage);
+    public void PublicDamageBoss(int damage) => DamageBoss(damage);
 
     BogdanApocalypse apocalypse;
     BogdanExpansion expansion;
@@ -140,16 +145,16 @@ public class BogdanGifts : MonoBehaviour
 
     object Get(object target, string field)
     {
-        return target.GetType()
-            .GetField(field, flags)
-            .GetValue(target);
+        if (target == null) return null;
+        FieldInfo f = target.GetType().GetField(field, flags);
+        return f != null ? f.GetValue(target) : null;
     }
 
     void Set(object target, string field, object value)
     {
-        target.GetType()
-            .GetField(field, flags)
-            .SetValue(target, value);
+        if (target == null) return;
+        FieldInfo f = target.GetType().GetField(field, flags);
+        if (f != null) f.SetValue(target, value);
     }
 
     IEnumerator Start()
@@ -825,13 +830,23 @@ public class BogdanGifts : MonoBehaviour
 
     void DamageEnemy(object enemy, int damage)
     {
-        if ((bool)Get(enemy, "dead"))
+        if (enemy == null || expansion == null)
             return;
 
-        int hp = (int)Get(enemy, "hp") - damage;
+        if (Get(enemy, "dead") is bool isDead && isDead)
+            return;
+
+        int curHp = Get(enemy, "hp") is int hVal ? hVal : 0;
+        int hp = curHp - damage;
 
         Set(enemy, "hp", hp);
-        Set(enemy, "hurt", 0.17f);
+
+        // Не сбиваем hurt = 9999f у спец. врагов BogdanCampaign, иначе старый ИИ BogdanExpansion перехватит их!
+        bool isSpecial = (BogdanCampaign.Instance != null && BogdanCampaign.Instance.IsSpecialEnemy(enemy))
+            || (Get(enemy, "hurt") is float curHurt && curHurt > 100f);
+
+        if (!isSpecial)
+            Set(enemy, "hurt", 0.17f);
 
         Vector3 position = EnemyCenter(enemy);
 
@@ -839,39 +854,32 @@ public class BogdanGifts : MonoBehaviour
 
         if (hp <= 0)
         {
-            typeof(BogdanExpansion)
-                .GetMethod("KillEnemy", flags)
-                .Invoke(expansion, new object[] { enemy });
+            expansion.KillEnemyDirect(enemy);
         }
         else
         {
-            IEnumerator flash = (IEnumerator)
-                typeof(BogdanExpansion)
-                .GetMethod("EnemyFlash", flags)
-                .Invoke(expansion, new object[] { enemy });
-
-            StartCoroutine(flash);
+            expansion.FlashEnemyDirect(enemy);
         }
     }
 
     void DamageBoss(int damage)
     {
-        if (State() != 3)
+        if (apocalypse == null || State() != 3)
             return;
 
-        int hp = (int)Get(apocalypse, "hp");
-        int max = (int)Get(apocalypse, "maxHP");
+        int hp = apocalypse.BossHP - damage;
+        int max = apocalypse.BossMaxHP;
 
-        hp -= damage;
+        apocalypse.BossHP = hp;
+        apocalypse.FlashTimer = 0.11f;
 
-        Set(apocalypse, "hp", hp);
-        Set(apocalypse, "flashTimer", 0.11f);
+        if (hp <= max / 2 && !apocalypse.SecondPhase)
+        {
+            apocalypse.SecondPhase = true;
+            apocalypse.PublicNotice("ВТОРАЯ ФАЗА");
+        }
 
-        if (hp <= max / 2)
-            Set(apocalypse, "secondPhase", true);
-
-        Transform boss =
-            (Transform)Get(apocalypse, "boss");
+        Transform boss = apocalypse.BossTransform;
 
         if (boss != null)
         {
@@ -880,13 +888,12 @@ public class BogdanGifts : MonoBehaviour
                 10, "FFE4A2");
         }
 
-        audioFX.PlayOneShot(explosionSound, 0.38f);
+        if (audioFX != null && explosionSound != null)
+            audioFX.PlayOneShot(explosionSound, 0.38f);
 
         if (hp <= 0)
         {
-            typeof(BogdanApocalypse)
-                .GetMethod("WinBoss", flags)
-                .Invoke(apocalypse, null);
+            apocalypse.PublicWinBoss();
         }
     }
 
@@ -894,8 +901,7 @@ public class BogdanGifts : MonoBehaviour
     {
         if (State() == 3)
         {
-            Transform boss =
-                (Transform)Get(apocalypse, "boss");
+            Transform boss = apocalypse != null ? apocalypse.BossTransform : null;
 
             if (boss == null)
                 return;
@@ -912,14 +918,17 @@ public class BogdanGifts : MonoBehaviour
             return;
         }
 
+        if (enemies == null)
+            return;
+
         int zone = Zone();
 
         foreach (object enemy in enemies)
         {
-            if ((bool)Get(enemy, "dead"))
+            if (enemy == null || (Get(enemy, "dead") is bool dead && dead))
                 continue;
 
-            if ((int)Get(enemy, "zone") != zone)
+            if (!(Get(enemy, "zone") is int ez) || ez != zone)
                 continue;
 
             if (Vector3.Distance(
@@ -971,6 +980,7 @@ public class BogdanGifts : MonoBehaviour
 
             for (int i = 0; i < ring.Count; i++)
             {
+                if (ring[i] == null) continue;
                 float a = i * Mathf.PI * 2 / ring.Count;
 
                 ring[i].position = position +
@@ -987,7 +997,10 @@ public class BogdanGifts : MonoBehaviour
         }
 
         foreach (Transform p in ring)
-            Destroy(p.gameObject);
+        {
+            if (p != null)
+                Destroy(p.gameObject);
+        }
     }
 
     void UpdateMissiles(float dt)
@@ -997,6 +1010,11 @@ public class BogdanGifts : MonoBehaviour
         for (int i = missiles.Count - 1; i >= 0; i--)
         {
             Missile m = missiles[i];
+            if (m == null || m.root == null)
+            {
+                missiles.RemoveAt(i);
+                continue;
+            }
 
             m.life -= dt;
 
@@ -1090,7 +1108,8 @@ public class BogdanGifts : MonoBehaviour
 
             if (m.life <= 0)
             {
-                Destroy(m.root.gameObject);
+                if (m.root != null)
+                    Destroy(m.root.gameObject);
                 missiles.RemoveAt(i);
             }
 
@@ -1103,7 +1122,7 @@ public class BogdanGifts : MonoBehaviour
     {
         foreach (Missile m in missiles)
         {
-            if (m.root != null)
+            if (m != null && m.root != null)
                 Destroy(m.root.gameObject);
         }
 
@@ -1143,7 +1162,7 @@ public class BogdanGifts : MonoBehaviour
 
         float t = 0;
 
-        while (t < duration)
+        while (t < duration && p != null)
         {
             float dt = Time.deltaTime;
 
@@ -1159,7 +1178,8 @@ public class BogdanGifts : MonoBehaviour
             yield return null;
         }
 
-        Destroy(p.gameObject);
+        if (p != null)
+            Destroy(p.gameObject);
     }
 
     // ------------------------
@@ -1221,6 +1241,14 @@ public class BogdanGifts : MonoBehaviour
             return;
 
         AnimateAltars(dt);
+
+        if (BogdanStoryAndZones.IsInDialogue)
+        {
+            UpdateAura(dt);
+            UpdateRain(dt);
+            UpdateMissiles(dt);
+            return;
+        }
 
         bool q = false;
         bool z = false;

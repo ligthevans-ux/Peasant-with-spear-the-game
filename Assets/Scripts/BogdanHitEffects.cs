@@ -235,19 +235,15 @@ public class BogdanHitEffects : MonoBehaviour
             lastShake = Vector3.zero;
         }
 
-        float attack =
-            (float)attackField.GetValue(game);
-
-        bool hit =
-            (bool)hitField.GetValue(game);
-
-        bool dead =
-            (bool)deadField.GetValue(game);
+        float attack = game.AttackTimer;
+        bool hit = game.HitThisAttack;
+        bool dead = game.KnightDead;
 
         // Начало новой атаки
         if (attack > previousAttack + 0.05f)
         {
-            audioSource.PlayOneShot(swingSound, 0.55f);
+            if (audioSource != null && swingSound != null)
+                audioSource.PlayOneShot(swingSound, 0.55f);
             previousHit = false;
         }
 
@@ -263,6 +259,9 @@ public class BogdanHitEffects : MonoBehaviour
 
     void Impact(bool killed)
     {
+        if (player == null || knight == null)
+            return;
+
         float side = Mathf.Sign(
             player.position.x - knight.position.x);
 
@@ -308,6 +307,9 @@ public class BogdanHitEffects : MonoBehaviour
 
     IEnumerator WhiteFlash(float duration)
     {
+        if (armor == null)
+            yield break;
+
         // Копия силуэта, чтобы вспышка работала
         // даже после исчезновения рыцаря
         GameObject flash = Instantiate(
@@ -378,21 +380,24 @@ public class BogdanHitEffects : MonoBehaviour
 
             float scale = (1f - t) * size;
 
-            horizontal.localScale = new Vector3(
-                scale * 1.6f, scale * 0.09f, 1);
+            if (horizontal != null)
+                horizontal.localScale = new Vector3(
+                    scale * 1.6f, scale * 0.09f, 1);
 
-            vertical.localScale = new Vector3(
-                scale * 0.09f, scale, 1);
+            if (vertical != null)
+                vertical.localScale = new Vector3(
+                    scale * 0.09f, scale, 1);
 
-            diagonal.localScale = new Vector3(
-                scale * 0.07f, scale * 0.8f, 1);
+            if (diagonal != null)
+                diagonal.localScale = new Vector3(
+                    scale * 0.07f, scale * 0.8f, 1);
 
             yield return null;
         }
 
-        Destroy(horizontal.gameObject);
-        Destroy(vertical.gameObject);
-        Destroy(diagonal.gameObject);
+        if (horizontal != null) Destroy(horizontal.gameObject);
+        if (vertical != null) Destroy(vertical.gameObject);
+        if (diagonal != null) Destroy(diagonal.gameObject);
     }
 
     Transform CreateParticle(
@@ -462,7 +467,7 @@ public class BogdanHitEffects : MonoBehaviour
         SpriteRenderer sr =
             spark.GetComponent<SpriteRenderer>();
 
-        while (elapsed < duration)
+        while (elapsed < duration && spark != null)
         {
             float dt = Time.unscaledDeltaTime;
 
@@ -487,12 +492,14 @@ public class BogdanHitEffects : MonoBehaviour
 
             color.a = life;
 
-            sr.color = color;
+            if (sr != null)
+                sr.color = color;
 
             yield return null;
         }
 
-        Destroy(spark.gameObject);
+        if (spark != null)
+            Destroy(spark.gameObject);
     }
 
     void StartShake(float power, float duration)
@@ -539,7 +546,8 @@ public class BogdanHitEffects : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(duration);
 
-        Time.timeScale = originalTimeScale;
+        if (BogdanApocalypse.Instance == null || BogdanApocalypse.Instance.State != 6)
+            Time.timeScale = originalTimeScale;
 
         stoppingTime = false;
     }
@@ -548,7 +556,8 @@ public class BogdanHitEffects : MonoBehaviour
     {
         if (stoppingTime)
         {
-            Time.timeScale = originalTimeScale;
+            if (BogdanApocalypse.Instance == null || BogdanApocalypse.Instance.State != 6)
+                Time.timeScale = originalTimeScale;
             stoppingTime = false;
         }
 

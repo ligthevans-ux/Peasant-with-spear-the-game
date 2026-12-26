@@ -11,6 +11,7 @@ using UnityEngine.InputSystem;
 public class BogdanCampaign : MonoBehaviour
 {
     public static bool Active;
+    public static BogdanCampaign Instance { get; private set; }
 
     OstrieGenerator game;
     BogdanExpansion expansion;
@@ -26,6 +27,7 @@ public class BogdanCampaign : MonoBehaviour
     Camera cam;
 
     Sprite pixel;
+    GUIStyle labelStyle;
 
     List<Rect> platforms;
 
@@ -42,6 +44,25 @@ public class BogdanCampaign : MonoBehaviour
     float customInvulnerability;
 
     string notice = "";
+
+    readonly HashSet<object> specialOriginals = new HashSet<object>();
+
+    public int[] Route => route;
+    public string[] Locations => locations;
+    public List<Rect> BattleRects => battleRects;
+    public float CustomInvulnerability { get => customInvulnerability; set => customInvulnerability = value; }
+    public bool IsSpecialEnemy(object originalEnemy) => originalEnemy != null && specialOriginals.Contains(originalEnemy);
+    public void ClearShotsPublic() => ClearShots();
+    public void OnLeaveBossArena()
+    {
+        RemoveBossArena();
+        ClearShots();
+    }
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     Transform battlePlatforms;
 
@@ -161,23 +182,23 @@ public class BogdanCampaign : MonoBehaviour
 
     object Get(object target, string field)
     {
-        return target.GetType()
-            .GetField(field, flags)
-            .GetValue(target);
+        if (target == null) return null;
+        FieldInfo f = target.GetType().GetField(field, flags);
+        return f != null ? f.GetValue(target) : null;
     }
 
     void Set(object target, string field, object value)
     {
-        target.GetType()
-            .GetField(field, flags)
-            .SetValue(target, value);
+        if (target == null) return;
+        FieldInfo f = target.GetType().GetField(field, flags);
+        if (f != null) f.SetValue(target, value);
     }
 
     object Call(object target, string method, params object[] args)
     {
-        return target.GetType()
-            .GetMethod(method, flags)
-            .Invoke(target, args);
+        if (target == null) return null;
+        MethodInfo m = target.GetType().GetMethod(method, flags);
+        return m != null ? m.Invoke(target, args) : null;
     }
 
     IEnumerator Start()
@@ -785,6 +806,7 @@ public class BogdanCampaign : MonoBehaviour
             x, y, room);
 
         object original = enemies[enemies.Count - 1];
+        specialOriginals.Add(original);
 
         NewEnemy e = new NewEnemy();
 
@@ -931,7 +953,10 @@ public class BogdanCampaign : MonoBehaviour
 
     void UpdateEnemies(float dt, int room)
     {
-        float attack = (float)Get(game, "attackTimer");
+        if (game == null || player == null || body == null || spear == null)
+            return;
+
+        float attack = game.AttackTimer;
 
         if (attack > previousAttack + 0.05f)
         {
@@ -943,10 +968,10 @@ public class BogdanCampaign : MonoBehaviour
 
         foreach (NewEnemy e in newEnemies)
         {
-            if (e.room != room)
+            if (e.room != room || e.root == null || e.visual == null)
                 continue;
 
-            if ((bool)Get(e.original, "dead"))
+            if (Get(e.original, "dead") is bool isDead && isDead)
                 continue;
 
             Set(e.original, "hurt", 9999f);
@@ -1097,8 +1122,8 @@ public class BogdanCampaign : MonoBehaviour
                 {
                     e.struck = true;
 
-                    Call(gifts, "DamageEnemy",
-                        e.original, 1);
+                    if (gifts != null)
+                        gifts.PublicDamageEnemy(e.original, 1);
                 }
 
                 if (Mathf.Abs(delta) < 0.7f &&
@@ -1152,6 +1177,11 @@ public class BogdanCampaign : MonoBehaviour
         for (int i = shots.Count - 1; i >= 0; i--)
         {
             Shot shot = shots[i];
+            if (shot.root == null)
+            {
+                shots.RemoveAt(i);
+                continue;
+            }
 
             shot.life -= dt;
 
@@ -1169,7 +1199,8 @@ public class BogdanCampaign : MonoBehaviour
 
             if (shot.life <= 0)
             {
-                Destroy(shot.root.gameObject);
+                if (shot.root != null)
+                    Destroy(shot.root.gameObject);
                 shots.RemoveAt(i);
             }
         }
@@ -1177,50 +1208,37 @@ public class BogdanCampaign : MonoBehaviour
 
     void HurtPlayer()
     {
-        if (customInvulnerability > 0)
+        if (customInvulnerability > 0 || expansion == null)
             return;
 
-        if (expansion.enabled &&
-            (float)Get(expansion, "invulnerable") > 0)
+        if (expansion.enabled && expansion.Invulnerable > 0)
             return;
 
         customInvulnerability = 1.2f;
 
-        int hp = (int)Get(expansion, "hp");
-
-        hp--;
+        int hp = expansion.HP - 1;
+        int maxHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
 
         if (hp <= 0)
         {
-            Set(expansion, "hp", 5);
+            expansion.HP = maxHP;
 
-            if ((bool)Get(save, "hasCheckpoint"))
+            if (save != null && save.HasCheckpoint)
             {
-                int room =
-                    (int)Get(save, "checkpointRoom");
-
-                float x =
-                    (float)Get(save, "checkpointX");
-
-                float y =
-                    (float)Get(save, "checkpointY");
-
-                Call(save, "Travel", room, x, y);
+                save.PublicTravel(save.CheckpointRoom, save.CheckpointX, save.CheckpointY);
             }
-            else
+            else if (adventure != null)
             {
                 int room = Room();
-
-                Call(adventure, "Travel",
-                    room, 0f, GroundY(room));
+                adventure.PublicTravel(room, 0f, GroundY(room));
             }
 
             Notice("БАТРАК ПОВЕРЖЕН");
         }
         else
         {
-            Set(expansion, "hp", hp);
-            Set(expansion, "invulnerable", 1.2f);
+            expansion.HP = hp;
+            expansion.Invulnerable = 1.2f;
         }
     }
 
@@ -1283,13 +1301,16 @@ public class BogdanCampaign : MonoBehaviour
     {
         RemoveBossArena();
 
-        int id = (int)Get(apocalypse, "bossID");
+        if (apocalypse == null)
+            return;
+
+        int id = apocalypse.BossID;
 
         if (id < 0 || id >= bossHP.Length)
             return;
 
-        Set(apocalypse, "maxHP", bossHP[id]);
-        Set(apocalypse, "hp", bossHP[id]);
+        apocalypse.BossMaxHP = bossHP[id];
+        apocalypse.BossHP = bossHP[id];
 
         battlePlatforms =
             new GameObject("Unique Boss Arena").transform;
@@ -1404,29 +1425,29 @@ public class BogdanCampaign : MonoBehaviour
     bool Cleared(int index)
     {
         if (index == 0)
-            return (bool)Get(game, "knightDead");
+            return game != null && game.KnightDead;
 
-        int mask = (int)Get(apocalypse, "defeated");
+        int mask = apocalypse != null ? apocalypse.Defeated : 0;
 
         return (mask & (1 << (index - 1))) != 0;
     }
 
     void TravelToIndex(int index, bool backwards)
     {
-        if (index < 0 || index >= route.Length)
+        if (index < 0 || index >= route.Length || adventure == null)
             return;
 
         int room = route[index];
 
         float x = backwards ? 39 : 0;
 
-        Call(adventure, "Travel",
-            room, x, GroundY(room));
+        adventure.PublicTravel(room, x, GroundY(room));
 
-        Set(expansion, "invulnerable", 1.5f);
+        if (expansion != null)
+            expansion.Invulnerable = 1.5f;
 
-        Set(save, "lastPosition", player.position);
-        Set(save, "lastRoom", room);
+        if (save != null && player != null)
+            save.SyncLastState(player.position, room);
 
         customInvulnerability = 1.5f;
 
@@ -1542,10 +1563,11 @@ public class BogdanCampaign : MonoBehaviour
             customInvulnerability = 1.4f;
         }
 
-        if (state != 2 || room < 0)
+        if (state != 2 || room < 0 || BogdanStoryAndZones.IsInCustomZone)
             return;
 
-        UpdateTravel(room);
+        if (!BogdanStoryAndZones.IsInDialogue)
+            UpdateTravel(room);
 
         if (Room() != room)
             return;
@@ -1561,22 +1583,22 @@ public class BogdanCampaign : MonoBehaviour
         int size,
         string color)
     {
-        GUIStyle style =
-            new GUIStyle(GUI.skin.label);
+        if (labelStyle == null)
+            labelStyle = new GUIStyle(GUI.skin.label);
 
-        style.alignment = TextAnchor.MiddleCenter;
-        style.fontStyle = FontStyle.Bold;
-        style.fontSize = size;
-        style.normal.textColor = C(color);
+        labelStyle.alignment = TextAnchor.MiddleCenter;
+        labelStyle.fontStyle = FontStyle.Bold;
+        labelStyle.fontSize = size;
+        labelStyle.normal.textColor = C(color);
 
         GUI.Label(
             new Rect(x, y, width, height),
-            text, style);
+            text, labelStyle);
     }
 
     void OnGUI()
     {
-        if (!ready)
+        if (!ready || player == null || BogdanStoryAndZones.IsInCustomZone)
             return;
 
         int state = State();
@@ -1605,12 +1627,13 @@ public class BogdanCampaign : MonoBehaviour
         }
 
         // Здоровье и золото в дополнительных локациях
-        if (!expansion.enabled)
+        if (expansion != null && !expansion.enabled)
         {
-            int hp = (int)Get(expansion, "hp");
-            int coins = (int)Get(expansion, "coins");
+            int hp = expansion.HP;
+            int coins = expansion.Coins;
+            int maxHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
 
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < maxHP; i++)
             {
                 GUI.color = i < hp
                     ? C("BC3548")
@@ -1630,49 +1653,52 @@ public class BogdanCampaign : MonoBehaviour
         }
 
         // Полоски здоровья новых врагов
-        foreach (NewEnemy enemy in newEnemies)
+        if (cam != null)
         {
-            if (enemy.room != room)
-                continue;
+            foreach (NewEnemy enemy in newEnemies)
+            {
+                if (enemy.room != room || enemy.root == null)
+                    continue;
 
-            if ((bool)Get(enemy.original, "dead"))
-                continue;
+                if (Get(enemy.original, "dead") is bool dead && dead)
+                    continue;
 
-            if (Mathf.Abs(
-                player.position.x - enemy.root.position.x) > 10)
-                continue;
+                if (Mathf.Abs(
+                    player.position.x - enemy.root.position.x) > 10)
+                    continue;
 
-            int hp = (int)Get(enemy.original, "hp");
+                int hp = Get(enemy.original, "hp") is int ehp ? ehp : 0;
 
-            Vector3 world = enemy.root.position +
-                Vector3.up * (enemy.type == 0 ? 2.4f : 1.45f);
+                Vector3 world = enemy.root.position +
+                    Vector3.up * (enemy.type == 0 ? 2.4f : 1.45f);
 
-            Vector3 screen = cam.WorldToScreenPoint(world);
+                Vector3 screen = cam.WorldToScreenPoint(world);
 
-            float x = screen.x - 26;
-            float y = h - screen.y;
+                float x = screen.x - 26;
+                float y = h - screen.y;
 
-            GUI.color = C("251822");
+                GUI.color = C("251822");
 
-            GUI.DrawTexture(
-                new Rect(x, y, 52, 5),
-                Texture2D.whiteTexture);
+                GUI.DrawTexture(
+                    new Rect(x, y, 52, 5),
+                    Texture2D.whiteTexture);
 
-            GUI.color = enemy.type == 0
-                ? C("C64D45")
-                : C("AF62CC");
+                GUI.color = enemy.type == 0
+                    ? C("C64D45")
+                    : C("AF62CC");
 
-            GUI.DrawTexture(
-                new Rect(
-                    x, y,
-                    52 * Mathf.Clamp01(
-                        (float)hp / enemy.maxHP), 5),
-                Texture2D.whiteTexture);
+                GUI.DrawTexture(
+                    new Rect(
+                        x, y,
+                        52 * Mathf.Clamp01(
+                            (float)hp / Mathf.Max(1, enemy.maxHP)), 5),
+                    Texture2D.whiteTexture);
 
-            GUI.color = Color.white;
+                GUI.color = Color.white;
+            }
         }
 
-        if (player.position.x > 40 &&
+        if (!BogdanStoryAndZones.IsInDialogue && player.position.x > 40 &&
             index < route.Length - 1)
         {
             string text = Cleared(index)
@@ -1686,7 +1712,7 @@ public class BogdanCampaign : MonoBehaviour
                 Cleared(index) ? "EED18B" : "E88472");
         }
 
-        if (player.position.x < -2 && index > 0)
+        if (!BogdanStoryAndZones.IsInDialogue && player.position.x < -2 && index > 0)
         {
             Label(
                 "[E] НАЗАД: " + locations[index - 1],

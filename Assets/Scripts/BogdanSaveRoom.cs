@@ -10,6 +10,8 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(400)]
 public class BogdanSaveRoom : MonoBehaviour
 {
+    public static BogdanSaveRoom Instance { get; private set; }
+
     OstrieGenerator game;
     BogdanExpansion expansion;
     BogdanAdventure adventure;
@@ -29,6 +31,29 @@ public class BogdanSaveRoom : MonoBehaviour
     bool inside;
     bool sitting;
     bool hasCheckpoint;
+
+    public bool Ready => ready;
+    public bool Inside => inside;
+    public bool Sitting => sitting;
+    public bool HasCheckpoint => hasCheckpoint;
+    public int CheckpointRoom => checkpointRoom;
+    public float CheckpointX => checkpointX;
+    public float CheckpointY => checkpointY;
+    public void PublicLoadGame() => LoadGame();
+    public void PublicSaveGame() => SaveGame();
+    public void PublicTravel(int room, float x, float y) => Travel(room, x, y);
+    public void SyncLastState(Vector3 pos, int room)
+    {
+        lastPosition = pos;
+        lastRoom = room;
+    }
+
+    SpriteRenderer monitorSR;
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     float timer;
     float cooldown;
@@ -96,12 +121,14 @@ public class BogdanSaveRoom : MonoBehaviour
 
     object Get(object obj, string name)
     {
+        if (obj == null) return null;
         FieldInfo f = obj.GetType().GetField(name, flags);
         return f != null ? f.GetValue(obj) : null;
     }
 
     void Set(object obj, string name, object value)
     {
+        if (obj == null) return;
         FieldInfo f = obj.GetType().GetField(name, flags);
         if (f != null)
             f.SetValue(obj, value);
@@ -349,14 +376,17 @@ public class BogdanSaveRoom : MonoBehaviour
         inside = true;
         sitting = false;
 
-        expansion.enabled = false;
-        adventure.enabled = false;
+        if (expansion != null) expansion.enabled = false;
+        if (adventure != null) adventure.enabled = false;
         if (body != null)
             body.gameObject.SetActive(true);
 
-        Set(game, "attackTimer", 0f);
-        Set(game, "attackCooldown", 0f);
-        Set(game, "messageTimer", 0f);
+        if (game != null)
+        {
+            game.AttackTimer = 0f;
+            game.AttackCooldown = 0f;
+            game.MessageTimer = 0f;
+        }
 
         MovePlayer(-6.7f, roomY);
         cooldown = 0.6f;
@@ -366,12 +396,16 @@ public class BogdanSaveRoom : MonoBehaviour
 
     void MovePlayer(float x, float y)
     {
-        player.position = new Vector3(x, y + 0.08f, 0);
+        if (player != null)
+            player.position = new Vector3(x, y + 0.08f, 0);
 
-        Set(game, "velocityX", 0f);
-        Set(game, "velocityY", 0f);
-        Set(game, "grounded", false);
-        Set(game, "jumpBuffer", 0f);
+        if (game != null)
+        {
+            game.VelocityX = 0f;
+            game.VelocityY = 0f;
+            game.Grounded = false;
+            game.JumpBuffer = 0f;
+        }
 
         if (cam != null)
             cam.transform.position = new Vector3(x, y + 3, -10);
@@ -379,14 +413,20 @@ public class BogdanSaveRoom : MonoBehaviour
 
     void Travel(int room, float x, float y)
     {
-        adventure.enabled = true;
-        typeof(BogdanAdventure).GetMethod("Travel", flags).Invoke(adventure, new object[] { room, x, y });
+        if (adventure != null)
+        {
+            adventure.enabled = true;
+            adventure.PublicTravel(room, x, y);
+        }
 
-        Set(expansion, "invulnerable", 2f);
+        if (expansion != null)
+            expansion.Invulnerable = 2f;
+
         if (body != null)
             body.gameObject.SetActive(true);
 
-        lastPosition = player.position;
+        if (player != null)
+            lastPosition = player.position;
         lastRoom = room;
         cooldown = 0.7f;
     }
@@ -396,7 +436,7 @@ public class BogdanSaveRoom : MonoBehaviour
         sitting = false;
         inside = false;
         Travel(returnRoom, returnX, returnY);
-        lastHP = (int)Get(expansion, "hp");
+        lastHP = expansion != null ? expansion.HP : 5;
         Say("ВЫ ВЕРНУЛИСЬ В МИР", 1.5f);
     }
 
@@ -405,12 +445,15 @@ public class BogdanSaveRoom : MonoBehaviour
         sitting = true;
         restTimer = 1.8f;
 
-        Set(expansion, "hp", 5);
+        int maxHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
+        if (expansion != null)
+            expansion.HP = maxHP;
+
         checkpointRoom = returnRoom;
         checkpointX = returnX;
         checkpointY = returnY;
         hasCheckpoint = true;
-        lastHP = 5;
+        lastHP = maxHP;
 
         SaveGame();
         Say("ЗДОРОВЬЕ ВОССТАНОВЛЕНО\nИГРА СОХРАНЕНА", 3f);
@@ -418,44 +461,51 @@ public class BogdanSaveRoom : MonoBehaviour
 
     void SaveGame()
     {
+        if (expansion == null || adventure == null || game == null)
+            return;
+
         SaveData data = new SaveData
         {
             room = checkpointRoom,
             x = checkpointX,
             y = checkpointY,
-            coins = (int)Get(expansion, "coins"),
-            level = (int)Get(adventure, "level"),
-            xp = (int)Get(adventure, "xp"),
-            points = (int)Get(adventure, "points"),
-            speedLevel = (int)Get(adventure, "speedLevel"),
-            jumpLevel = (int)Get(adventure, "jumpLevel"),
-            doubleJump = (bool)Get(adventure, "doubleJump"),
-            knightDead = (bool)Get(game, "knightDead")
+            coins = expansion.Coins,
+            level = adventure.Level,
+            xp = adventure.XP,
+            points = adventure.Points,
+            speedLevel = adventure.SpeedLevel,
+            jumpLevel = adventure.JumpLevel,
+            doubleJump = adventure.DoubleJump,
+            knightDead = game.KnightDead
         };
 
-        IList loot = (IList)Get(adventure, "loot");
-        for (int i = 0; i < loot.Count; i++)
+        IList loot = adventure.LootList;
+        if (loot != null)
         {
-            if ((bool)Get(loot[i], "taken"))
-                data.collected.Add(i);
+            for (int i = 0; i < loot.Count; i++)
+            {
+                if (Get(loot[i], "taken") is bool taken && taken)
+                    data.collected.Add(i);
+            }
         }
 
-        IList enemies = (IList)Get(expansion, "enemies");
-        for (int i = 0; i < enemies.Count; i++)
+        IList enemies = expansion.EnemiesList;
+        if (enemies != null)
         {
-            if ((bool)Get(enemies[i], "dead"))
-                data.killed.Add(i);
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                if (Get(enemies[i], "dead") is bool dead && dead)
+                    data.killed.Add(i);
+            }
         }
 
         PlayerPrefs.SetString(saveKey, JsonUtility.ToJson(data));
 
-        BogdanApocalypse apoc = FindFirstObjectByType<BogdanApocalypse>();
+        BogdanApocalypse apoc = BogdanApocalypse.Instance != null
+            ? BogdanApocalypse.Instance
+            : FindFirstObjectByType<BogdanApocalypse>();
         if (apoc != null)
-        {
-            object dVal = Get(apoc, "defeated");
-            if (dVal is int mask)
-                PlayerPrefs.SetInt(bossSaveKey, mask);
-        }
+            PlayerPrefs.SetInt(bossSaveKey, apoc.Defeated);
 
         PlayerPrefs.Save();
         Debug.Log("GAME SAVED");
@@ -469,8 +519,19 @@ public class BogdanSaveRoom : MonoBehaviour
             return;
         }
 
-        SaveData data = JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(saveKey));
-        if (data == null)
+        SaveData data = null;
+        try
+        {
+            data = JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(saveKey));
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning("BogdanSaveRoom: damaged save data: " + ex.Message);
+            Say("ПОВРЕЖДЁННОЕ СОХРАНЕНИЕ", 2.5f);
+            return;
+        }
+
+        if (data == null || expansion == null || adventure == null || game == null)
             return;
 
         if (data.collected == null) data.collected = new List<int>();
@@ -480,59 +541,70 @@ public class BogdanSaveRoom : MonoBehaviour
         inside = false;
         sitting = false;
 
+        // Сбрасываем транзиентные состояния других систем, чтобы не застрять в доп. локациях или атаках
+        if (BogdanStoryAndZones.Instance != null)
+            BogdanStoryAndZones.Instance.ExitCustomZoneSilent();
+        if (BogdanGifts.Instance != null)
+            BogdanGifts.Instance.ClearMissilesPublic();
+        if (BogdanHollowCombat.Instance != null)
+            BogdanHollowCombat.Instance.ResetTransientCombatState();
+
         checkpointRoom = data.room;
         checkpointX = data.x;
         checkpointY = data.y;
         hasCheckpoint = true;
 
-        Set(expansion, "hp", 5);
-        Set(expansion, "coins", data.coins);
-        Set(expansion, "spinning", false);
-        Set(expansion, "casinoResult", "");
+        int maxHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
+        expansion.HP = maxHP;
+        expansion.Coins = data.coins;
+        expansion.ResetCasinoState();
 
-        Set(adventure, "level", data.level);
-        Set(adventure, "xp", data.xp);
-        Set(adventure, "points", data.points);
-        Set(adventure, "speedLevel", data.speedLevel);
-        Set(adventure, "jumpLevel", data.jumpLevel);
-        Set(adventure, "doubleJump", data.doubleJump);
-        Set(adventure, "airJumpUsed", false);
-        Set(adventure, "showMap", false);
-        Set(adventure, "showSkills", false);
+        adventure.Level = Mathf.Max(1, data.level);
+        adventure.XP = Mathf.Max(0, data.xp);
+        adventure.Points = Mathf.Max(0, data.points);
+        adventure.SpeedLevel = Mathf.Clamp(data.speedLevel, 0, 3);
+        adventure.JumpLevel = Mathf.Clamp(data.jumpLevel, 0, 3);
+        adventure.DoubleJump = data.doubleJump;
+        adventure.AirJumpUsed = false;
+        adventure.ShowMap = false;
+        adventure.ShowSkills = false;
 
-        Set(game, "speed", 7f + data.speedLevel * 0.7f);
-        Set(game, "jumpPower", 14f + data.jumpLevel * 0.65f);
-        Set(game, "knightDead", data.knightDead);
-        Set(game, "knightTimer", 0f);
-        Set(game, "attackTimer", 0f);
-        Set(game, "messageTimer", 0f);
+        game.Speed = 7f + adventure.SpeedLevel * 0.7f;
+        game.JumpPower = 14f + adventure.JumpLevel * 0.65f;
+        game.KnightDead = data.knightDead;
+        game.KnightTimer = 0f;
+        game.AttackTimer = 0f;
+        game.MessageTimer = 0f;
 
-        Transform knight = (Transform)Get(game, "knight");
+        Transform knight = game.Knight;
         if (knight != null)
         {
             knight.position = new Vector3(35, 0, 0);
             knight.gameObject.SetActive(!data.knightDead);
         }
 
-        IList loot = (IList)Get(adventure, "loot");
-        for (int i = 0; i < loot.Count; i++)
+        IList loot = adventure.LootList;
+        if (loot != null)
         {
-            bool taken = data.collected.Contains(i);
-            Set(loot[i], "taken", taken);
-            Transform root = (Transform)Get(loot[i], "root");
-            if (root != null)
-                root.gameObject.SetActive(!taken);
+            for (int i = 0; i < loot.Count; i++)
+            {
+                bool taken = data.collected.Contains(i);
+                Set(loot[i], "taken", taken);
+                Transform root = Get(loot[i], "root") as Transform;
+                if (root != null)
+                    root.gameObject.SetActive(!taken);
+            }
         }
 
         // Собираем спец. врагов BogdanCampaign, чтобы не сбить им maxHP и hurt = 9999
-        BogdanCampaign campaign = FindFirstObjectByType<BogdanCampaign>();
+        BogdanCampaign campaign = BogdanCampaign.Instance != null
+            ? BogdanCampaign.Instance
+            : FindFirstObjectByType<BogdanCampaign>();
         Dictionary<object, object> specialWrappers = new Dictionary<object, object>();
 
         if (campaign != null)
         {
-            MethodInfo clearShots = typeof(BogdanCampaign).GetMethod("ClearShots", flags);
-            if (clearShots != null)
-                clearShots.Invoke(campaign, null);
+            campaign.ClearShotsPublic();
 
             IList specials = Get(campaign, "newEnemies") as IList;
             if (specials != null)
@@ -546,57 +618,64 @@ public class BogdanSaveRoom : MonoBehaviour
             }
         }
 
-        IList enemies = (IList)Get(expansion, "enemies");
-        for (int i = 0; i < enemies.Count; i++)
+        IList enemies = expansion.EnemiesList;
+        if (enemies != null)
         {
-            object enemy = enemies[i];
-            bool dead = data.killed.Contains(i);
-
-            Set(enemy, "dead", dead);
-            Set(enemy, "hit", false);
-            Set(enemy, "cooldown", 0f);
-
-            if (specialWrappers.TryGetValue(enemy, out object wrapper))
+            for (int i = 0; i < enemies.Count; i++)
             {
-                int sMaxHP = (int)Get(wrapper, "maxHP");
-                Set(enemy, "hurt", 9999f);
-                Set(enemy, "hp", sMaxHP);
-                Set(wrapper, "struck", false);
-                Set(wrapper, "cooldown", 1.2f);
-            }
-            else
-            {
-                int type = (int)Get(enemy, "type");
-                Set(enemy, "hurt", 0f);
-                Set(enemy, "hp", type == 0 ? 3 : type == 1 ? 1 : 2);
-            }
+                object enemy = enemies[i];
+                bool dead = data.killed.Contains(i);
 
-            Transform root = (Transform)Get(enemy, "root");
-            if (root != null)
-            {
-                root.position = (Vector3)Get(enemy, "home");
-                root.gameObject.SetActive(!dead);
+                Set(enemy, "dead", dead);
+                Set(enemy, "hit", false);
+                Set(enemy, "cooldown", 0f);
+
+                if (specialWrappers.TryGetValue(enemy, out object wrapper))
+                {
+                    int sMaxHP = Get(wrapper, "maxHP") is int mh ? mh : 5;
+                    Set(enemy, "hurt", 9999f);
+                    Set(enemy, "hp", sMaxHP);
+                    Set(wrapper, "struck", false);
+                    Set(wrapper, "cooldown", 1.2f);
+                }
+                else
+                {
+                    int type = Get(enemy, "type") is int et ? et : 0;
+                    Set(enemy, "hurt", 0f);
+                    Set(enemy, "hp", type == 0 ? 3 : type == 1 ? 1 : 2);
+                }
+
+                Transform root = Get(enemy, "root") as Transform;
+                if (root != null)
+                {
+                    if (Get(enemy, "home") is Vector3 home)
+                        root.position = home;
+                    root.gameObject.SetActive(!dead);
+                }
             }
         }
 
-        BogdanApocalypse apoc = FindFirstObjectByType<BogdanApocalypse>();
+        BogdanApocalypse apoc = BogdanApocalypse.Instance != null
+            ? BogdanApocalypse.Instance
+            : FindFirstObjectByType<BogdanApocalypse>();
         if (apoc != null)
         {
-            Set(apoc, "defeated", PlayerPrefs.GetInt(bossSaveKey, 0));
-            MethodInfo updateSpear = typeof(BogdanApocalypse).GetMethod("UpdateSecondSpear", flags);
-            if (updateSpear != null)
-                updateSpear.Invoke(apoc, null);
+            apoc.Defeated = PlayerPrefs.GetInt(bossSaveKey, 0);
+            apoc.PublicUpdateSecondSpear();
         }
 
         Travel(checkpointRoom, checkpointX, checkpointY);
-        lastHP = 5;
+        lastHP = maxHP;
 
         Say("СОХРАНЕНИЕ ЗАГРУЖЕНО", 2.5f);
     }
 
     void DetectDeath()
     {
-        int hp = (int)Get(expansion, "hp");
+        if (expansion == null || player == null || BogdanStoryAndZones.IsInCustomZone)
+            return;
+
+        int hp = expansion.HP;
         int current = CurrentRoom();
 
         // Смерть в локациях 7–13 обрабатывает сам BogdanCampaign
@@ -608,17 +687,18 @@ public class BogdanSaveRoom : MonoBehaviour
             return;
         }
 
+        int maxHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
         bool atSpawn = Mathf.Abs(player.position.x) < 0.15f;
-        bool enemyDeath = lastHP == 1 && hp == 5 && atSpawn && current == lastRoom;
+        bool enemyDeath = lastHP == 1 && hp >= maxHP && atSpawn && current == lastRoom;
         bool villageDeath = current == 0 && lastRoom == 0 && atSpawn &&
                             Mathf.Abs(lastPosition.x) > 5f && player.position.y < 0.3f;
 
         if (hasCheckpoint && cooldown <= 0 && (enemyDeath || villageDeath))
         {
-            Set(expansion, "hp", 5);
+            expansion.HP = maxHP;
             Travel(checkpointRoom, checkpointX, checkpointY);
             Say("ВОЗВРАЩЕНИЕ К СИНЕЙ КОМНАТЕ", 2f);
-            lastHP = 5;
+            lastHP = maxHP;
         }
         else
         {
@@ -690,11 +770,14 @@ public class BogdanSaveRoom : MonoBehaviour
 
         if (!inside)
         {
-            Entrance entrance = NearbyEntrance();
-            if (entrance != null && interact && cooldown <= 0)
+            if (!BogdanStoryAndZones.IsInDialogue && !BogdanStoryAndZones.IsInCustomZone)
             {
-                EnterRoom(entrance);
-                return;
+                Entrance entrance = NearbyEntrance();
+                if (entrance != null && interact && cooldown <= 0)
+                {
+                    EnterRoom(entrance);
+                    return;
+                }
             }
 
             DetectDeath();
@@ -703,22 +786,33 @@ public class BogdanSaveRoom : MonoBehaviour
 
         float glow = 0.5f + Mathf.Sin(Time.time * 2.2f) * 0.5f;
         if (monitor != null)
-            monitor.GetComponent<SpriteRenderer>().color = Color.Lerp(C("315C98"), C("497DB4"), glow);
+        {
+            if (monitorSR == null)
+                monitorSR = monitor.GetComponent<SpriteRenderer>();
+            if (monitorSR != null)
+                monitorSR.color = Color.Lerp(C("315C98"), C("497DB4"), glow);
+        }
 
         Vector3 pos = player.position;
         pos.x = Mathf.Clamp(pos.x, -8.4f, 8.5f);
         player.position = pos;
 
-        Set(game, "attackTimer", 0f);
-        Set(game, "attackCooldown", 0.15f);
+        if (game != null)
+        {
+            game.AttackTimer = 0f;
+            game.AttackCooldown = 0.15f;
+        }
 
         if (sitting)
         {
             restTimer -= Time.unscaledDeltaTime;
             player.position = new Vector3(0.65f, roomY + 0.55f, 0);
-            Set(game, "velocityX", 0f);
-            Set(game, "velocityY", 0f);
-            Set(game, "facing", 1f);
+            if (game != null)
+            {
+                game.VelocityX = 0f;
+                game.VelocityY = 0f;
+                game.Facing = 1f;
+            }
 
             if (restTimer <= 0)
             {
@@ -789,7 +883,7 @@ public class BogdanSaveRoom : MonoBehaviour
             style.fontSize = 16;
             GUI.Label(new Rect(0, 10, Screen.width, 40), "БЕЗОПАСНАЯ ЗОНА", style);
         }
-        else if (NearbyEntrance() != null)
+        else if (!BogdanStoryAndZones.IsInDialogue && !BogdanStoryAndZones.IsInCustomZone && NearbyEntrance() != null)
         {
             prompt = "[E] СИНЯЯ КОМНАТА";
         }

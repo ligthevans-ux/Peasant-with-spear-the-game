@@ -10,6 +10,8 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(800)]
 public class BogdanApocalypse : MonoBehaviour
 {
+    public static BogdanApocalypse Instance { get; private set; }
+
     OstrieGenerator game;
     BogdanExpansion expansion;
     BogdanAdventure adventure;
@@ -22,6 +24,30 @@ public class BogdanApocalypse : MonoBehaviour
     Transform body;
     Transform spear;
     Transform secondSpear;
+
+    public int State => state;
+    public int BossID => bossID;
+    public int BossHP { get => hp; set => hp = value; }
+    public int BossMaxHP { get => maxHP; set => maxHP = value; }
+    public int PlayerHP { get => playerHP; set => playerHP = value; }
+    public float Invulnerability { get => invulnerability; set => invulnerability = value; }
+    public float HurtTimer => hurtTimer;
+    public float FlashTimer { get => flashTimer; set => flashTimer = value; }
+    public float WarningTimer => warningTimer;
+    public bool SecondPhase { get => secondPhase; set => secondPhase = value; }
+    public int Defeated { get => defeated; set => defeated = value; }
+    public bool Ready => ready;
+    public bool AirJumpUsed { get => airJumpUsed; set => airJumpUsed = value; }
+    public Transform BossTransform => boss;
+    public Transform SecondSpear => secondSpear;
+    public void PublicWinBoss() => WinBoss();
+    public void PublicUpdateSecondSpear() => UpdateSecondSpear();
+    public void PublicNotice(string text) => Notice(text);
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     Transform boss;
     Transform halo;
@@ -189,12 +215,16 @@ public class BogdanApocalypse : MonoBehaviour
 
     object Get(object obj, string field)
     {
-        return obj.GetType().GetField(field, flags).GetValue(obj);
+        if (obj == null) return null;
+        FieldInfo f = obj.GetType().GetField(field, flags);
+        return f != null ? f.GetValue(obj) : null;
     }
 
     void Set(object obj, string field, object value)
     {
-        obj.GetType().GetField(field, flags).SetValue(obj, value);
+        if (obj == null) return;
+        FieldInfo f = obj.GetType().GetField(field, flags);
+        if (f != null) f.SetValue(obj, value);
     }
 
     IEnumerator Start()
@@ -393,16 +423,24 @@ public class BogdanApocalypse : MonoBehaviour
 
         frozen = true;
 
-        for (int i = 0; i < systems.Length; i++)
+        if (systems != null)
         {
-            oldStates[i] = systems[i].enabled;
-            systems[i].enabled = false;
+            for (int i = 0; i < systems.Length; i++)
+            {
+                if (systems[i] == null) continue;
+                oldStates[i] = systems[i].enabled;
+                systems[i].enabled = false;
+            }
         }
 
-        for (int i = 0; i < oldAudio.Length; i++)
+        if (oldAudio != null)
         {
-            audioPlaying[i] = oldAudio[i].isPlaying;
-            oldAudio[i].Pause();
+            for (int i = 0; i < oldAudio.Length; i++)
+            {
+                if (oldAudio[i] == null) continue;
+                audioPlaying[i] = oldAudio[i].isPlaying;
+                oldAudio[i].Pause();
+            }
         }
     }
 
@@ -413,17 +451,26 @@ public class BogdanApocalypse : MonoBehaviour
 
         frozen = false;
 
-        for (int i = 0; i < systems.Length; i++)
-            systems[i].enabled = oldStates[i];
-
-        for (int i = 0; i < oldAudio.Length; i++)
+        if (systems != null)
         {
-            if (audioPlaying[i])
-                oldAudio[i].UnPause();
+            for (int i = 0; i < systems.Length; i++)
+            {
+                if (systems[i] != null)
+                    systems[i].enabled = oldStates[i];
+            }
         }
 
-        music.Stop();
-        fx.Stop();
+        if (oldAudio != null)
+        {
+            for (int i = 0; i < oldAudio.Length; i++)
+            {
+                if (oldAudio[i] != null && audioPlaying[i])
+                    oldAudio[i].UnPause();
+            }
+        }
+
+        if (music != null) music.Stop();
+        if (fx != null) fx.Stop();
     }
 
     void NewGame()
@@ -443,7 +490,8 @@ public class BogdanApocalypse : MonoBehaviour
             return;
 
         UnfreezeWorld();
-        typeof(BogdanSaveRoom).GetMethod("LoadGame", flags).Invoke(save, null);
+        if (save != null)
+            save.PublicLoadGame();
         defeated = PlayerPrefs.GetInt(BossSave, 0);
         state = 2;
         UpdateSecondSpear();
@@ -638,7 +686,7 @@ public class BogdanApocalypse : MonoBehaviour
 
     void StartBoss(int id)
     {
-        if (id < 0)
+        if (id < 0 || id >= colors.Length || player == null || game == null)
             return;
 
         Time.timeScale = 1f;
@@ -648,34 +696,37 @@ public class BogdanApocalypse : MonoBehaviour
         FreezeWorld();
 
         game.enabled = true;
-        animations.enabled = true;
-        body.gameObject.SetActive(true);
+        if (animations != null) animations.enabled = true;
+        if (body != null) body.gameObject.SetActive(true);
 
         bossID = id;
-        arena.gameObject.SetActive(true);
+        if (arena != null) arena.gameObject.SetActive(true);
 
         Color main = C(colors[id]);
-        sky.GetComponent<SpriteRenderer>().color = Color.Lerp(C("110F1C"), main, 0.18f);
+        SpriteRenderer skySR = sky != null ? sky.GetComponent<SpriteRenderer>() : null;
+        if (skySR != null)
+            skySR.color = Color.Lerp(C("110F1C"), main, 0.18f);
 
         CreateBoss(id);
 
         player.position = new Vector3(center - 4, floor + 0.08f, 0);
 
-        Set(game, "velocityX", 0f);
-        Set(game, "velocityY", 0f);
-        Set(game, "attackTimer", 0f);
-        Set(game, "attackCooldown", 0f);
-        Set(game, "jumpBuffer", 0f);
-        Set(game, "coyote", 0f);
-        Set(game, "grounded", false);
-        Set(game, "messageTimer", 0f);
-        Set(game, "facing", 1f);
+        game.VelocityX = 0f;
+        game.VelocityY = 0f;
+        game.AttackTimer = 0f;
+        game.AttackCooldown = 0f;
+        game.JumpBuffer = 0f;
+        game.Coyote = 0f;
+        game.Grounded = false;
+        game.MessageTimer = 0f;
+        game.Facing = 1f;
 
-        cam.transform.position = new Vector3(center, floor + 3, -10);
+        if (cam != null)
+            cam.transform.position = new Vector3(center, floor + 3, -10);
 
         maxHP = id == 12 ? 36 : 7 + id;
         hp = maxHP;
-        playerHP = 5;
+        playerHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
 
         attackTimer = 2.2f;
         attackDelay = 0;
@@ -925,6 +976,9 @@ public class BogdanApocalypse : MonoBehaviour
 
     void UpdateBoss(float dt, bool jumpPressed)
     {
+        if (boss == null || player == null || game == null || body == null)
+            return;
+
         phase += dt;
         sceneTime += dt;
 
@@ -934,17 +988,18 @@ public class BogdanApocalypse : MonoBehaviour
         attackTimer -= dt;
 
         // Двойной прыжок на арене боссов (BogdanAdventure здесь отключён)
-        bool grounded = (bool)Get(game, "grounded");
+        bool grounded = game.Grounded;
         if (grounded)
         {
             airJumpUsed = false;
         }
-        else if (dt > 0 && jumpPressed && !airJumpUsed && (bool)Get(adventure, "doubleJump"))
+        else if (dt > 0 && jumpPressed && !airJumpUsed && !game.JustJumpedFromGround &&
+                 adventure != null && adventure.DoubleJump)
         {
-            float vy = (float)Get(game, "velocityY");
+            float vy = game.VelocityY;
             if (vy < 11.5f)
             {
-                Set(game, "velocityY", 13.5f);
+                game.VelocityY = 13.5f;
                 airJumpUsed = true;
                 fx.PlayOneShot(punch, 0.14f);
                 SpawnAirJumpPuff(player.position);
@@ -962,12 +1017,12 @@ public class BogdanApocalypse : MonoBehaviour
         float dx = player.position.x - b.x;
 
         float flap = Mathf.Sin(phase * (secondPhase ? 6 : 3)) * 16;
-        wingL.localRotation = Quaternion.Euler(0, 0, flap);
-        wingR.localRotation = Quaternion.Euler(0, 0, -flap);
-        halo.Rotate(0, 0, dt * (secondPhase ? 85 : 27));
+        if (wingL != null) wingL.localRotation = Quaternion.Euler(0, 0, flap);
+        if (wingR != null) wingR.localRotation = Quaternion.Euler(0, 0, -flap);
+        if (halo != null) halo.Rotate(0, 0, dt * (secondPhase ? 85 : 27));
 
         float weaponAngle = warningTimer > 0 ? 65 : Mathf.Sin(phase * 2.7f) * 18;
-        weapon.localRotation = Quaternion.Euler(0, 0, weaponAngle);
+        if (weapon != null) weapon.localRotation = Quaternion.Euler(0, 0, weaponAngle);
 
         float bossScale = bossID == 12 ? 1.3f : 1f;
         float pBottom = player.position.y;
@@ -1024,7 +1079,7 @@ public class BogdanApocalypse : MonoBehaviour
                 Attack();
         }
 
-        float attack = (float)Get(game, "attackTimer");
+        float attack = game.AttackTimer;
         if (attack > previousAttack + 0.05f)
         {
             hit = false;
@@ -1035,7 +1090,7 @@ public class BogdanApocalypse : MonoBehaviour
         float distance = boss.position.x - player.position.x;
         float height = player.position.y - boss.position.y;
 
-        if (attack > 0 && spear.localPosition.x > 0.5f && !hit &&
+        if (attack > 0 && spear != null && spear.localPosition.x > 0.5f && !hit &&
             distance * facing > -0.2f && Mathf.Abs(distance) < 3.8f &&
             height > -1.5f && height < 3.2f)
         {
@@ -1091,18 +1146,19 @@ public class BogdanApocalypse : MonoBehaviour
         fighting = false;
         ClearProjectiles();
 
-        game.enabled = false;
-        animations.enabled = false;
+        if (game != null) game.enabled = false;
+        if (animations != null) animations.enabled = false;
         state = 4;
         sceneTime = 0;
 
-        music.Stop();
-        fx.PlayOneShot(victory, 0.85f);
+        if (music != null) music.Stop();
+        if (fx != null) fx.PlayOneShot(victory, 0.85f);
 
-        int coins = (int)Get(expansion, "coins");
-        Set(expansion, "coins", coins + 25);
+        if (expansion != null)
+            expansion.Coins += 25;
 
-        typeof(BogdanAdventure).GetMethod("AddXP", flags).Invoke(adventure, new object[] { 45 });
+        if (adventure != null)
+            adventure.PublicAddXP(45);
 
         UpdateSecondSpear();
     }
@@ -1111,12 +1167,13 @@ public class BogdanApocalypse : MonoBehaviour
     {
         if (CountDefeated() >= 12)
         {
-            if (secondSpear == null)
+            if (secondSpear == null && spear != null && body != null)
             {
                 secondSpear = Instantiate(spear, body);
                 secondSpear.name = "SECOND SPEAR";
             }
-            secondSpear.gameObject.SetActive(true);
+            if (secondSpear != null)
+                secondSpear.gameObject.SetActive(true);
         }
         else if (secondSpear != null)
         {
@@ -1129,33 +1186,49 @@ public class BogdanApocalypse : MonoBehaviour
         Time.timeScale = 1f;
         ClearProjectiles();
 
+        // Очищаем платформы арены и снаряды даров даже при выходе из паузы (state 6 -> 2)
+        if (BogdanCampaign.Instance != null)
+            BogdanCampaign.Instance.OnLeaveBossArena();
+        if (BogdanGifts.Instance != null)
+            BogdanGifts.Instance.ClearMissilesPublic();
+        if (BogdanHollowCombat.Instance != null)
+            BogdanHollowCombat.Instance.ResetTransientCombatState();
+
         if (boss != null)
             Destroy(boss.gameObject);
 
-        arena.gameObject.SetActive(false);
+        if (arena != null) arena.gameObject.SetActive(false);
         fighting = false;
         airJumpUsed = false;
 
-        player.position = new Vector3(returnX, returnY + 0.12f, 0);
+        if (player != null)
+            player.position = new Vector3(returnX, returnY + 0.12f, 0);
 
-        Set(game, "velocityX", 0f);
-        Set(game, "velocityY", 0f);
-        Set(game, "attackTimer", 0f);
-        Set(game, "jumpBuffer", 0f);
-        Set(game, "coyote", 0f);
-        Set(game, "grounded", false);
-        Set(game, "messageTimer", 0f);
-        Set(game, "knightDead", true);
+        if (game != null)
+        {
+            game.VelocityX = 0f;
+            game.VelocityY = 0f;
+            game.AttackTimer = 0f;
+            game.JumpBuffer = 0f;
+            game.Coyote = 0f;
+            game.Grounded = false;
+            game.MessageTimer = 0f;
 
-        Transform knight = (Transform)Get(game, "knight");
-        if (knight != null)
-            knight.gameObject.SetActive(false);
+            Transform knight = game.Knight;
+            if (knight != null)
+                knight.gameObject.SetActive(!game.KnightDead);
+        }
 
-        Set(expansion, "invulnerable", 2f);
-        Set(save, "lastPosition", player.position);
+        if (expansion != null)
+            expansion.Invulnerable = 2f;
 
-        cam.transform.position = new Vector3(returnX, returnY + 3, -10);
-        body.gameObject.SetActive(true);
+        if (save != null && player != null)
+            save.SyncLastState(player.position, adventure != null ? adventure.CurrentRoomPublic() : 0);
+
+        if (cam != null)
+            cam.transform.position = new Vector3(returnX, returnY + 3, -10);
+        if (body != null)
+            body.gameObject.SetActive(true);
 
         UnfreezeWorld();
         state = 2;
@@ -1164,8 +1237,12 @@ public class BogdanApocalypse : MonoBehaviour
     void RetryBoss()
     {
         int id = bossID;
+        float savedReturnX = returnX;
+        float savedReturnY = returnY;
         LeaveArena();
         StartBoss(id);
+        returnX = savedReturnX;
+        returnY = savedReturnY;
     }
 
     // -------------------------------
@@ -1519,7 +1596,8 @@ public class BogdanApocalypse : MonoBehaviour
         float w = Screen.width;
         float h = Screen.height;
 
-        for (int i = 0; i < 5; i++)
+        int maxPlayerHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
+        for (int i = 0; i < maxPlayerHP; i++)
             Fill(24 + i * 33, 25, 27, 24, i < playerHP ? C("C43B4D") : C("38252E"));
 
         if (sceneTime < 2.4f)

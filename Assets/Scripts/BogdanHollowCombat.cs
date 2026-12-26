@@ -82,6 +82,48 @@ public class BogdanHollowCombat : MonoBehaviour
     int lastState = -1;
     bool prevKnightDead;
 
+    // --- СОСТОЯНИЕ ДЛЯ ВНЕШНИХ СИСТЕМ (БЕЗ РЕФЛЕКСИИ) ---
+    public int SlashMode => slashMode;
+    public float SlashTimer => slashTimer;
+    public float DashTimer => dashTimer;
+    public bool IsReady => ready;
+
+    public void ResetTransientCombatState()
+    {
+        dashTimer = 0f;
+        slashTimer = 0f;
+        slashMode = 0;
+        focusing = false;
+        focusProgress = 0f;
+        airDashUsed = false;
+    }
+
+    public bool WantsVerticalAttack(bool grounded)
+    {
+        if (!ready || dashTimer > 0f || slashTimer > 0f || slashCooldown > 0f)
+            return false;
+        if (BogdanStoryAndZones.IsInDialogue)
+            return false;
+        int state = apocalypse != null ? apocalypse.State : 0;
+        if ((state != 2 && state != 3) || (save != null && save.Inside) || Time.timeScale <= 0f)
+            return false;
+
+        bool downHeld = false;
+        bool upHeld = false;
+#if ENABLE_INPUT_SYSTEM
+        var kb = Keyboard.current;
+        if (kb != null)
+        {
+            downHeld = kb.sKey.isPressed || kb.downArrowKey.isPressed;
+            upHeld = kb.wKey.isPressed || kb.upArrowKey.isPressed;
+        }
+#else
+        downHeld = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
+        upHeld = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
+#endif
+        return (downHeld && !grounded) || upHeld;
+    }
+
     // --- КАМЕРА И ХИТСТОП ---
     float shakeTimer;
     float shakeDuration;
@@ -398,7 +440,7 @@ public class BogdanHollowCombat : MonoBehaviour
 
     void Update()
     {
-        if (!ready || player == null)
+        if (!ready || player == null || game == null || apocalypse == null)
             return;
 
         if (cam != null && lastShake != Vector3.zero)
@@ -407,11 +449,11 @@ public class BogdanHollowCombat : MonoBehaviour
             lastShake = Vector3.zero;
         }
 
-        int state = GetInt(apocalypse, "state");
-        bool inside = GetBool(save, "inside");
+        int state = apocalypse.State;
+        bool inside = save != null && save.Inside;
 
         // Полное восстановление Души при отдыхе за ПК в Синей комнате
-        bool sitting = GetBool(save, "sitting");
+        bool sitting = save != null && save.Sitting;
         if (sitting && !prevSitting)
             soul = MaxSoul;
         prevSitting = sitting;
@@ -420,10 +462,11 @@ public class BogdanHollowCombat : MonoBehaviour
         {
             if (state == 3 && lastState != 6)
             {
-                lastBossHP = GetInt(apocalypse, "hp");
-                lastBossID = GetInt(apocalypse, "bossID");
+                lastBossHP = apocalypse.BossHP;
+                lastBossID = apocalypse.BossID;
                 dashTimer = 0f;
                 slashTimer = 0f;
+                slashMode = 0;
                 focusing = false;
                 focusProgress = 0f;
             }
@@ -431,6 +474,7 @@ public class BogdanHollowCombat : MonoBehaviour
             {
                 dashTimer = 0f;
                 slashTimer = 0f;
+                slashMode = 0;
                 focusing = false;
                 focusProgress = 0f;
             }
@@ -439,7 +483,7 @@ public class BogdanHollowCombat : MonoBehaviour
 
         healFlash = Mathf.MoveTowards(healFlash, 0f, Time.unscaledDeltaTime * 1.4f);
 
-        if ((state != 2 && state != 3) || inside || Time.timeScale <= 0f)
+        if ((state != 2 && state != 3) || inside || Time.timeScale <= 0f || BogdanStoryAndZones.IsInDialogue)
         {
             focusing = false;
             focusProgress = 0f;
@@ -488,7 +532,7 @@ public class BogdanHollowCombat : MonoBehaviour
                     Input.GetKey(KeyCode.Space);
 #endif
 
-        bool grounded = GetBool(game, "grounded");
+        bool grounded = game.Grounded;
         if (grounded)
             airDashUsed = false;
 
@@ -533,7 +577,7 @@ public class BogdanHollowCombat : MonoBehaviour
         slashTimer = 0f;
         slashMode = 0;
 
-        dashDir = Mathf.Sign(GetFloat(game, "facing"));
+        dashDir = Mathf.Sign(game.Facing);
         if (dashDir == 0f) dashDir = 1f;
 
         dashTimer = 0.17f;
@@ -545,10 +589,11 @@ public class BogdanHollowCombat : MonoBehaviour
             airDashUsed = true;
 
         GrantIFrames(0.24f);
-        Set(game, "velocityY", 0f);
-        Set(game, "velocityX", dashDir * 19f);
+        game.VelocityY = 0f;
+        game.VelocityX = dashDir * 19f;
 
-        fx.PlayOneShot(dashClip, 0.7f);
+        if (fx != null && dashClip != null)
+            fx.PlayOneShot(dashClip, 0.7f);
         SpawnSparks(player.position + Vector3.up * 0.9f, 10, new Color(0.75f, 0.92f, 1f, 0.9f), 5f);
     }
 
@@ -569,35 +614,31 @@ public class BogdanHollowCombat : MonoBehaviour
             pos.x = Mathf.Clamp(pos.x, -8f, 44f);
 
         player.position = pos;
-        Set(game, "velocityX", dashDir * 19f);
-        Set(game, "velocityY", 0f);
+        game.VelocityX = dashDir * 19f;
+        game.VelocityY = 0f;
 
         if (ghostTimer <= 0f)
         {
             ghostTimer = 0.032f;
-            SpawnDashGhost(pos);
+            // Избегаем двойного силуэта: если BogdanWorldArt рисует спрайтовый шлейф, 1x1-прямоугольник не спавним
+            if (!BogdanWorldArt.HasPixelDashGhost)
+                SpawnDashGhost(pos);
         }
 
         if (dashTimer <= 0f)
-            Set(game, "velocityX", dashDir * 5.5f);
+            game.VelocityX = dashDir * 5.5f;
     }
 
     void GrantIFrames(float duration)
     {
-        float expInv = GetFloat(expansion, "invulnerable");
-        if (expInv < duration)
-            Set(expansion, "invulnerable", duration);
+        if (expansion != null && expansion.Invulnerable < duration)
+            expansion.Invulnerable = duration;
 
-        float apocInv = GetFloat(apocalypse, "invulnerability");
-        if (apocInv < duration)
-            Set(apocalypse, "invulnerability", duration);
+        if (apocalypse != null && apocalypse.Invulnerability < duration)
+            apocalypse.Invulnerability = duration;
 
-        if (campaign != null)
-        {
-            float campInv = GetFloat(campaign, "customInvulnerability");
-            if (campInv < duration)
-                Set(campaign, "customInvulnerability", duration);
-        }
+        if (campaign != null && campaign.CustomInvulnerability < duration)
+            campaign.CustomInvulnerability = duration;
     }
 
     void SpawnDashGhost(Vector3 pos)
@@ -628,9 +669,11 @@ public class BogdanHollowCombat : MonoBehaviour
         slashHitEnemies.Clear();
 
         // Отменяем горизонтальный укол OstrieGenerator на этом кадре, чтобы не было двойного удара
-        Set(game, "attackTimer", 0f);
+        if (game != null)
+            game.AttackTimer = 0f;
 
-        fx.PlayOneShot(slashClip, 0.55f);
+        if (fx != null && slashClip != null)
+            fx.PlayOneShot(slashClip, 0.55f);
         SpawnSlashArc(mode);
     }
 
@@ -648,7 +691,7 @@ public class BogdanHollowCombat : MonoBehaviour
 
         if (state == 3)
         {
-            Transform boss = Get(apocalypse, "boss") as Transform;
+            Transform boss = apocalypse != null ? apocalypse.BossTransform : null;
             if (boss != null && !slashHitBoss)
             {
                 Vector3 bCenter = boss.position + Vector3.up * 1.65f;
@@ -656,8 +699,9 @@ public class BogdanHollowCombat : MonoBehaviour
                     Mathf.Abs(bCenter.y - hitCenter.y) < reachY + 0.9f)
                 {
                     slashHitBoss = true;
-                    Call(gifts, "DamageBoss", dmg);
-                    lastBossHP = GetInt(apocalypse, "hp");
+                    if (gifts != null)
+                        gifts.PublicDamageBoss(dmg);
+                    lastBossHP = apocalypse.BossHP;
                     OnSuccessfulSlashHit(bCenter, true);
                 }
             }
@@ -667,12 +711,12 @@ public class BogdanHollowCombat : MonoBehaviour
             int room = CurrentRoom();
 
             // 1. Враги в текущей комнате
-            IList enemies = Get(expansion, "enemies") as IList;
+            IList enemies = expansion != null ? expansion.EnemiesList : null;
             if (enemies != null)
             {
                 foreach (object enemy in enemies)
                 {
-                    if (slashHitEnemies.Contains(enemy)) continue;
+                    if (enemy == null || slashHitEnemies.Contains(enemy)) continue;
                     if (GetBool(enemy, "dead")) continue;
                     if (GetInt(enemy, "zone") != room) continue;
 
@@ -686,7 +730,8 @@ public class BogdanHollowCombat : MonoBehaviour
                         Mathf.Abs(eCenter.y - hitCenter.y) < reachY + 0.45f)
                     {
                         slashHitEnemies.Add(enemy);
-                        Call(gifts, "DamageEnemy", enemy, dmg);
+                        if (gifts != null)
+                            gifts.PublicDamageEnemy(enemy, dmg);
                         trackedEnemyHP[enemy] = GetInt(enemy, "hp");
                         OnSuccessfulSlashHit(eCenter, true);
                     }
@@ -694,9 +739,9 @@ public class BogdanHollowCombat : MonoBehaviour
             }
 
             // 2. Сир Вельвет (пого от шлема или смертельный удар в окно уязвимости)
-            if (room == 0 && !GetBool(game, "knightDead") && !slashHitKnight)
+            if (room == 0 && game != null && !game.KnightDead && !slashHitKnight)
             {
-                Transform knight = Get(game, "knight") as Transform;
+                Transform knight = game.Knight;
                 if (knight != null)
                 {
                     Vector3 kHead = knight.position + Vector3.up * 2.2f;
@@ -704,14 +749,14 @@ public class BogdanHollowCombat : MonoBehaviour
                         Mathf.Abs(kHead.y - hitCenter.y) < reachY + 1.2f)
                     {
                         slashHitKnight = true;
-                        float cycle = GetFloat(game, "knightTimer") % 4f;
+                        float cycle = game.KnightTimer % 4f;
                         bool vulnerable = cycle > 1.5f && cycle < 3f;
 
                         if (vulnerable)
                         {
-                            Set(game, "knightDead", true);
+                            game.KnightDead = true;
                             knight.gameObject.SetActive(false);
-                            Call(game, "ShowMessage",
+                            game.PublicShowMessage(
                                 "ТЕОРЕМА ДОКАЗАНА\nКрестьянин с копьём может победить элитного рыцаря.", 7f);
                             OnSuccessfulSlashHit(kHead, true);
                             AddSoul(36f);
@@ -719,7 +764,8 @@ public class BogdanHollowCombat : MonoBehaviour
                         else
                         {
                             // Классический Hollow Knight отскок от золотого шлема со звоном!
-                            fx.PlayOneShot(metalClangClip, 0.85f);
+                            if (fx != null && metalClangClip != null)
+                                fx.PlayOneShot(metalClangClip, 0.85f);
                             SpawnSparks(kHead, 16, new Color(1f, 0.9f, 0.55f), 8f);
                             StartShake(0.08f, 0.1f);
                             if (slashMode == 1)
@@ -746,16 +792,20 @@ public class BogdanHollowCombat : MonoBehaviour
         if (slashMode == 1)
         {
             ApplyPogoBounce();
-            fx.PlayOneShot(pogoBounceClip, 0.65f);
+            if (fx != null && pogoBounceClip != null)
+                fx.PlayOneShot(pogoBounceClip, 0.65f);
         }
     }
 
     void ApplyPogoBounce()
     {
-        Set(game, "velocityY", 13.8f);
-        Set(game, "grounded", false);
-        Set(adventure, "airJumpUsed", false);
-        Set(apocalypse, "airJumpUsed", false);
+        if (game != null)
+        {
+            game.VelocityY = 13.8f;
+            game.Grounded = false;
+        }
+        if (adventure != null) adventure.AirJumpUsed = false;
+        if (apocalypse != null) apocalypse.AirJumpUsed = false;
         airDashUsed = false;
     }
 
@@ -794,11 +844,13 @@ public class BogdanHollowCombat : MonoBehaviour
 
     void UpdateFocus(float dt, int state, bool grounded, bool focusHeld, bool interruptedByInput)
     {
-        int currentHP = state == 3 ? GetInt(apocalypse, "playerHP") : GetInt(expansion, "hp");
+        int currentHP = state == 3
+            ? (apocalypse != null ? apocalypse.PlayerHP : 5)
+            : (expansion != null ? expansion.HP : 5);
         int maxHP = GetMaxPlayerHP();
         bool justHurt = state == 3
-            ? GetFloat(apocalypse, "hurtTimer") > 0.05f
-            : GetFloat(expansion, "invulnerable") > 1.05f;
+            ? (apocalypse != null && apocalypse.HurtTimer > 0.05f)
+            : (expansion != null && expansion.Invulnerable > 1.05f);
 
         bool canChannel = focusHeld && grounded && !interruptedByInput && !justHurt &&
                           currentHP < maxHP && (soul >= HealCost || (focusing && soul > 0.5f));
@@ -811,8 +863,11 @@ public class BogdanHollowCombat : MonoBehaviour
         }
 
         focusing = true;
-        Set(game, "velocityX", 0f);
-        Set(game, "attackCooldown", 0.15f);
+        if (game != null)
+        {
+            game.VelocityX = 0f;
+            game.AttackCooldown = 0.15f;
+        }
 
         float rate = FocusSpeedMult / FocusDuration;
         float drain = HealCost * rate * dt;
@@ -825,7 +880,8 @@ public class BogdanHollowCombat : MonoBehaviour
         {
             focusFxTimer = 0.075f;
             SpawnFocusParticle();
-            if (focusProgress < 0.12f || Mathf.Abs(focusProgress - 0.5f) < 0.06f)
+            if (fx != null && focusTickClip != null &&
+                (focusProgress < 0.12f || Mathf.Abs(focusProgress - 0.5f) < 0.06f))
                 fx.PlayOneShot(focusTickClip, 0.28f);
         }
 
@@ -835,12 +891,17 @@ public class BogdanHollowCombat : MonoBehaviour
             int newHP = Mathf.Min(maxHP, currentHP + 1);
 
             if (state == 3)
-                Set(apocalypse, "playerHP", newHP);
-            else
-                Set(expansion, "hp", newHP);
+            {
+                if (apocalypse != null) apocalypse.PlayerHP = newHP;
+            }
+            else if (expansion != null)
+            {
+                expansion.HP = newHP;
+            }
 
             healFlash = 0.35f;
-            fx.PlayOneShot(healClip, 0.85f);
+            if (fx != null && healClip != null)
+                fx.PlayOneShot(healClip, 0.85f);
             SpawnSparks(player.position + Vector3.up * 1.05f, 26, new Color(0.85f, 0.97f, 1f), 6.5f);
             StartShake(0.06f, 0.12f);
         }
@@ -891,13 +952,15 @@ public class BogdanHollowCombat : MonoBehaviour
 
     void TrackCombatHits(int state)
     {
-        float attackTimer = GetFloat(game, "attackTimer");
+        if (game == null) return;
+
+        float attackTimer = game.AttackTimer;
         bool meleeActive = attackTimer > 0f;
 
-        if (state == 3)
+        if (state == 3 && apocalypse != null)
         {
-            int bossID = GetInt(apocalypse, "bossID");
-            int bossHP = GetInt(apocalypse, "hp");
+            int bossID = apocalypse.BossID;
+            int bossHP = apocalypse.BossHP;
 
             if (bossID != lastBossID)
             {
@@ -910,7 +973,7 @@ public class BogdanHollowCombat : MonoBehaviour
                 {
                     AddSoul(14f);
                     ApplyMeleeRecoil();
-                    Transform boss = Get(apocalypse, "boss") as Transform;
+                    Transform boss = apocalypse.BossTransform;
                     if (boss != null)
                         SpawnSparks(boss.position + Vector3.up * 1.6f, 16, new Color(1f, 0.92f, 0.68f), 8f);
                     StartShake(0.1f, 0.1f);
@@ -930,11 +993,12 @@ public class BogdanHollowCombat : MonoBehaviour
         }
         else if (state == 2)
         {
-            IList enemies = Get(expansion, "enemies") as IList;
+            IList enemies = expansion != null ? expansion.EnemiesList : null;
             if (enemies != null)
             {
                 foreach (object enemy in enemies)
                 {
+                    if (enemy == null) continue;
                     int hp = GetInt(enemy, "hp");
                     if (!trackedEnemyHP.TryGetValue(enemy, out int prevHP))
                     {
@@ -964,7 +1028,7 @@ public class BogdanHollowCombat : MonoBehaviour
                 }
             }
 
-            bool knightDead = GetBool(game, "knightDead");
+            bool knightDead = game.KnightDead;
             if (knightDead && !prevKnightDead)
                 AddSoul(50f);
             prevKnightDead = knightDead;
@@ -973,10 +1037,10 @@ public class BogdanHollowCombat : MonoBehaviour
 
     void ApplyMeleeRecoil()
     {
-        if (dashTimer > 0f) return;
-        float facing = Mathf.Sign(GetFloat(game, "facing"));
+        if (dashTimer > 0f || game == null) return;
+        float facing = Mathf.Sign(game.Facing);
         if (facing == 0f) facing = 1f;
-        Set(game, "velocityX", -facing * 4.6f);
+        game.VelocityX = -facing * 4.6f;
     }
 
     // -----------------------------------------
@@ -1085,7 +1149,7 @@ public class BogdanHollowCombat : MonoBehaviour
             spear.localPosition = new Vector3(0.05f, offsetY, 0f);
             spear.localRotation = Quaternion.Euler(0, 0, angle);
 
-            Transform secondSpear = Get(apocalypse, "secondSpear") as Transform;
+            Transform secondSpear = apocalypse != null ? apocalypse.SecondSpear : null;
             if (secondSpear != null && secondSpear.gameObject.activeSelf)
             {
                 secondSpear.localPosition = spear.localPosition + new Vector3(-0.22f, 0f, 0f);
@@ -1110,10 +1174,10 @@ public class BogdanHollowCombat : MonoBehaviour
 
     void OnGUI()
     {
-        if (!ready) return;
+        if (!ready || apocalypse == null) return;
 
-        int state = GetInt(apocalypse, "state");
-        if ((state != 2 && state != 3) || GetBool(save, "inside"))
+        int state = apocalypse.State;
+        if ((state != 2 && state != 3) || (save != null && save.Inside))
             return;
 
         int oldDepth = GUI.depth;
@@ -1210,7 +1274,8 @@ public class BogdanHollowCombat : MonoBehaviour
     {
         if (hitStopping)
         {
-            Time.timeScale = 1f;
+            if (apocalypse == null || apocalypse.State != 6)
+                Time.timeScale = 1f;
             hitStopping = false;
         }
         if (cam != null && lastShake != Vector3.zero)
