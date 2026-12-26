@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -189,17 +190,65 @@ public class BogdanShop : MonoBehaviour
     int nearPedestal = -1;
     bool nearReroll;
     bool nearMerchant;
+    bool prevNearMerchant;
     float interactCooldown;
     string shopNotice = "";
     float shopNoticeTimer;
-    int merchantLineIdx;
 
-    readonly string[] merchantLines =
+    // Реплики NPC «Барыга Ромчик»
+    const string MerchantDisplayName = "БАРЫГА РОМЧИК";
+    string activeMerchantSpeech = "";
+    float merchantSpeechTimer;
+    int lastGreetingIdx = -1;
+    int lastNoGoldIdx = -1;
+    int lastPurchaseIdx = -1;
+    int lastRerollIdx = -1;
+
+    readonly string[] greetingLines =
     {
-        "Заходи, батрак. Боги торгуют законом, а я — сталью и репой.",
-        "Между мирами налоги не берут. Выбирай с умом.",
-        "Древко подлиннее, сапоги покрепче — и никакой Апостол не страшен.",
-        "Не нравится товар? Крути рунный тотем справа — всего 25 золотых."
+        "Тормози. Чё мимо прешь, как неродной? Заходи, тут чисто — свежий стаф завезли, на площади одна шляпа за оверпрайс.",
+        "Тормози, живой еще. Подходи ближе, не ссы. Есть нормальный стаф, а для своих найдется кое-чё в свертке...",
+        "Залетай. Видишь сверток под прилавком? Бля буду, тема убойная. Чё внутри — не спрашивай, меньше знаешь, крепче спишь.",
+        "Стой, не дергайся. Выбирай быстрее, пока портал не схлопнулся. Товар рабочий, без хуйни."
+    };
+
+    readonly string[] noGoldLines =
+    {
+        "А ты забавный... С пустыми карманами пришел за нормальным стафом?",
+        "Нищеброд... Иди еще боссов пофарми, потом подходи.",
+        "А ты забавный, конечно. В долг не даю, свертки на халяву не раздаю.",
+        "Нищеброд... За такие гроши иди на площади воздух покупай."
+    };
+
+    readonly string[] purchaseLines =
+    {
+        "Вот это по-нашему. Держи, только при страже не свети.",
+        "Забирай. Вещь проверенная, главное не проеби на первом же боссе.",
+        "Красава. На, докину мелкий сверток в изоленте — потом разберешься, чё с ним делать.",
+        "Сделка есть сделка. Зайдешь еще, если не сдохнешь."
+    };
+
+    readonly string[] rerollLines =
+    {
+        "Ладно, щас из закромов другое достану. Держи свежий завоз.",
+        "Не зашло? Ну на, перетряхнул мешок, смотри чё выпало."
+    };
+
+    readonly string[] moscowSpots =
+    {
+        "под лавкой",
+        "за гаражами",
+        "у бетонного забора",
+        "в кустах за будкой",
+        "под плитой у забора",
+        "за трансформаторной"
+    };
+
+    readonly string[] coordDropTemplates =
+    {
+        "Кстати, один клиент слился — забери, пока не ушло: {0}, {1}, {2}.",
+        "Если чё, там еще сверток лежит: {0}, {1} ({2}). Не тупи.",
+        "На всякий — точка на сегодня: {0}, {1}, {2}. Только никому."
     };
 
     [System.Serializable]
@@ -499,7 +548,18 @@ public class BogdanShop : MonoBehaviour
         spCounter = LoadShopSprite("shop_counter", 1.45f, new Vector2(0.5f, 0.0f));
         spPedestal = LoadShopSprite("pedestal", 1.45f, new Vector2(0.5f, 0.0f));
         spRerollTotem = LoadShopSprite("reroll_totem", 1.85f, new Vector2(0.5f, 0.0f));
-        spMerchant = LoadShopSprite("merchant", 2.75f, new Vector2(0.5f, 0.02f));
+
+        // Новый NPC «Барыга Ромчик» (Shop/merchant_roman.png) с безопасным fallback на Shop/merchant
+        Texture2D romchikTex = LoadShopTex("merchant_roman");
+        if (romchikTex != null)
+        {
+            float ppu = Mathf.Max(8f, romchikTex.height / 2.85f);
+            spMerchant = Sprite.Create(romchikTex, new Rect(0, 0, romchikTex.width, romchikTex.height), new Vector2(0.5f, 0.04f), ppu, 0, SpriteMeshType.FullRect);
+        }
+        else
+        {
+            spMerchant = LoadShopSprite("merchant", 2.75f, new Vector2(0.5f, 0.02f));
+        }
 
         for (int i = 0; i < catalog.Length; i++)
         {
@@ -625,8 +685,44 @@ public class BogdanShop : MonoBehaviour
     }
 
     // ---------------------------------------------------------
-    // ВХОД / ВЫХОД ИЗ ЛАВКИ И РОЛЛ 3 РАНДОМНЫХ ТОВАРОВ
+    // ВХОД / ВЫХОД ИЗ ЛАВКИ, РЕПЛИКИ РОМЧИКА И РОЛЛ 3 ТОВАРОВ
     // ---------------------------------------------------------
+
+    string PickRandomLine(string[] pool, ref int lastIdx)
+    {
+        if (pool == null || pool.Length == 0) return "";
+        if (pool.Length == 1) { lastIdx = 0; return pool[0]; }
+        int idx = Random.Range(0, pool.Length);
+        if (idx == lastIdx)
+            idx = (idx + Random.Range(1, pool.Length)) % pool.Length;
+        lastIdx = idx;
+        return pool[idx];
+    }
+
+    string GenerateMoscowDropLine()
+    {
+        float latVal = Random.Range(55.55f, 55.90f);
+        float lonVal = Random.Range(37.35f, 37.85f);
+        string lat = latVal.ToString("F6", CultureInfo.InvariantCulture);
+        string lon = lonVal.ToString("F6", CultureInfo.InvariantCulture);
+        string spot = moscowSpots[Random.Range(0, moscowSpots.Length)];
+        string tpl = coordDropTemplates[Random.Range(0, coordDropTemplates.Length)];
+        return string.Format(CultureInfo.InvariantCulture, tpl, lat, lon, spot);
+    }
+
+    void SpeakMerchant(string[] pool, ref int lastIdx, bool allowCoordDrop, float duration = 5.5f)
+    {
+        string line = PickRandomLine(pool, ref lastIdx);
+        if (allowCoordDrop && Random.value < 0.25f)
+        {
+            string drop = GenerateMoscowDropLine();
+            // В половине случаев отдельный вброс, в половине — хвост к реплике
+            line = Random.value < 0.5f ? drop : (line + "\n" + drop);
+        }
+
+        activeMerchantSpeech = line;
+        merchantSpeechTimer = duration;
+    }
 
     public void OnEnterShop()
     {
@@ -635,9 +731,10 @@ public class BogdanShop : MonoBehaviour
             RollStock();
             needFreshStock = false;
         }
-        merchantLineIdx = Random.Range(0, merchantLines.Length);
+        prevNearMerchant = true;
         RebuildShopInterior();
         ShowShopNotice("ЛАВКА МЕЖДУ МИРАМИ", 2.0f);
+        SpeakMerchant(greetingLines, ref lastGreetingIdx, true, 6.0f);
     }
 
     public void OnExitShop()
@@ -645,6 +742,9 @@ public class BogdanShop : MonoBehaviour
         nearPedestal = -1;
         nearReroll = false;
         nearMerchant = false;
+        prevNearMerchant = false;
+        merchantSpeechTimer = 0f;
+        activeMerchantSpeech = "";
         DestroyShopInterior();
     }
 
@@ -750,6 +850,7 @@ public class BogdanShop : MonoBehaviour
         {
             if (fx != null && denyClip != null) fx.PlayOneShot(denyClip, 0.7f);
             ShowShopNotice("НЕ ХВАТАЕТ ЗОЛОТА", 1.8f);
+            SpeakMerchant(noGoldLines, ref lastNoGoldIdx, false, 4.5f);
             return;
         }
 
@@ -783,6 +884,7 @@ public class BogdanShop : MonoBehaviour
         }
 
         ShowShopNotice("КУПЛЕНО: " + def.name.ToUpper(), 2.2f);
+        SpeakMerchant(purchaseLines, ref lastPurchaseIdx, true, 5.8f);
     }
 
     void TryReroll()
@@ -793,6 +895,7 @@ public class BogdanShop : MonoBehaviour
         {
             if (fx != null && denyClip != null) fx.PlayOneShot(denyClip, 0.7f);
             ShowShopNotice("НЕ ХВАТАЕТ ЗОЛОТА", 1.8f);
+            SpeakMerchant(noGoldLines, ref lastNoGoldIdx, false, 4.5f);
             return;
         }
 
@@ -805,6 +908,7 @@ public class BogdanShop : MonoBehaviour
 
         StartCoroutine(SpawnPurchaseBurst(new Vector3(RerollX, ShopY + 1.6f, 0f)));
         ShowShopNotice("ТОВАРЫ ОБНОВЛЕНЫ!", 1.8f);
+        SpeakMerchant(rerollLines, ref lastRerollIdx, false, 4.8f);
     }
 
     void ShowShopNotice(string text, float duration)
@@ -824,6 +928,7 @@ public class BogdanShop : MonoBehaviour
 
         float udt = Time.unscaledDeltaTime;
         if (shopNoticeTimer > 0f) shopNoticeTimer -= udt;
+        if (merchantSpeechTimer > 0f) merchantSpeechTimer -= udt;
         if (shieldFlashTimer > 0f) shieldFlashTimer = Mathf.MoveTowards(shieldFlashTimer, 0f, udt * 1.4f);
 
         int state = apocalypse != null ? apocalypse.State : 2;
@@ -870,6 +975,11 @@ public class BogdanShop : MonoBehaviour
         nearReroll = nearPedestal < 0 && Mathf.Abs(px - RerollX) < 1.55f;
         nearMerchant = nearPedestal < 0 && !nearReroll && Mathf.Abs(px - MerchantX) < 2.2f;
 
+        // При подходе к Барыге Ромчику подбираем свежую реплику (с 25% шансом на московские координаты)
+        if (nearMerchant && !prevNearMerchant)
+            SpeakMerchant(greetingLines, ref lastGreetingIdx, true, 6.0f);
+        prevNearMerchant = nearMerchant;
+
         bool interact = false;
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null)
@@ -893,7 +1003,7 @@ public class BogdanShop : MonoBehaviour
             else if (nearMerchant)
             {
                 interactCooldown = 0.35f;
-                merchantLineIdx = (merchantLineIdx + 1) % merchantLines.Length;
+                SpeakMerchant(greetingLines, ref lastGreetingIdx, true, 6.0f);
             }
         }
     }
@@ -1091,15 +1201,55 @@ public class BogdanShop : MonoBehaviour
                 118f
             );
         }
-        else if (nearMerchant)
+
+        // Окно реплики «Барыга Ромчик» — показывается при подходе или при покупке/реролле/нехватке золота,
+        // автоматически сдвигаясь выше карточки товара или подсказки, чтобы текст и координаты не обрезались и не перекрывались
+        bool showSpeech = (nearMerchant || merchantSpeechTimer > 0f) && !string.IsNullOrEmpty(activeMerchantSpeech);
+        if (showSpeech)
         {
-            float bw = Mathf.Min(640f, Screen.width - 40f);
-            float bh = 96f;
+            float bw = Mathf.Min(700f, Screen.width - 40f);
+            bool hasMultiLine = activeMerchantSpeech.Contains("\n") || activeMerchantSpeech.Length > 105;
+            float bh = hasMultiLine ? 132f : 108f;
             float bx = (Screen.width - bw) * 0.5f;
-            float by = Screen.height - bh - 44f;
+            float by = nearPedestal >= 0
+                ? Screen.height - 132f - 46f - bh - 12f
+                : (nearReroll ? Screen.height - 124f - bh - 12f : Screen.height - bh - 44f);
+            by = Mathf.Max(148f, by);
+
             BogdanUITheme.DrawPanel(new Rect(bx, by, bw, bh));
-            BogdanUITheme.DrawOutlinedText(new Rect(bx + 18f, by + 10f, bw - 36f, 24f), "ТОРГОВЕЦ МЕЖДУ МИРАМИ", 14, new Color(1f, 0.85f, 0.48f), TextAnchor.UpperLeft, true, false);
-            BogdanUITheme.DrawOutlinedText(new Rect(bx + 18f, by + 36f, bw - 36f, 44f), merchantLines[merchantLineIdx], 13, new Color(0.92f, 0.90f, 0.86f), TextAnchor.UpperLeft, false, true);
+
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(bx + 18f, by + 10f, bw - 180f, 24f),
+                MerchantDisplayName,
+                14,
+                new Color(1f, 0.85f, 0.48f),
+                TextAnchor.UpperLeft,
+                true,
+                false
+            );
+
+            if (nearMerchant)
+            {
+                BogdanUITheme.DrawOutlinedText(
+                    new Rect(bx + bw - 170f, by + 11f, 152f, 22f),
+                    "[E] ЕЩЁ ФРАЗА",
+                    10,
+                    new Color(0.75f, 0.72f, 0.64f),
+                    TextAnchor.UpperRight,
+                    false,
+                    false
+                );
+            }
+
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(bx + 18f, by + 36f, bw - 36f, bh - 46f),
+                activeMerchantSpeech,
+                12,
+                new Color(0.93f, 0.91f, 0.86f),
+                TextAnchor.UpperLeft,
+                false,
+                true
+            );
         }
 
         GUI.depth = oldDepth;
