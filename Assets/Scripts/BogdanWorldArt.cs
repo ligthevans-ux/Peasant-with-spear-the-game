@@ -1042,7 +1042,7 @@ public class BogdanWorldArt : MonoBehaviour
         GUI.depth = -112;
 
         float size = state == 3 ? 50f : 56f;
-        float x = 218f;
+        float x = 250f;
         float y = 66f;
 
         // Каменная рамка портрета из единой пиксельной темы

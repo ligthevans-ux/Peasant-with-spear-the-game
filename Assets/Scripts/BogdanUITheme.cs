@@ -400,11 +400,14 @@ public class BogdanUITheme : MonoBehaviour
             FillRect(new Rect(inner.x, inner.yMax - 2f, fillW, 2f), new Color(0.45f, 0.08f, 0.14f, 1f));
         }
 
-        // Тонкие пиксельные насечки сегментов
-        for (int i = 1; i < maxHP; i++)
+        // Тонкие пиксельные насечки сегментов (только при небольшом макс. ХП, чтобы не рябило при 25+ ХП)
+        if (maxHP <= 12)
         {
-            float sx = inner.x + inner.width * ((float)i / maxHP);
-            FillRect(new Rect(sx, inner.y, 1.5f, inner.height), new Color(0.05f, 0.04f, 0.08f, 0.65f));
+            for (int i = 1; i < maxHP; i++)
+            {
+                float sx = inner.x + inner.width * ((float)i / maxHP);
+                FillRect(new Rect(sx, inner.y, 1.5f, inner.height), new Color(0.05f, 0.04f, 0.08f, 0.65f));
+            }
         }
 
         // Декоративная бронзово-каменная рамка поверх полосы
@@ -426,6 +429,25 @@ public class BogdanUITheme : MonoBehaviour
             true,
             false
         );
+
+        // Индикатор активного щита от «Оберега стойкости»
+        if (BogdanShop.Instance != null && BogdanShop.Instance.WardShieldReady)
+        {
+            Rect shieldR = new Rect(bx + bw + 4f, y - 2f, iconBox, iconBox);
+            DrawBadge(shieldR);
+            Texture2D wardTex = BogdanShop.Instance.GetItemIcon(9);
+            if (wardTex != null)
+            {
+                Color prev = GUI.color;
+                GUI.color = Color.white;
+                GUI.DrawTexture(new Rect(shieldR.x + 4f, shieldR.y + 4f, shieldR.width - 8f, shieldR.height - 8f), wardTex, ScaleMode.ScaleToFit);
+                GUI.color = prev;
+            }
+            else
+            {
+                DrawOutlinedText(shieldR, "Щ", 12, new Color(0.65f, 0.92f, 1f), TextAnchor.MiddleCenter, true, false);
+            }
+        }
     }
 
     // ---------------------------------------------------------

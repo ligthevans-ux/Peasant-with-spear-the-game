@@ -1032,9 +1032,14 @@ void AnimateBogdan(float dt, float thrust)
         swimCooldown = Mathf.Max(0f, swimCooldown - dt);
         swimStrokeTimer = Mathf.Max(0f, swimStrokeTimer - dt);
 
+        float shopSpeedMult = BogdanShop.Instance != null ? BogdanShop.Instance.MoveSpeedMult : 1f;
+        bool hasWaterGills = BogdanShop.Instance != null && BogdanShop.Instance.HasWaterGills;
+        float swimBoostMult = BogdanShop.Instance != null ? BogdanShop.Instance.SwimImpulseMult : 1f;
+
         if (underwater)
         {
-            float targetVx = input * speed * UnderwaterSpeedMult;
+            float waterSpd = hasWaterGills ? 1.0f : UnderwaterSpeedMult;
+            float targetVx = input * speed * waterSpd * shopSpeedMult;
             float rate = input != 0 ? UnderwaterAccel : UnderwaterDrag;
             velocityX = Mathf.MoveTowards(velocityX, targetVx, rate * dt);
 
@@ -1044,7 +1049,7 @@ void AnimateBogdan(float dt, float thrust)
             // Гребок вверх как в Mario: работает в любой момент без проверки земли и не тратит двойной прыжок
             if (jump && swimCooldown <= 0f)
             {
-                velocityY = SwimUpImpulse;
+                velocityY = SwimUpImpulse * swimBoostMult;
                 grounded = false;
                 swimCooldown = SwimCooldownDuration;
                 swimStrokeTimer = 0.24f;
@@ -1055,7 +1060,7 @@ void AnimateBogdan(float dt, float thrust)
         {
             velocityX = Mathf.MoveTowards(
                 velocityX,
-                input * speed,
+                input * speed * shopSpeedMult,
                 55f * dt);
 
             if (grounded)
@@ -1211,9 +1216,11 @@ void AnimateBogdan(float dt, float thrust)
             new Vector3(0, crouch, 0),
             dt * 15);
 
+        float reachMult = BogdanShop.Instance != null ? BogdanShop.Instance.SpearReachMult : 1f;
+
         if (thrust > 0.5f && !hitThisAttack &&
             distance * facing >= -0.25f &&
-            Mathf.Abs(distance) <= 3.5f &&
+            Mathf.Abs(distance) <= 3.5f * reachMult &&
             dy < 1.15f)
         {
             hitThisAttack = true;
@@ -1239,8 +1246,16 @@ void AnimateBogdan(float dt, float thrust)
             Mathf.Abs(distance) < 2.6f &&
             dy < 1.5f)
         {
-            Respawn();
-            ShowMessage("Жадность на втором ударе.", 2);
+            if (BogdanShop.Instance != null && BogdanShop.Instance.TryAbsorbHit(player.position))
+            {
+                knightTimer = 3.55f;
+                velocityX = -Mathf.Sign(distance == 0f ? 1f : distance) * 8f;
+            }
+            else
+            {
+                Respawn();
+                ShowMessage("Жадность на втором ударе.", 2);
+            }
         }
     }
 

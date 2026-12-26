@@ -77,6 +77,7 @@ public class BogdanApocalypse : MonoBehaviour
     bool previousRest;
     bool previousF9;
     bool airJumpUsed;
+    bool wonLastBoss;
 
     int state = 0;
     // 0 меню, 1 вступление, 2 игра, 3 босс, 4 победа, 5 концовка, 6 пауза, 7 поражение, 8 титры
@@ -481,6 +482,9 @@ public class BogdanApocalypse : MonoBehaviour
         state = 1;
         noteIndex = 0;
         noteTimer = 0;
+        wonLastBoss = false;
+        if (BogdanShop.Instance != null)
+            BogdanShop.Instance.ResetRunUpgrades(false);
         UpdateSecondSpear();
     }
 
@@ -933,6 +937,12 @@ public class BogdanApocalypse : MonoBehaviour
         if (invulnerability > 0 || state != 3)
             return;
 
+        if (BogdanShop.Instance != null && player != null && BogdanShop.Instance.TryAbsorbHit(player.position))
+        {
+            invulnerability = 0.7f;
+            return;
+        }
+
         playerHP--;
         invulnerability = 1.05f;
         hurtTimer = 0.24f;
@@ -1099,16 +1109,21 @@ public class BogdanApocalypse : MonoBehaviour
 
         float distance = boss.position.x - player.position.x;
         float height = player.position.y - boss.position.y;
+        float reachMult = BogdanShop.Instance != null ? BogdanShop.Instance.SpearReachMult : 1f;
 
         if (attack > 0 && spear != null && spear.localPosition.x > 0.5f && !hit &&
-            distance * facing > -0.2f && Mathf.Abs(distance) < 3.8f &&
+            distance * facing > -0.2f && Mathf.Abs(distance) < 3.8f * reachMult &&
             height > -1.5f && height < 3.2f)
         {
             hit = true;
-            int damage = CountDefeated() >= 12 ? 2 : 1;
+            int baseDmg = CountDefeated() >= 12 ? 2 : 1;
+            int damage = BogdanShop.Instance != null ? BogdanShop.Instance.ComputeSpearDamage(baseDmg) : baseDmg;
             hp -= damage;
             flashTimer = 0.105f;
             fx.PlayOneShot(punch, 0.9f);
+
+            if (BogdanShop.Instance != null)
+                BogdanShop.Instance.OnSpearHitEnemyOrBoss();
 
             if (hp <= maxHP / 2 && !secondPhase)
             {
@@ -1154,6 +1169,7 @@ public class BogdanApocalypse : MonoBehaviour
     {
         defeated |= 1 << bossID;
         fighting = false;
+        wonLastBoss = true;
         ClearProjectiles();
 
         if (game != null) game.enabled = false;
@@ -1165,7 +1181,10 @@ public class BogdanApocalypse : MonoBehaviour
         if (fx != null) fx.PlayOneShot(victory, 0.85f);
 
         if (expansion != null)
-            expansion.Coins += 25;
+        {
+            int rewardGold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(25) : 25;
+            expansion.Coins += rewardGold;
+        }
 
         if (adventure != null)
             adventure.PublicAddXP(45);
@@ -1247,6 +1266,16 @@ public class BogdanApocalypse : MonoBehaviour
 
         UnfreezeWorld();
         state = 2;
+
+        // После победы над любым Апостолом / Богом открываем портал в «Лавку между мирами» рядом с игроком
+        if (wonLastBoss)
+        {
+            wonLastBoss = false;
+            int curRoom = adventure != null ? adventure.CurrentRoomPublic() : (expansion != null ? expansion.Zone : 0);
+            float portalX = Mathf.Clamp(returnX + 2.4f, 1.5f, 38f);
+            if (BogdanShop.Instance != null)
+                BogdanShop.Instance.OnBossDefeated(curRoom, portalX, returnY, bossID >= 0 && bossID < names.Length ? names[bossID] : "");
+        }
     }
 
     void RetryBoss()

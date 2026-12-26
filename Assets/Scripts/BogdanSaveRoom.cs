@@ -509,6 +509,8 @@ public class BogdanSaveRoom : MonoBehaviour
             PlayerPrefs.SetInt(bossSaveKey, apoc.Defeated);
 
         PlayerPrefs.Save();
+        if (BogdanShop.Instance != null)
+            BogdanShop.Instance.SaveShopState();
         Debug.Log("GAME SAVED");
     }
 
@@ -547,6 +549,11 @@ public class BogdanSaveRoom : MonoBehaviour
             BogdanStoryAndZones.Instance.ExitCustomZoneSilent();
         if (BogdanAbyssBosses.Instance != null)
             BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
+        if (BogdanShop.Instance != null)
+        {
+            BogdanShop.Instance.OnExitShop();
+            BogdanShop.Instance.LoadShopState();
+        }
         if (BogdanGifts.Instance != null)
             BogdanGifts.Instance.ClearMissilesPublic();
         if (BogdanHollowCombat.Instance != null)

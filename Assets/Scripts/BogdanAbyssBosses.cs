@@ -1202,16 +1202,20 @@ public class BogdanAbyssBosses : MonoBehaviour
         if (facing == 0f) facing = 1f;
 
         GetBossHurtbox(out Vector3 bCenter, out float halfW, out float halfH);
-        Vector3 spearTip = player.position + new Vector3(facing * 1.45f, 1.05f, 0f);
+        float reachMult = BogdanShop.Instance != null ? BogdanShop.Instance.SpearReachMult : 1f;
+        Vector3 spearTip = player.position + new Vector3(facing * (1.45f * reachMult), 1.05f, 0f);
 
         float dx = bCenter.x - player.position.x;
         if (dx * facing > -0.6f &&
-            Mathf.Abs(bCenter.x - spearTip.x) <= halfW + 1.35f &&
+            Mathf.Abs(bCenter.x - spearTip.x) <= halfW + 1.35f * reachMult &&
             Mathf.Abs(bCenter.y - spearTip.y) <= halfH + 0.85f)
         {
             hitThisPlayerSwing = true;
-            int dmg = CountDefeatedApostles() >= 12 ? 2 : 1;
+            int baseDmg = CountDefeatedApostles() >= 12 ? 2 : 1;
+            int dmg = BogdanShop.Instance != null ? BogdanShop.Instance.ComputeSpearDamage(baseDmg) : baseDmg;
             ApplyDamageToActiveBoss(dmg, true);
+            if (BogdanShop.Instance != null)
+                BogdanShop.Instance.OnSpearHitEnemyOrBoss();
         }
     }
 
@@ -1266,9 +1270,10 @@ public class BogdanAbyssBosses : MonoBehaviour
             megalodonDefeated = true;
             CleanupActiveEncounter(true);
 
+            int gold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(40) : 40;
             if (expansion != null)
             {
-                expansion.Coins += 40;
+                expansion.Coins += gold;
                 expansion.HP = maxHP;
             }
             if (adventure != null)
@@ -1276,16 +1281,20 @@ public class BogdanAbyssBosses : MonoBehaviour
             if (hollow != null)
                 hollow.AddSoul(35f);
 
-            ShowBanner("МЕГАЛОДОН ПОВЕРЖЕН!\n+40 ЗОЛОТА, ЗДОРОВЬЕ ВОССТАНОВЛЕНО — ПУТЬ К ПОСЕЙДОНУ ОТКРЫТ", 4.0f);
+            if (BogdanShop.Instance != null)
+                BogdanShop.Instance.OnBossDefeated(22, 43.5f, AbyssY, "МЕГАЛОДОН");
+
+            ShowBanner("МЕГАЛОДОН ПОВЕРЖЕН!\n+" + gold + " ЗОЛОТА, ХП ВОССТАНОВЛЕНО — ПОРТАЛ В ЛАВКУ И ПУТЬ К ПОСЕЙДОНУ ОТКРЫТЫ", 4.2f);
         }
         else if (defeatedBoss == ActiveBoss.Poseidon)
         {
             poseidonDefeated = true;
             CleanupActiveEncounter(true);
 
+            int gold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(100) : 100;
             if (expansion != null)
             {
-                expansion.Coins += 100;
+                expansion.Coins += gold;
                 expansion.HP = maxHP;
             }
             if (adventure != null)
@@ -1296,7 +1305,10 @@ public class BogdanAbyssBosses : MonoBehaviour
             if (story != null)
                 story.SpawnPoseidonExitPortal();
 
-            ShowBanner("ПОСЕЙДОН ПОВЕРЖЕН!\n+100 ЗОЛОТА, +120 ОПЫТА — ОТКРЫТ ОБРАТНЫЙ ПОРТАЛ", 4.5f);
+            if (BogdanShop.Instance != null)
+                BogdanShop.Instance.OnBossDefeated(22, 76.0f, AbyssY, "ПОСЕЙДОН");
+
+            ShowBanner("ПОСЕЙДОН ПОВЕРЖЕН!\n+" + gold + " ЗОЛОТА, +120 ОПЫТА — ОТКРЫТЫ ПОРТАЛЫ В ЛАВКУ И НА ХУТОР", 4.5f);
         }
     }
 
@@ -1321,9 +1333,16 @@ public class BogdanAbyssBosses : MonoBehaviour
         if (expansion == null || abyssInvulnerable > 0f)
             return;
 
-        // Уважаем iFrames теневого рывка Shift
-        if (hollow != null && hollow.DashTimer > 0f)
+        // Уважаем iFrames теневого рывка Shift (включая бонус от «Тени ворона»)
+        if (hollow != null && hollow.DashIFramesActive)
             return;
+
+        // Проверяем щит «Оберега стойкости»
+        if (BogdanShop.Instance != null && player != null && BogdanShop.Instance.TryAbsorbHit(player.position))
+        {
+            abyssInvulnerable = 0.7f;
+            return;
+        }
 
         abyssInvulnerable = 0.92f;
         abyssHurtFlash = 0.36f;
