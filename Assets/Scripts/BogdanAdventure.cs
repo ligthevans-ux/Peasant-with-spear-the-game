@@ -642,12 +642,14 @@ public class BogdanAdventure : MonoBehaviour
         if (game != null)
         {
             bool grounded = game.Grounded;
+            bool underwater = game.IsUnderwater;
             float vy = game.VelocityY;
 
-            if (grounded)
+            if (grounded || underwater)
                 airJumpUsed = false;
 
-            if (doubleJump && jump && !grounded && !airJumpUsed &&
+            // В воде Space делает гребок вверх и не тратит наземный двойной прыжок
+            if (!underwater && doubleJump && jump && !grounded && !airJumpUsed &&
                 !game.JustJumpedFromGround && vy < 11.5f)
             {
                 game.VelocityY = 13.5f;
@@ -737,6 +739,9 @@ public class BogdanAdventure : MonoBehaviour
             game.VelocityX = 0f;
             game.VelocityY = 0f;
             game.Grounded = false;
+            game.MinWorldX = -8f;
+            game.MaxWorldX = 44f;
+            game.RefreshUnderwaterState(true);
         }
 
         if (cam != null)

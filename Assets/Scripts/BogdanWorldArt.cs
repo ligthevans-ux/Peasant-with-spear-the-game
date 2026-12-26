@@ -65,6 +65,8 @@ public class BogdanWorldArt : MonoBehaviour
     float visualSlashTimer;
     float lastHollowSlashTimer;
     float dashGhostTimer;
+    float underwaterBubbleTimer;
+    float swimTilt;
     float hurtBorderFlash;
     int lastKnownHP = 5;
 
@@ -877,7 +879,31 @@ public class BogdanWorldArt : MonoBehaviour
         }
         else
         {
-            bogdanSR.transform.localRotation = Quaternion.identity;
+            if (game != null && game.IsUnderwater)
+            {
+                float speedAbs = Mathf.Abs(game.VelocityX);
+                float targetTilt = game.SwimStrokeTimer > 0f ? -11f : -Mathf.Clamp(speedAbs * 1.2f, 0f, 8f);
+                swimTilt = Mathf.Lerp(swimTilt, targetTilt, 1f - Mathf.Exp(-10f * dt));
+                bogdanSR.transform.localRotation = Quaternion.Euler(0f, 0f, swimTilt);
+            }
+            else
+            {
+                swimTilt = 0f;
+                bogdanSR.transform.localRotation = Quaternion.identity;
+            }
+        }
+
+        bool isUnderwater = game != null && game.IsUnderwater;
+        Color baseTint = isUnderwater ? new Color(0.76f, 0.92f, 1.0f, 1f) : Color.white;
+
+        if (isUnderwater && Time.timeScale > 0f)
+        {
+            underwaterBubbleTimer -= dt;
+            if (underwaterBubbleTimer <= 0f)
+            {
+                underwaterBubbleTimer = Random.Range(0.55f, 0.95f);
+                game.SpawnWaterBubbles(player.position + new Vector3(0f, 1.55f, 0f), 1);
+            }
         }
 
         // 2. Теневой рывок (Shift): растягиваем силуэт и рисуем пиксельный шлейф Богдана
@@ -895,7 +921,7 @@ public class BogdanWorldArt : MonoBehaviour
         }
         else
         {
-            bogdanSR.color = Color.white;
+            bogdanSR.color = baseTint;
         }
     }
 

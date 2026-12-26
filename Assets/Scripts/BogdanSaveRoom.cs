@@ -405,6 +405,7 @@ public class BogdanSaveRoom : MonoBehaviour
             game.VelocityY = 0f;
             game.Grounded = false;
             game.JumpBuffer = 0f;
+            game.RefreshUnderwaterState(true);
         }
 
         if (cam != null)
@@ -544,10 +545,15 @@ public class BogdanSaveRoom : MonoBehaviour
         // Сбрасываем транзиентные состояния других систем, чтобы не застрять в доп. локациях или атаках
         if (BogdanStoryAndZones.Instance != null)
             BogdanStoryAndZones.Instance.ExitCustomZoneSilent();
+        if (BogdanAbyssBosses.Instance != null)
+            BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
         if (BogdanGifts.Instance != null)
             BogdanGifts.Instance.ClearMissilesPublic();
         if (BogdanHollowCombat.Instance != null)
             BogdanHollowCombat.Instance.ResetTransientCombatState();
+        game.MinWorldX = -8f;
+        game.MaxWorldX = 44f;
+        game.RefreshUnderwaterState(true);
 
         checkpointRoom = data.room;
         checkpointX = data.x;

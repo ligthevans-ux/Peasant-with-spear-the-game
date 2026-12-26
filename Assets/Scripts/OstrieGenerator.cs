@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 
 #if ENABLE_INPUT_SYSTEM
@@ -78,6 +79,26 @@ public class OstrieGenerator : MonoBehaviour
     float knightTimer;
     float messageTimer;
 
+    // --- ПОДВОДНАЯ ФИЗИКА (MARIO-STYLE) ---
+    int waterZoneCount;
+    int manualWaterCount;
+    float waterSurfaceY = float.NegativeInfinity;
+    float swimCooldown;
+    float swimStrokeTimer;
+    bool wasUnderwater;
+
+    const float UnderwaterGravityMult = 0.22f;
+    const float UnderwaterMaxSinkSpeed = 3.2f;
+    const float SwimUpImpulse = 6.8f;
+    const float SwimCooldownDuration = 0.18f;
+    const float UnderwaterSpeedMult = 0.70f;
+    const float UnderwaterAccel = 18f;
+    const float UnderwaterDrag = 10f;
+    const float SurfaceExitBoost = 10.6f;
+
+    float minWorldX = -8f;
+    float maxWorldX = 44f;
+
     string message = "";
     GUIStyle guiStyle;
 
@@ -103,7 +124,100 @@ public class OstrieGenerator : MonoBehaviour
     public bool JustJumpedFromGround => justJumpedFromGround;
     public float KnightTimer { get => knightTimer; set => knightTimer = value; }
     public float MessageTimer { get => messageTimer; set => messageTimer = value; }
+    public int UnderwaterZoneCount => waterZoneCount + manualWaterCount;
+    public bool IsUnderwater => UnderwaterZoneCount > 0;
+    public float WaterSurfaceY => waterSurfaceY;
+    public float SwimStrokeTimer => swimStrokeTimer;
+    public float MinWorldX { get => minWorldX; set => minWorldX = value; }
+    public float MaxWorldX { get => maxWorldX; set => maxWorldX = value; }
     public void PublicShowMessage(string text, float duration) => ShowMessage(text, duration);
+
+    public void AddManualWaterZone() => manualWaterCount++;
+    public void RemoveManualWaterZone() => manualWaterCount = Mathf.Max(0, manualWaterCount - 1);
+
+    public void RefreshUnderwaterState(bool resetManual = false)
+    {
+        if (resetManual)
+            manualWaterCount = 0;
+
+        if (player == null)
+        {
+            waterZoneCount = 0;
+            waterSurfaceY = float.NegativeInfinity;
+            wasUnderwater = false;
+            swimCooldown = 0f;
+            swimStrokeTimer = 0f;
+            return;
+        }
+
+        waterZoneCount = WaterZone.CountContaining(player.position, out waterSurfaceY);
+        wasUnderwater = IsUnderwater;
+        swimCooldown = 0f;
+        swimStrokeTimer = 0f;
+    }
+
+    public void SpawnWaterBubbles(Vector3 origin, int count)
+    {
+        if (pixel == null || count <= 0)
+            return;
+
+        for (int i = 0; i < count; i++)
+        {
+            GameObject b = new GameObject("Water Bubble");
+            b.transform.position = origin + new Vector3(
+                Random.Range(-0.28f, 0.28f),
+                Random.Range(-0.2f, 0.25f),
+                0f);
+            float size = Random.Range(0.08f, 0.15f);
+            b.transform.localScale = new Vector3(size, size, 1f);
+
+            SpriteRenderer sr = b.AddComponent<SpriteRenderer>();
+            sr.sprite = pixel;
+            sr.color = i % 2 == 0
+                ? new Color(0.75f, 0.96f, 1f, 0.85f)
+                : new Color(0.92f, 0.99f, 1f, 0.92f);
+            sr.sortingOrder = 74;
+
+            StartCoroutine(AnimateWaterBubble(b, sr, size, waterSurfaceY));
+        }
+    }
+
+    IEnumerator AnimateWaterBubble(GameObject obj, SpriteRenderer sr, float size, float surfaceCapY)
+    {
+        float life = Random.Range(0.55f, 1.15f);
+        float elapsed = 0f;
+        float speedY = Random.Range(1.3f, 2.6f);
+        float wobblePhase = Random.Range(0f, Mathf.PI * 2f);
+        float wobbleFreq = Random.Range(5f, 8f);
+        float startX = obj != null ? obj.transform.position.x : 0f;
+        Color baseCol = sr != null ? sr.color : Color.cyan;
+
+        while (elapsed < life && obj != null)
+        {
+            float dt = Time.deltaTime;
+            elapsed += dt;
+            float t = Mathf.Clamp01(elapsed / life);
+
+            Vector3 p = obj.transform.position;
+            p.y += speedY * dt;
+            p.x = startX + Mathf.Sin(wobblePhase + elapsed * wobbleFreq) * 0.14f;
+            obj.transform.position = p;
+
+            float s = size * (1f - t * 0.35f);
+            obj.transform.localScale = new Vector3(s, s, 1f);
+
+            if (sr != null)
+                sr.color = new Color(baseCol.r, baseCol.g, baseCol.b, baseCol.a * (1f - t));
+
+            if (surfaceCapY > -9000f && p.y >= surfaceCapY)
+                break;
+
+            yield return null;
+        }
+
+        if (obj != null)
+            Destroy(obj);
+    }
 
     List<Rect> platforms = new List<Rect>();
     List<Transform> rain = new List<Transform>();
@@ -911,28 +1025,57 @@ void AnimateBogdan(float dt, float thrust)
         if (input != 0)
             facing = Mathf.Sign(input);
 
-        velocityX = Mathf.MoveTowards(
-            velocityX,
-            input * speed,
-            55f * dt);
+        // Обновляем статус водных зон по текущим координатам игрока
+        waterZoneCount = WaterZone.CountContaining(player.position, out waterSurfaceY);
+        bool underwater = IsUnderwater;
 
-        if (grounded)
-            coyote = 0.1f;
-        else
-            coyote -= dt;
+        swimCooldown = Mathf.Max(0f, swimCooldown - dt);
+        swimStrokeTimer = Mathf.Max(0f, swimStrokeTimer - dt);
 
-        if (jump)
-            jumpBuffer = 0.12f;
-        else
-            jumpBuffer -= dt;
-
-        if (jumpBuffer > 0 && coyote > 0)
+        if (underwater)
         {
-            velocityY = jumpPower;
-            grounded = false;
-            coyote = 0;
-            jumpBuffer = 0;
-            justJumpedFromGround = true;
+            float targetVx = input * speed * UnderwaterSpeedMult;
+            float rate = input != 0 ? UnderwaterAccel : UnderwaterDrag;
+            velocityX = Mathf.MoveTowards(velocityX, targetVx, rate * dt);
+
+            coyote = 0f;
+            jumpBuffer = 0f;
+
+            // Гребок вверх как в Mario: работает в любой момент без проверки земли и не тратит двойной прыжок
+            if (jump && swimCooldown <= 0f)
+            {
+                velocityY = SwimUpImpulse;
+                grounded = false;
+                swimCooldown = SwimCooldownDuration;
+                swimStrokeTimer = 0.24f;
+                SpawnWaterBubbles(player.position + new Vector3(-facing * 0.15f, 0.55f, 0f), Random.Range(2, 4));
+            }
+        }
+        else
+        {
+            velocityX = Mathf.MoveTowards(
+                velocityX,
+                input * speed,
+                55f * dt);
+
+            if (grounded)
+                coyote = 0.1f;
+            else
+                coyote -= dt;
+
+            if (jump)
+                jumpBuffer = 0.12f;
+            else
+                jumpBuffer -= dt;
+
+            if (jumpBuffer > 0 && coyote > 0)
+            {
+                velocityY = jumpPower;
+                grounded = false;
+                coyote = 0;
+                jumpBuffer = 0;
+                justJumpedFromGround = true;
+            }
         }
 
         Vector3 pos = player.position;
@@ -940,9 +1083,19 @@ void AnimateBogdan(float dt, float thrust)
         float oldY = pos.y;
 
         pos.x += velocityX * dt;
-        pos.x = Mathf.Clamp(pos.x, -8f, 44f);
+        pos.x = Mathf.Clamp(pos.x, minWorldX, maxWorldX);
 
-        velocityY -= gravity * dt;
+        if (underwater)
+        {
+            velocityY -= gravity * UnderwaterGravityMult * dt;
+            if (velocityY < -UnderwaterMaxSinkSpeed)
+                velocityY = -UnderwaterMaxSinkSpeed;
+        }
+        else
+        {
+            velocityY -= gravity * dt;
+        }
+
         pos.y += velocityY * dt;
 
         grounded = false;
@@ -966,6 +1119,19 @@ void AnimateBogdan(float dt, float thrust)
         }
 
         player.position = pos;
+
+        // Проверяем выход через верхнюю границу воды — даём лёгкий буст выныривания
+        waterZoneCount = WaterZone.CountContaining(pos, out float postSurfaceY);
+        if (postSurfaceY > -9000f)
+            waterSurfaceY = postSurfaceY;
+        bool nowUnderwater = IsUnderwater;
+
+        if (wasUnderwater && !nowUnderwater && velocityY > 0.6f && pos.y + 0.75f >= waterSurfaceY - 0.15f)
+        {
+            velocityY = Mathf.Max(velocityY, SurfaceExitBoost);
+            SpawnWaterBubbles(new Vector3(pos.x, waterSurfaceY - 0.1f, 0f), 4);
+        }
+        wasUnderwater = nowUnderwater;
 
         if (pos.y < -5)
         {
@@ -993,6 +1159,12 @@ void AnimateBogdan(float dt, float thrust)
             attackTimer = 0.24f;
             attackCooldown = 0.38f;
             hitThisAttack = false;
+
+            if (nowUnderwater)
+            {
+                velocityX -= facing * 1.8f;
+                SpawnWaterBubbles(player.position + new Vector3(facing * 1.05f, 1.02f, 0f), Random.Range(2, 5));
+            }
         }
 
         float thrust = attackTimer > 0
@@ -1082,6 +1254,7 @@ void AnimateBogdan(float dt, float thrust)
         knightTimer = 0;
         attackTimer = 0;
         grounded = false;
+        RefreshUnderwaterState(true);
     }
 
     void UpdateWeather(float dt)

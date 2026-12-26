@@ -13,11 +13,14 @@ public class BogdanStoryAndZones : MonoBehaviour
     public static BogdanStoryAndZones Instance { get; private set; }
     public static bool IsInDialogue => Instance != null && Instance.inDialogue;
     public static bool IsInCustomZone => Instance != null && Instance.customZone >= 20;
+    public static bool IsInAbyss => Instance != null && Instance.customZone == 22;
     public int CustomZone => customZone;
 
     const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     const float SwampY = 420f;
     const float JunkyardY = 460f;
+    const float AbyssY = 520f;
+    const float AbyssWaterTopY = 532.5f;
 
     void Awake()
     {
@@ -33,6 +36,16 @@ public class BogdanStoryAndZones : MonoBehaviour
         nearPortal = null;
         if (activeBgSR != null)
             activeBgSR.gameObject.SetActive(false);
+        if (BogdanAbyssBosses.Instance != null)
+            BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
+        if (BogdanGifts.Instance != null)
+            BogdanGifts.Instance.ClearMissilesPublic();
+        if (game != null)
+        {
+            game.MinWorldX = -8f;
+            game.MaxWorldX = 44f;
+            game.RefreshUnderwaterState(true);
+        }
     }
 
     OstrieGenerator game;
@@ -47,10 +60,13 @@ public class BogdanStoryAndZones : MonoBehaviour
     Sprite pixel;
 
     Texture2D texBogdan, texOkun, texBlind, texHerald;
-    Sprite spOkun, spBlind, spHerald, spBgSwamp, spBgJunkyard;
+    Sprite spOkun, spBlind, spHerald, spBgSwamp, spBgJunkyard, spBgAbyss;
     SpriteRenderer activeBgSR;
+    WaterZone abyssWater;
+    bool poseidonExitSpawned;
+    float abyssBubbleTimer;
 
-    int customZone = -1; // -1 нет, 20 Топи, 21 Свалка Правил
+    int customZone = -1; // -1 нет, 20 Топи, 21 Свалка Правил, 22 Затопленная Пучина
     int returnRoom;
     float returnX, returnY;
     float portalCooldown;
@@ -170,6 +186,7 @@ public class BogdanStoryAndZones : MonoBehaviour
 
         spBgSwamp = LoadSp("bg_swamp", 12.5f, 0.5f);
         spBgJunkyard = LoadSp("bg_junkyard", 12.5f, 0.5f);
+        spBgAbyss = LoadSp("bg_abyss", 12.5f, 0.5f);
 
         GameObject bgObj = new GameObject("StoryZone BG");
         activeBgSR = bgObj.AddComponent<SpriteRenderer>();
@@ -204,6 +221,49 @@ public class BogdanStoryAndZones : MonoBehaviour
         AddPlatform(8f, JunkyardY + 2.1f, 5f, new Color(0.27f, 0.31f, 0.39f));
         AddPlatform(17f, JunkyardY + 3.8f, 6f, new Color(0.27f, 0.31f, 0.39f));
         AddPlatform(27f, JunkyardY + 2.2f, 5f, new Color(0.27f, 0.31f, 0.39f));
+
+        // Локация 3: Затопленная Пучина (y = 520, водная механика + Мегалодон + Посейдон)
+        Color abyssFloor = new Color(0.08f, 0.17f, 0.22f);
+        Color abyssReef = new Color(0.13f, 0.27f, 0.34f);
+        Color abyssDry = new Color(0.24f, 0.34f, 0.36f);
+
+        // Дно всей Пучины (-6 .. 90)
+        AddPlatform(42f, AbyssY, 96f, abyssFloor);
+
+        // Безопасный участок у входа для обкатки плавания и выныривания
+        AddPlatform(2.5f, AbyssWaterTopY + 0.35f, 4.2f, abyssDry); // Сухой каменный выступ над поверхностью воды
+        AddPlatform(7.5f, AbyssY + 3.4f, 4.2f, abyssReef);
+        AddPlatform(13.0f, AbyssY + 6.2f, 4.2f, abyssReef);
+
+        // Подводные платформы арены Мегалодона (x = 18..46)
+        AddPlatform(25.0f, AbyssY + 3.6f, 4.5f, abyssReef);
+        AddPlatform(39.0f, AbyssY + 3.6f, 4.5f, abyssReef);
+        AddPlatform(32.0f, AbyssY + 7.2f, 5.0f, abyssReef);
+
+        // Проход к Посейдону (x = 46..56)
+        AddPlatform(51.0f, AbyssY + 3.0f, 5.0f, abyssReef);
+
+        // Глубокая арена Посейдона (x = 56..86)
+        AddPlatform(63.0f, AbyssY + 4.0f, 4.5f, abyssReef);
+        AddPlatform(79.0f, AbyssY + 4.0f, 4.5f, abyssReef);
+        AddPlatform(71.0f, AbyssY + 7.8f, 5.5f, abyssReef);
+
+        // Объём воды всей Пучины + полупрозрачный водный слой
+        abyssWater = WaterZone.Create(
+            "Sunken Abyss Water",
+            new Rect(-6f, AbyssY - 1.5f, 98f, AbyssWaterTopY - (AbyssY - 1.5f)),
+            new Color(0.06f, 0.34f, 0.46f, 0.22f),
+            38
+        );
+    }
+
+    public void SpawnPoseidonExitPortal()
+    {
+        if (poseidonExitSpawned)
+            return;
+        poseidonExitSpawned = true;
+        portals.Add(new Portal { room = 22, x = 82f, y = AbyssY, targetZone = -1, label = "ВЕРНУТЬСЯ НА ХУТОР" });
+        SpawnMarker(82f, AbyssY, new Color(0.22f, 0.88f, 0.96f, 0.65f), "Portal Abyss Victory Exit");
     }
 
     void SpawnMarker(float x, float y, Color col, string name)
@@ -243,6 +303,13 @@ public class BogdanStoryAndZones : MonoBehaviour
 
         portals.Add(new Portal { room = 21, x = 1f, y = JunkyardY, targetZone = -1, label = "ВЕРНУТЬСЯ В ШАХТЫ" });
         SpawnMarker(1f, JunkyardY, new Color(0.35f, 0.75f, 0.95f, 0.55f), "Portal Junkyard Exit");
+
+        // Вход в Затопленную Пучину из Сгоревшего Хутора (room 0, x=10, y=0) и выход у входа
+        portals.Add(new Portal { room = 0, x = 10f, y = 0f, targetZone = 22, label = "ЗАТОПЛЕННАЯ ПУЧИНА" });
+        SpawnMarker(10f, 0f, new Color(0.18f, 0.80f, 0.94f, 0.62f), "Portal Sunken Abyss");
+
+        portals.Add(new Portal { room = 22, x = 0.5f, y = AbyssY, targetZone = -1, label = "ВЕРНУТЬСЯ НА ХУТОР" });
+        SpawnMarker(0.5f, AbyssY, new Color(0.18f, 0.80f, 0.94f, 0.62f), "Portal Sunken Abyss Exit");
 
         // NPC 1: Вестник Подкрутки — в Сгоревшем Хуторе (room 0, x=18)
         SpawnNPCSprite(spHerald, 18f, 0f, "NPC Herald");
@@ -303,20 +370,26 @@ public class BogdanStoryAndZones : MonoBehaviour
 
         customZone = zone;
         if (expansion != null) expansion.enabled = false;
-        // BogdanAdventure остаётся включённым, чтобы в Топях и на Свалке работал двойной прыжок, опыт, карта и навыки
+        // BogdanAdventure остаётся включённым, чтобы в доп. зонах работал двойной прыжок, опыт, карта и навыки
 
-        float y = zone == 20 ? SwampY : JunkyardY;
-        player.position = new Vector3(3f, y + 0.1f, 0);
+        float y = zone == 20 ? SwampY : (zone == 21 ? JunkyardY : AbyssY);
+        float startX = zone == 22 ? 2.5f : 3f;
+        player.position = new Vector3(startX, y + 0.15f, 0);
         if (game != null)
         {
             game.VelocityX = 0f;
             game.VelocityY = 0f;
             game.Grounded = false;
+            game.MinWorldX = zone == 22 ? -4f : -8f;
+            game.MaxWorldX = zone == 22 ? 88f : 44f;
+            game.RefreshUnderwaterState(true);
         }
         if (adventure != null)
             adventure.AirJumpUsed = false;
         if (cam != null)
-            cam.transform.position = new Vector3(3f, y + 3f, -10f);
+            cam.transform.position = new Vector3(startX, y + 3f, -10f);
+        if (zone == 22 && BogdanAbyssBosses.Instance != null)
+            BogdanAbyssBosses.Instance.OnEnterAbyss();
         portalCooldown = 0.6f;
     }
 
@@ -325,11 +398,22 @@ public class BogdanStoryAndZones : MonoBehaviour
         customZone = -1;
         if (activeBgSR != null)
             activeBgSR.gameObject.SetActive(false);
+        if (BogdanAbyssBosses.Instance != null)
+            BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
+        if (BogdanGifts.Instance != null)
+            BogdanGifts.Instance.ClearMissilesPublic();
+        if (game != null)
+        {
+            game.MinWorldX = -8f;
+            game.MaxWorldX = 44f;
+        }
         if (adventure != null)
         {
             adventure.enabled = true;
             adventure.PublicTravel(returnRoom, returnX, returnY);
         }
+        if (game != null)
+            game.RefreshUnderwaterState(true);
         if (save != null && player != null)
             save.SyncLastState(player.position, returnRoom);
         portalCooldown = 0.6f;
@@ -445,7 +529,7 @@ public class BogdanStoryAndZones : MonoBehaviour
         // Ограничения и падение в новых локациях
         if (customZone >= 20)
         {
-            float baseY = customZone == 20 ? SwampY : JunkyardY;
+            float baseY = customZone == 20 ? SwampY : (customZone == 21 ? JunkyardY : AbyssY);
             Vector3 p = player.position;
             if (p.y < baseY - 25f)
             {
@@ -453,14 +537,47 @@ public class BogdanStoryAndZones : MonoBehaviour
                 ExitCustomZoneSilent();
                 return;
             }
-            p.x = Mathf.Clamp(p.x, -5f, 36f);
-            if (p.y < baseY - 4f)
+
+            if (customZone == 22)
             {
-                p.x = 3f;
-                p.y = baseY + 0.2f;
-                if (game != null) game.VelocityY = 0f;
+                float minX = -4f;
+                float maxX = 88f;
+                if (BogdanAbyssBosses.Instance != null)
+                    BogdanAbyssBosses.Instance.GetPlayerXBounds(out minX, out maxX);
+
+                p.x = Mathf.Clamp(p.x, minX, maxX);
+                if (p.y < baseY - 4f)
+                {
+                    p.x = Mathf.Clamp(p.x, minX + 1f, maxX - 1f);
+                    p.y = baseY + 0.25f;
+                    if (game != null) game.VelocityY = 0f;
+                }
+                player.position = p;
+
+                // Восходящие фоновые пузырьки в Затопленной Пучине
+                if (Time.timeScale > 0f && cam != null && game != null)
+                {
+                    abyssBubbleTimer -= Time.deltaTime;
+                    if (abyssBubbleTimer <= 0f)
+                    {
+                        abyssBubbleTimer = Random.Range(0.24f, 0.45f);
+                        float bx = cam.transform.position.x + Random.Range(-9f, 9f);
+                        float by = AbyssY + Random.Range(0.3f, 6.5f);
+                        game.SpawnWaterBubbles(new Vector3(bx, by, 0f), Random.Range(1, 3));
+                    }
+                }
             }
-            player.position = p;
+            else
+            {
+                p.x = Mathf.Clamp(p.x, -5f, 36f);
+                if (p.y < baseY - 4f)
+                {
+                    p.x = 3f;
+                    p.y = baseY + 0.2f;
+                    if (game != null) game.VelocityY = 0f;
+                }
+                player.position = p;
+            }
         }
 
         int room = CurrentRoom();
@@ -504,12 +621,16 @@ public class BogdanStoryAndZones : MonoBehaviour
         activeBgSR.gameObject.SetActive(showBg);
         if (!showBg) return;
 
-        activeBgSR.sprite = customZone == 20 ? spBgSwamp : spBgJunkyard;
+        activeBgSR.sprite = customZone == 20 ? spBgSwamp : (customZone == 21 ? spBgJunkyard : spBgAbyss);
         if (activeBgSR.sprite != null)
         {
-            float scale = (cam.orthographicSize * 2.3f) / Mathf.Max(0.1f, activeBgSR.sprite.bounds.size.y);
+            float camH = cam.orthographicSize * 2f;
+            float camW = camH * cam.aspect;
+            float spH = Mathf.Max(0.1f, activeBgSR.sprite.bounds.size.y);
+            float spW = Mathf.Max(0.1f, activeBgSR.sprite.bounds.size.x);
+            float scale = Mathf.Max((camH * 1.16f) / spH, (camW * 1.16f) / spW);
             activeBgSR.transform.localScale = new Vector3(scale, scale, 1f);
-            activeBgSR.transform.position = new Vector3(cam.transform.position.x, cam.transform.position.y + 0.2f, 0f);
+            activeBgSR.transform.position = new Vector3(cam.transform.position.x, cam.transform.position.y + 0.15f, 0f);
         }
     }
 
@@ -557,8 +678,9 @@ public class BogdanStoryAndZones : MonoBehaviour
             uiStyle.alignment = TextAnchor.MiddleRight;
             uiStyle.fontStyle = FontStyle.Bold;
             uiStyle.fontSize = 18;
-            uiStyle.normal.textColor = new Color(0.92f, 0.85f, 0.7f);
-            GUI.Label(new Rect(Screen.width - 330, 15, 310, 36), customZone == 20 ? "ПРОКЛЯТЫЕ ТОПИ" : "СВАЛКА ПРАВИЛ", uiStyle);
+            uiStyle.normal.textColor = customZone == 22 ? new Color(0.68f, 0.94f, 1f) : new Color(0.92f, 0.85f, 0.7f);
+            string zoneTitle = customZone == 20 ? "ПРОКЛЯТЫЕ ТОПИ" : (customZone == 21 ? "СВАЛКА ПРАВИЛ" : "ЗАТОПЛЕННАЯ ПУЧИНА");
+            GUI.Label(new Rect(Screen.width - 330, 15, 310, 36), zoneTitle, uiStyle);
         }
 
         // Подсказка [E]
