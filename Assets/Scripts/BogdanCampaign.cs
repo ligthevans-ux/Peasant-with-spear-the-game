@@ -1112,18 +1112,23 @@ public class BogdanCampaign : MonoBehaviour
 
                 float delta = target.x - player.position.x;
 
+                float reachMult = BogdanShop.Instance != null ? BogdanShop.Instance.SpearReachMult : 1f;
+
                 if (attack > 0 &&
                     spear.localPosition.x > 0.55f &&
                     !e.struck &&
                     delta * facing > -0.15f &&
                     Mathf.Abs(delta) <
-                        2.6f + spear.localPosition.x &&
+                        (2.6f + spear.localPosition.x) * reachMult &&
                     vertical < 0.85f)
                 {
                     e.struck = true;
 
+                    int dmg = BogdanShop.Instance != null ? BogdanShop.Instance.ComputeSpearDamage(1) : 1;
                     if (gifts != null)
-                        gifts.PublicDamageEnemy(e.original, 1);
+                        gifts.PublicDamageEnemy(e.original, dmg);
+                    if (BogdanShop.Instance != null)
+                        BogdanShop.Instance.OnSpearHitEnemyOrBoss();
                 }
 
                 if (Mathf.Abs(delta) < 0.7f &&
@@ -1213,6 +1218,12 @@ public class BogdanCampaign : MonoBehaviour
 
         if (expansion.enabled && expansion.Invulnerable > 0)
             return;
+
+        if (BogdanShop.Instance != null && player != null && BogdanShop.Instance.TryAbsorbHit(player.position))
+        {
+            customInvulnerability = 0.7f;
+            return;
+        }
 
         customInvulnerability = 1.2f;
 

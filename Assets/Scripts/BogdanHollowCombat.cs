@@ -61,6 +61,7 @@ public class BogdanHollowCombat : MonoBehaviour
 
     // --- ТЕНЕВОЙ РЫВОК ---
     float dashTimer;
+    float dashIFrameTimer;
     float dashCooldown;
     float dashDir = 1f;
     float dashLockY;
@@ -86,6 +87,7 @@ public class BogdanHollowCombat : MonoBehaviour
     public int SlashMode => slashMode;
     public float SlashTimer => slashTimer;
     public float DashTimer => dashTimer;
+    public bool DashIFramesActive => dashTimer > 0f || dashIFrameTimer > 0f;
     public float DashCooldown => dashCooldown;
     public float FocusProgress => focusProgress;
     public bool IsFocusing => focusing;
@@ -498,6 +500,7 @@ public class BogdanHollowCombat : MonoBehaviour
         float dt = Time.deltaTime;
         dashCooldown -= dt;
         slashCooldown -= dt;
+        if (dashIFrameTimer > 0f) dashIFrameTimer -= dt;
 
         // Чтение ввода
         bool dashPressed = false;
@@ -593,7 +596,9 @@ public class BogdanHollowCombat : MonoBehaviour
         if (!grounded)
             airDashUsed = true;
 
-        GrantIFrames(0.24f);
+        float bonusInv = BogdanShop.Instance != null ? BogdanShop.Instance.DashBonusIFrames : 0f;
+        dashIFrameTimer = 0.24f + bonusInv;
+        GrantIFrames(dashIFrameTimer);
         game.VelocityY = 0f;
         game.VelocityX = dashDir * 19f;
 
@@ -702,7 +707,8 @@ public class BogdanHollowCombat : MonoBehaviour
 
         float reachX = 1.45f * SlashRangeMult;
         float reachY = 1.55f * SlashRangeMult;
-        int dmg = GetMeleeDamage();
+        int baseDmg = GetMeleeDamage();
+        int dmg = BogdanShop.Instance != null ? BogdanShop.Instance.ComputeSpearDamage(baseDmg) : baseDmg;
 
         if (state == 3)
         {
@@ -810,6 +816,9 @@ public class BogdanHollowCombat : MonoBehaviour
         if (giveSoul)
             AddSoul(14f);
 
+        if (BogdanShop.Instance != null)
+            BogdanShop.Instance.OnSpearHitEnemyOrBoss();
+
         SpawnSparks(pos, 14, new Color(1f, 0.95f, 0.82f), 7.5f);
         StartShake(0.09f, 0.1f);
         StartCoroutine(HitStop(0.032f));
@@ -915,7 +924,8 @@ public class BogdanHollowCombat : MonoBehaviour
         if (focusProgress >= 1f)
         {
             focusProgress = 0f;
-            int newHP = Mathf.Min(maxHP, currentHP + 1);
+            int healAmt = BogdanShop.Instance != null ? BogdanShop.Instance.FocusHealAmount : 1;
+            int newHP = Mathf.Min(maxHP, currentHP + healAmt);
 
             if (state == 3)
             {
@@ -1215,8 +1225,8 @@ public class BogdanHollowCombat : MonoBehaviour
         if (soulInt != lastRenderedSoul || focusing)
             RedrawSoulOrb(soulInt);
 
-        // Компактная пиксельная плашка Души и Рывка справа от ХП-бара (x=218, y=14)
-        float ox = 218f;
+        // Компактная пиксельная плашка Души и Рывка справа от ХП-бара и щита (x=250, y=14)
+        float ox = 250f;
         float oy = 14f;
         float panelW = 218f;
         float panelH = 48f;

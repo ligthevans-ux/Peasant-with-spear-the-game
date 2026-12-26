@@ -14,6 +14,7 @@ public class BogdanStoryAndZones : MonoBehaviour
     public static bool IsInDialogue => Instance != null && Instance.inDialogue;
     public static bool IsInCustomZone => Instance != null && Instance.customZone >= 20;
     public static bool IsInAbyss => Instance != null && Instance.customZone == 22;
+    public static bool IsInShop => Instance != null && Instance.customZone == 23;
     public int CustomZone => customZone;
 
     const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -21,6 +22,7 @@ public class BogdanStoryAndZones : MonoBehaviour
     const float JunkyardY = 460f;
     const float AbyssY = 520f;
     const float AbyssWaterTopY = 532.5f;
+    const float ShopY = BogdanShop.ShopY;
 
     void Awake()
     {
@@ -30,6 +32,7 @@ public class BogdanStoryAndZones : MonoBehaviour
     public void ExitCustomZoneSilent()
     {
         customZone = -1;
+        shopReturnCustomZone = -1;
         inDialogue = false;
         activeNPC = null;
         nearNPC = null;
@@ -38,6 +41,8 @@ public class BogdanStoryAndZones : MonoBehaviour
             activeBgSR.gameObject.SetActive(false);
         if (BogdanAbyssBosses.Instance != null)
             BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
+        if (BogdanShop.Instance != null)
+            BogdanShop.Instance.OnExitShop();
         if (BogdanGifts.Instance != null)
             BogdanGifts.Instance.ClearMissilesPublic();
         if (game != null)
@@ -61,14 +66,19 @@ public class BogdanStoryAndZones : MonoBehaviour
 
     Texture2D texBogdan, texOkun, texBlind, texHerald;
     Sprite spOkun, spBlind, spHerald, spBgSwamp, spBgJunkyard, spBgAbyss;
+    Sprite spPlatformTile;
     SpriteRenderer activeBgSR;
     WaterZone abyssWater;
     bool poseidonExitSpawned;
     float abyssBubbleTimer;
 
-    int customZone = -1; // -1 нет, 20 Топи, 21 Свалка Правил, 22 Затопленная Пучина
+    int customZone = -1; // -1 нет, 20 Топи, 21 Свалка Правил, 22 Затопленная Пучина, 23 Лавка между мирами
     int returnRoom;
     float returnX, returnY;
+    // Отдельная точка возврата из Лавки (если вошли в Лавку из Затопленной Пучины, вернёмся прямо туда!)
+    int shopReturnCustomZone = -1;
+    int shopReturnRoom;
+    float shopReturnX, shopReturnY;
     float portalCooldown;
 
     class Portal
@@ -187,6 +197,7 @@ public class BogdanStoryAndZones : MonoBehaviour
         spBgSwamp = LoadSp("bg_swamp", 12.5f, 0.5f);
         spBgJunkyard = LoadSp("bg_junkyard", 12.5f, 0.5f);
         spBgAbyss = LoadSp("bg_abyss", 12.5f, 0.5f);
+        spPlatformTile = LoadSp("platform_tile", 0.95f, 0.72f);
 
         GameObject bgObj = new GameObject("StoryZone BG");
         activeBgSR = bgObj.AddComponent<SpriteRenderer>();
@@ -194,16 +205,42 @@ public class BogdanStoryAndZones : MonoBehaviour
         bgObj.SetActive(false);
     }
 
-    void AddPlatform(float x, float y, float w, Color col)
+    void AddPlatform(float x, float y, float w, Color col, Sprite tileOverride = null)
     {
+        platforms.Add(new Rect(x - w * 0.5f, y - 0.7f, w, 0.7f));
+
+        Sprite tile = tileOverride != null ? tileOverride : spPlatformTile;
+        if (tile != null)
+        {
+            GameObject holder = new GameObject("StoryPlatformTiled");
+            holder.transform.position = new Vector3(x, y, 0f);
+            float tileW = Mathf.Max(0.8f, tile.bounds.size.x);
+            int count = Mathf.Clamp(Mathf.CeilToInt(w / tileW), 1, 60);
+            float step = w / count;
+            float sx = step / tileW * 1.03f;
+            float startX = -w * 0.5f + step * 0.5f;
+
+            for (int i = 0; i < count; i++)
+            {
+                GameObject seg = new GameObject("Tile");
+                seg.transform.SetParent(holder.transform, false);
+                seg.transform.localPosition = new Vector3(startX + i * step, 0.04f, 0f);
+                seg.transform.localScale = new Vector3(sx, 0.85f, 1f);
+                SpriteRenderer sr = seg.AddComponent<SpriteRenderer>();
+                sr.sprite = tile;
+                sr.color = Color.Lerp(Color.white, col, 0.45f);
+                sr.sortingOrder = 4;
+            }
+            return;
+        }
+
         GameObject go = new GameObject("StoryPlatform");
         go.transform.position = new Vector3(x, y - 0.35f, 0);
         go.transform.localScale = new Vector3(w, 0.7f, 1);
-        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = pixel;
-        sr.color = col;
-        sr.sortingOrder = 4;
-        platforms.Add(new Rect(x - w * 0.5f, y - 0.7f, w, 0.7f));
+        SpriteRenderer fallbackSr = go.AddComponent<SpriteRenderer>();
+        fallbackSr.sprite = pixel;
+        fallbackSr.color = col;
+        fallbackSr.sortingOrder = 4;
     }
 
     void BuildCustomZones()
@@ -248,13 +285,23 @@ public class BogdanStoryAndZones : MonoBehaviour
         AddPlatform(79.0f, AbyssY + 4.0f, 4.5f, abyssReef);
         AddPlatform(71.0f, AbyssY + 7.8f, 5.5f, abyssReef);
 
-        // Объём воды всей Пучины + полупрозрачный водный слой
+        // Объём воды всей Пучины (плавный градиент и мерцающая поверхность без плоских прямоугольников)
         abyssWater = WaterZone.Create(
             "Sunken Abyss Water",
             new Rect(-6f, AbyssY - 1.5f, 98f, AbyssWaterTopY - (AbyssY - 1.5f)),
-            new Color(0.06f, 0.34f, 0.46f, 0.22f),
+            new Color(0.08f, 0.42f, 0.58f, 0.24f),
             38
         );
+
+        // Локация 4: Лавка между мирами (y = 580, безопасный пол)
+        Texture2D sfTex = Resources.Load<Texture2D>("Shop/shop_floor");
+        Sprite sfSprite = null;
+        if (sfTex != null)
+        {
+            sfTex.filterMode = FilterMode.Point;
+            sfSprite = Sprite.Create(sfTex, new Rect(0, 0, sfTex.width, sfTex.height), new Vector2(0.5f, 0.92f), Mathf.Max(8f, sfTex.height / 1.15f));
+        }
+        AddPlatform(2f, ShopY, 28f, new Color(0.85f, 0.80f, 0.75f), sfSprite);
     }
 
     public void SpawnPoseidonExitPortal()
@@ -263,18 +310,32 @@ public class BogdanStoryAndZones : MonoBehaviour
             return;
         poseidonExitSpawned = true;
         portals.Add(new Portal { room = 22, x = 82f, y = AbyssY, targetZone = -1, label = "ВЕРНУТЬСЯ НА ХУТОР" });
-        SpawnMarker(82f, AbyssY, new Color(0.22f, 0.88f, 0.96f, 0.65f), "Portal Abyss Victory Exit");
+        SpawnMarker(82f, AbyssY, new Color(0.22f, 0.88f, 0.96f, 1f), "Portal Abyss Victory Exit");
+    }
+
+    public void SpawnShopPortal(int room, float x, float y)
+    {
+        // Если портал в Лавку уже стоит рядом в этой комнате — не дублируем
+        for (int i = 0; i < portals.Count; i++)
+        {
+            if (portals[i].targetZone == 23 && portals[i].room == room && Mathf.Abs(portals[i].x - x) < 2.2f)
+                return;
+        }
+
+        portals.Add(new Portal
+        {
+            room = room,
+            x = x,
+            y = y,
+            targetZone = 23,
+            label = "ЛАВКА МЕЖДУ МИРАМИ"
+        });
+        SpawnMarker(x, y, new Color(1f, 0.80f, 0.34f, 1f), "Portal Shop Room " + room);
     }
 
     void SpawnMarker(float x, float y, Color col, string name)
     {
-        GameObject m = new GameObject(name);
-        m.transform.position = new Vector3(x, y + 1.3f, 0);
-        m.transform.localScale = new Vector3(1.1f, 2.6f, 1);
-        SpriteRenderer sr = m.AddComponent<SpriteRenderer>();
-        sr.sprite = pixel;
-        sr.color = col;
-        sr.sortingOrder = 6;
+        BogdanShop.CreatePortalVisual(name, new Vector3(x, y, 0f), col);
     }
 
     void SpawnNPCSprite(Sprite sp, float x, float y, string name)
@@ -309,7 +370,11 @@ public class BogdanStoryAndZones : MonoBehaviour
         SpawnMarker(10f, 0f, new Color(0.18f, 0.80f, 0.94f, 0.62f), "Portal Sunken Abyss");
 
         portals.Add(new Portal { room = 22, x = 0.5f, y = AbyssY, targetZone = -1, label = "ВЕРНУТЬСЯ НА ХУТОР" });
-        SpawnMarker(0.5f, AbyssY, new Color(0.18f, 0.80f, 0.94f, 0.62f), "Portal Sunken Abyss Exit");
+        SpawnMarker(0.5f, AbyssY, new Color(0.18f, 0.80f, 0.94f, 1f), "Portal Sunken Abyss Exit");
+
+        // Выходной портал из Лавки между мирами (x = -8, y = 580)
+        portals.Add(new Portal { room = 23, x = -8.0f, y = ShopY, targetZone = -1, label = "ВЕРНУТЬСЯ В МИР" });
+        SpawnMarker(-8.0f, ShopY, new Color(1f, 0.82f, 0.36f, 1f), "Portal Shop Exit");
 
         // NPC 1: Вестник Подкрутки — в Сгоревшем Хуторе (room 0, x=18)
         SpawnNPCSprite(spHerald, 18f, 0f, "NPC Herald");
@@ -364,24 +429,35 @@ public class BogdanStoryAndZones : MonoBehaviour
 
     void EnterCustomZone(int zone)
     {
-        returnRoom = CurrentRoom();
-        returnX = player.position.x;
-        returnY = player.position.y;
+        if (zone == 23)
+        {
+            // Запоминаем точку возврата из Лавки отдельно (чтобы можно было войти из Пучины и вернуться обратно в Пучину!)
+            shopReturnCustomZone = customZone;
+            shopReturnRoom = CurrentRoom();
+            shopReturnX = player.position.x;
+            shopReturnY = player.position.y;
+        }
+        else
+        {
+            returnRoom = CurrentRoom();
+            returnX = player.position.x;
+            returnY = player.position.y;
+        }
 
         customZone = zone;
         if (expansion != null) expansion.enabled = false;
         // BogdanAdventure остаётся включённым, чтобы в доп. зонах работал двойной прыжок, опыт, карта и навыки
 
-        float y = zone == 20 ? SwampY : (zone == 21 ? JunkyardY : AbyssY);
-        float startX = zone == 22 ? 2.5f : 3f;
+        float y = zone == 20 ? SwampY : (zone == 21 ? JunkyardY : (zone == 22 ? AbyssY : ShopY));
+        float startX = zone == 22 ? 2.5f : (zone == 23 ? -6.2f : 3f);
         player.position = new Vector3(startX, y + 0.15f, 0);
         if (game != null)
         {
             game.VelocityX = 0f;
             game.VelocityY = 0f;
             game.Grounded = false;
-            game.MinWorldX = zone == 22 ? -4f : -8f;
-            game.MaxWorldX = zone == 22 ? 88f : 44f;
+            game.MinWorldX = zone == 22 ? -4f : (zone == 23 ? -9.5f : -8f);
+            game.MaxWorldX = zone == 22 ? 88f : (zone == 23 ? 13.5f : 44f);
             game.RefreshUnderwaterState(true);
         }
         if (adventure != null)
@@ -390,11 +466,58 @@ public class BogdanStoryAndZones : MonoBehaviour
             cam.transform.position = new Vector3(startX, y + 3f, -10f);
         if (zone == 22 && BogdanAbyssBosses.Instance != null)
             BogdanAbyssBosses.Instance.OnEnterAbyss();
+        if (zone == 23 && BogdanShop.Instance != null)
+            BogdanShop.Instance.OnEnterShop();
         portalCooldown = 0.6f;
     }
 
     void ExitCustomZone()
     {
+        int leaving = customZone;
+
+        if (leaving == 23)
+        {
+            if (BogdanShop.Instance != null)
+                BogdanShop.Instance.OnExitShop();
+            if (BogdanGifts.Instance != null)
+                BogdanGifts.Instance.ClearMissilesPublic();
+
+            // Если входили в Лавку из Затопленной Пучины (или другой доп. зоны) — возвращаем прямо туда
+            if (shopReturnCustomZone >= 20 && shopReturnCustomZone != 23)
+            {
+                customZone = shopReturnCustomZone;
+                shopReturnCustomZone = -1;
+                player.position = new Vector3(shopReturnX, shopReturnY + 0.15f, 0f);
+                if (game != null)
+                {
+                    game.VelocityX = 0f;
+                    game.VelocityY = 0f;
+                    game.Grounded = false;
+                    game.MinWorldX = customZone == 22 ? -4f : -8f;
+                    game.MaxWorldX = customZone == 22 ? 88f : 44f;
+                    game.RefreshUnderwaterState(true);
+                }
+                if (cam != null)
+                    cam.transform.position = new Vector3(shopReturnX, shopReturnY + 3f, -10f);
+                portalCooldown = 0.6f;
+                return;
+            }
+
+            customZone = -1;
+            shopReturnCustomZone = -1;
+            if (activeBgSR != null) activeBgSR.gameObject.SetActive(false);
+            if (game != null) { game.MinWorldX = -8f; game.MaxWorldX = 44f; }
+            if (adventure != null)
+            {
+                adventure.enabled = true;
+                adventure.PublicTravel(shopReturnRoom, shopReturnX, shopReturnY);
+            }
+            if (game != null) game.RefreshUnderwaterState(true);
+            if (save != null && player != null) save.SyncLastState(player.position, shopReturnRoom);
+            portalCooldown = 0.6f;
+            return;
+        }
+
         customZone = -1;
         if (activeBgSR != null)
             activeBgSR.gameObject.SetActive(false);
@@ -529,7 +652,7 @@ public class BogdanStoryAndZones : MonoBehaviour
         // Ограничения и падение в новых локациях
         if (customZone >= 20)
         {
-            float baseY = customZone == 20 ? SwampY : (customZone == 21 ? JunkyardY : AbyssY);
+            float baseY = customZone == 20 ? SwampY : (customZone == 21 ? JunkyardY : (customZone == 22 ? AbyssY : ShopY));
             Vector3 p = player.position;
             if (p.y < baseY - 25f)
             {
@@ -538,7 +661,18 @@ public class BogdanStoryAndZones : MonoBehaviour
                 return;
             }
 
-            if (customZone == 22)
+            if (customZone == 23)
+            {
+                p.x = Mathf.Clamp(p.x, -9.5f, 13.5f);
+                if (p.y < baseY - 4f)
+                {
+                    p.x = -6.2f;
+                    p.y = baseY + 0.25f;
+                    if (game != null) game.VelocityY = 0f;
+                }
+                player.position = p;
+            }
+            else if (customZone == 22)
             {
                 float minX = -4f;
                 float maxX = 88f;
@@ -621,7 +755,10 @@ public class BogdanStoryAndZones : MonoBehaviour
         activeBgSR.gameObject.SetActive(showBg);
         if (!showBg) return;
 
-        activeBgSR.sprite = customZone == 20 ? spBgSwamp : (customZone == 21 ? spBgJunkyard : spBgAbyss);
+        activeBgSR.sprite = customZone == 20 ? spBgSwamp
+            : (customZone == 21 ? spBgJunkyard
+            : (customZone == 22 ? spBgAbyss
+            : (BogdanShop.Instance != null ? BogdanShop.Instance.ShopBackgroundSprite : null)));
         if (activeBgSR.sprite != null)
         {
             float camH = cam.orthographicSize * 2f;
@@ -660,8 +797,11 @@ public class BogdanStoryAndZones : MonoBehaviour
                 BogdanUITheme.DrawGoldBadge(18f, 46f, expansion.Coins);
             }
 
-            Color zoneColor = customZone == 22 ? new Color(0.62f, 0.94f, 1f) : new Color(0.92f, 0.85f, 0.7f);
-            string zoneTitle = customZone == 20 ? "ПРОКЛЯТЫЕ ТОПИ" : (customZone == 21 ? "СВАЛКА ПРАВИЛ" : "ЗАТОПЛЕННАЯ ПУЧИНА");
+            Color zoneColor = customZone == 22 ? new Color(0.62f, 0.94f, 1f)
+                : (customZone == 23 ? new Color(1f, 0.86f, 0.48f) : new Color(0.92f, 0.85f, 0.7f));
+            string zoneTitle = customZone == 20 ? "ПРОКЛЯТЫЕ ТОПИ"
+                : (customZone == 21 ? "СВАЛКА ПРАВИЛ"
+                : (customZone == 22 ? "ЗАТОПЛЕННАЯ ПУЧИНА" : "ЛАВКА МЕЖДУ МИРАМИ"));
             BogdanUITheme.DrawZoneTag(zoneTitle, zoneColor);
         }
 

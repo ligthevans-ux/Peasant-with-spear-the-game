@@ -936,18 +936,24 @@ public class BogdanExpansion : MonoBehaviour
 
         float thrust = spear.localPosition.x;
 
+        float reachMult = BogdanShop.Instance != null ? BogdanShop.Instance.SpearReachMult : 1f;
+
         // Попадание копьём
         if (attack > 0 &&
             thrust > 0.55f &&
             !e.hit &&
             dx * facing < 0.15f &&
-            abs < 2.6f + thrust &&
+            abs < (2.6f + thrust) * reachMult &&
             verticalDistance < 0.85f)
         {
             e.hit = true;
-            e.hp--;
+            int dmg = BogdanShop.Instance != null ? BogdanShop.Instance.ComputeSpearDamage(1) : 1;
+            e.hp -= dmg;
             if (!isSpecialControlled)
                 e.hurt = 0.2f;
+
+            if (BogdanShop.Instance != null)
+                BogdanShop.Instance.OnSpearHitEnemyOrBoss();
 
             e.root.position +=
                 Vector3.right * facing * 0.45f;
@@ -1008,8 +1014,9 @@ public class BogdanExpansion : MonoBehaviour
     {
         e.dead = true;
 
-        int reward = e.type == 0 ? 5 :
+        int baseReward = e.type == 0 ? 5 :
             e.type == 1 ? 3 : 7;
+        int reward = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(baseReward) : baseReward;
 
         coins += reward;
 
@@ -1061,6 +1068,12 @@ public class BogdanExpansion : MonoBehaviour
     {
         if (invulnerable > 0)
             return;
+
+        if (BogdanShop.Instance != null && player != null && BogdanShop.Instance.TryAbsorbHit(player.position))
+        {
+            invulnerable = 0.7f;
+            return;
+        }
 
         hp -= damage;
         invulnerable = 1.2f;
