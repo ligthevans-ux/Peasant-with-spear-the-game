@@ -989,7 +989,8 @@ public class BogdanApocalypse : MonoBehaviour
 
         // Двойной прыжок на арене боссов (BogdanAdventure здесь отключён)
         bool grounded = game.Grounded;
-        if (grounded)
+        bool underwater = game.IsUnderwater;
+        if (grounded || underwater)
         {
             airJumpUsed = false;
         }
@@ -1193,6 +1194,8 @@ public class BogdanApocalypse : MonoBehaviour
             BogdanGifts.Instance.ClearMissilesPublic();
         if (BogdanHollowCombat.Instance != null)
             BogdanHollowCombat.Instance.ResetTransientCombatState();
+        if (BogdanAbyssBosses.Instance != null)
+            BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
 
         if (boss != null)
             Destroy(boss.gameObject);
@@ -1213,6 +1216,9 @@ public class BogdanApocalypse : MonoBehaviour
             game.Coyote = 0f;
             game.Grounded = false;
             game.MessageTimer = 0f;
+            game.MinWorldX = -8f;
+            game.MaxWorldX = 44f;
+            game.RefreshUnderwaterState(true);
 
             Transform knight = game.Knight;
             if (knight != null)

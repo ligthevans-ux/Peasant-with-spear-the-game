@@ -918,6 +918,11 @@ public class BogdanGifts : MonoBehaviour
             return;
         }
 
+        if (State() == 2 && BogdanStoryAndZones.IsInAbyss && BogdanAbyssBosses.Instance != null)
+        {
+            BogdanAbyssBosses.Instance.TryDamageFromPoint(position, radius, radius, damage);
+        }
+
         if (enemies == null)
             return;
 
@@ -1060,36 +1065,57 @@ public class BogdanGifts : MonoBehaviour
             }
             else if (State() == 2)
             {
-                foreach (object enemy in enemies)
+                // Проверка попадания по боссам Затопленной Пучины (Мегалодон / Посейдон)
+                if (BogdanStoryAndZones.IsInAbyss && !m.bossHit && BogdanAbyssBosses.Instance != null)
                 {
-                    if ((bool)Get(enemy, "dead"))
-                        continue;
-
-                    if ((int)Get(enemy, "zone") != zone)
-                        continue;
-
-                    if (m.targets.Contains(enemy))
-                        continue;
-
-                    Vector3 target = EnemyCenter(enemy);
-
-                    if (Mathf.Abs(pos.x - target.x) < 0.8f &&
-                        Mathf.Abs(pos.y - target.y) < 0.85f)
+                    if (BogdanAbyssBosses.Instance.TryDamageFromPoint(pos, 0.55f, 0.65f, m.type == 1 ? 0 : m.damage))
                     {
                         if (m.type == 1)
                         {
                             collide = true;
-                            break;
                         }
-
-                        DamageEnemy(enemy, m.damage);
-
-                        m.targets.Add(enemy);
-
-                        if (count < 4 || m.type == 2)
+                        else
                         {
-                            m.life = 0;
-                            break;
+                            m.bossHit = true;
+                            if (count < 4 || m.type == 2)
+                                m.life = 0;
+                        }
+                    }
+                }
+
+                if (!collide && m.life > 0 && enemies != null)
+                {
+                    foreach (object enemy in enemies)
+                    {
+                        if (enemy == null || (Get(enemy, "dead") is bool dead && dead))
+                            continue;
+
+                        if (!(Get(enemy, "zone") is int ez) || ez != zone)
+                            continue;
+
+                        if (m.targets.Contains(enemy))
+                            continue;
+
+                        Vector3 target = EnemyCenter(enemy);
+
+                        if (Mathf.Abs(pos.x - target.x) < 0.8f &&
+                            Mathf.Abs(pos.y - target.y) < 0.85f)
+                        {
+                            if (m.type == 1)
+                            {
+                                collide = true;
+                                break;
+                            }
+
+                            DamageEnemy(enemy, m.damage);
+
+                            m.targets.Add(enemy);
+
+                            if (count < 4 || m.type == 2)
+                            {
+                                m.life = 0;
+                                break;
+                            }
                         }
                     }
                 }

@@ -121,7 +121,8 @@ public class BogdanHollowCombat : MonoBehaviour
         downHeld = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
         upHeld = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
 #endif
-        return (downHeld && !grounded) || upHeld;
+        bool canDown = !grounded || (game != null && game.IsUnderwater);
+        return (downHeld && canDown) || upHeld;
     }
 
     // --- КАМЕРА И ХИТСТОП ---
@@ -546,10 +547,10 @@ public class BogdanHollowCombat : MonoBehaviour
         }
         else
         {
-            // 2. Пого (S + ЛКМ в воздухе) и Удар вверх (W + ЛКМ)
+            // 2. Пого (S + ЛКМ в воздухе или под водой) и Удар вверх (W + ЛКМ)
             if (attackPressed && slashTimer <= 0f && slashCooldown <= 0f)
             {
-                if (downHeld && !grounded)
+                if (downHeld && (!grounded || game.IsUnderwater))
                     StartVerticalSlash(1);
                 else if (upHeld)
                     StartVerticalSlash(2);
@@ -611,7 +612,7 @@ public class BogdanHollowCombat : MonoBehaviour
         if (state == 3)
             pos.x = Mathf.Clamp(pos.x, 16f - 8f, 16f + 8f);
         else
-            pos.x = Mathf.Clamp(pos.x, -8f, 44f);
+            pos.x = Mathf.Clamp(pos.x, game.MinWorldX, game.MaxWorldX);
 
         player.position = pos;
         game.VelocityX = dashDir * 19f;
@@ -670,7 +671,17 @@ public class BogdanHollowCombat : MonoBehaviour
 
         // Отменяем горизонтальный укол OstrieGenerator на этом кадре, чтобы не было двойного удара
         if (game != null)
+        {
             game.AttackTimer = 0f;
+            if (game.IsUnderwater)
+            {
+                game.VelocityY += mode == 1 ? 1.6f : -1.2f;
+                Vector3 bubblePos = mode == 1
+                    ? player.position + new Vector3(0f, -0.25f, 0f)
+                    : player.position + new Vector3(0f, 2.25f, 0f);
+                game.SpawnWaterBubbles(bubblePos, Random.Range(2, 5));
+            }
+        }
 
         if (fx != null && slashClip != null)
             fx.PlayOneShot(slashClip, 0.55f);
@@ -738,7 +749,17 @@ public class BogdanHollowCombat : MonoBehaviour
                 }
             }
 
-            // 2. Сир Вельвет (пого от шлема или смертельный удар в окно уязвимости)
+            // 2. Боссы Затопленной Пучины (Мегалодон и Посейдон)
+            if (BogdanStoryAndZones.IsInAbyss && !slashHitBoss && BogdanAbyssBosses.Instance != null)
+            {
+                if (BogdanAbyssBosses.Instance.TryDamageFromPlayer(hitCenter, reachX, reachY, dmg, out Vector3 abyssHit))
+                {
+                    slashHitBoss = true;
+                    OnSuccessfulSlashHit(abyssHit, false); // Душу уже начисляет ApplyDamageToActiveBoss
+                }
+            }
+
+            // 3. Сир Вельвет (пого от шлема или смертельный удар в окно уязвимости)
             if (room == 0 && game != null && !game.KnightDead && !slashHitKnight)
             {
                 Transform knight = game.Knight;
