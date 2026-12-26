@@ -857,18 +857,8 @@ public class BogdanSaveRoom : MonoBehaviour
 
     void OnGUI()
     {
-        if (!ready)
+        if (!ready || player == null)
             return;
-
-        if (labelStyle == null)
-            labelStyle = new GUIStyle(GUI.skin.label);
-
-        GUIStyle style = labelStyle;
-        style.alignment = TextAnchor.MiddleCenter;
-        style.fontStyle = FontStyle.Bold;
-        style.wordWrap = true;
-        style.fontSize = Mathf.Max(16, Screen.height / 32);
-        style.normal.textColor = C("C0E6FF");
 
         string prompt = "";
 
@@ -886,29 +876,17 @@ public class BogdanSaveRoom : MonoBehaviour
                 prompt = "ОТДЫХ...";
             }
 
-            style.fontSize = 16;
-            GUI.Label(new Rect(0, 10, Screen.width, 40), "БЕЗОПАСНАЯ ЗОНА", style);
+            BogdanUITheme.DrawZoneTag("БЕЗОПАСНАЯ ЗОНА", C("8ED8FF"));
         }
         else if (!BogdanStoryAndZones.IsInDialogue && !BogdanStoryAndZones.IsInCustomZone && NearbyEntrance() != null)
         {
             prompt = "[E] СИНЯЯ КОМНАТА";
         }
 
-        if (prompt != "")
-        {
-            GUI.color = C("101D32DA");
-            GUI.DrawTexture(new Rect(Screen.width / 2 - 195, Screen.height - 113, 390, 45), Texture2D.whiteTexture);
-            GUI.color = Color.white;
+        if (!string.IsNullOrEmpty(prompt))
+            BogdanUITheme.DrawPromptBanner(prompt, 114f);
 
-            style.fontSize = 18;
-            GUI.Label(new Rect(0, Screen.height - 113, Screen.width, 45), prompt, style);
-        }
-
-        if (timer > 0)
-        {
-            style.fontSize = Mathf.Max(18, Screen.height / 29);
-            style.normal.textColor = C("A4DCFF");
-            GUI.Label(new Rect(0, 65, Screen.width, 90), message, style);
-        }
+        if (timer > 0 && !string.IsNullOrEmpty(message))
+            BogdanUITheme.DrawNoticeBanner(message, 0.14f, C("A4DCFF"));
     }
 }

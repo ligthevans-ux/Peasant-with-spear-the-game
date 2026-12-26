@@ -1238,7 +1238,8 @@ public class BogdanCampaign : MonoBehaviour
         else
         {
             expansion.HP = hp;
-            expansion.Invulnerable = 1.2f;
+            if (expansion.enabled)
+                expansion.Invulnerable = 1.2f;
         }
     }
 
@@ -1583,17 +1584,15 @@ public class BogdanCampaign : MonoBehaviour
         int size,
         string color)
     {
-        if (labelStyle == null)
-            labelStyle = new GUIStyle(GUI.skin.label);
-
-        labelStyle.alignment = TextAnchor.MiddleCenter;
-        labelStyle.fontStyle = FontStyle.Bold;
-        labelStyle.fontSize = size;
-        labelStyle.normal.textColor = C(color);
-
-        GUI.Label(
+        BogdanUITheme.DrawOutlinedText(
             new Rect(x, y, width, height),
-            text, labelStyle);
+            text,
+            size,
+            C(color),
+            TextAnchor.MiddleCenter,
+            true,
+            false
+        );
     }
 
     void OnGUI()
@@ -1618,38 +1617,17 @@ public class BogdanCampaign : MonoBehaviour
         float h = Screen.height;
 
         if (room >= 7)
-        {
-            Label(
-                locations[index],
-                w - 370, 10,
-                350, 35,
-                17, "D9C8AB");
-        }
+            BogdanUITheme.DrawZoneTag(locations[index]);
 
-        // Здоровье и золото в дополнительных локациях
+        // Здоровье и золото в дополнительных локациях (единая пиксельная тема)
         if (expansion != null && !expansion.enabled)
         {
             int hp = expansion.HP;
             int coins = expansion.Coins;
             int maxHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
 
-            for (int i = 0; i < maxHP; i++)
-            {
-                GUI.color = i < hp
-                    ? C("BC3548")
-                    : C("3C292E");
-
-                GUI.DrawTexture(
-                    new Rect(22 + i * 33, 22, 27, 24),
-                    Texture2D.whiteTexture);
-            }
-
-            GUI.color = Color.white;
-
-            Label(
-                "ЗОЛОТО: " + coins,
-                12, 50, 180, 30,
-                16, "EAC26C");
+            BogdanUITheme.DrawPlayerHPBar(18f, 16f, 192f, 26f, hp, maxHP);
+            BogdanUITheme.DrawGoldBadge(18f, 46f, coins);
         }
 
         // Полоски здоровья новых врагов
@@ -1674,27 +1652,14 @@ public class BogdanCampaign : MonoBehaviour
 
                 Vector3 screen = cam.WorldToScreenPoint(world);
 
-                float x = screen.x - 26;
-                float y = h - screen.y;
-
-                GUI.color = C("251822");
-
-                GUI.DrawTexture(
-                    new Rect(x, y, 52, 5),
-                    Texture2D.whiteTexture);
-
-                GUI.color = enemy.type == 0
-                    ? C("C64D45")
-                    : C("AF62CC");
-
-                GUI.DrawTexture(
-                    new Rect(
-                        x, y,
-                        52 * Mathf.Clamp01(
-                            (float)hp / Mathf.Max(1, enemy.maxHP)), 5),
-                    Texture2D.whiteTexture);
-
-                GUI.color = Color.white;
+                BogdanUITheme.DrawMiniBar(
+                    screen.x - 26f,
+                    h - screen.y,
+                    52f,
+                    6f,
+                    Mathf.Clamp01((float)hp / Mathf.Max(1, enemy.maxHP)),
+                    enemy.type == 0 ? C("C64D45") : C("AF62CC")
+                );
             }
         }
 
@@ -1705,29 +1670,16 @@ public class BogdanCampaign : MonoBehaviour
                 ? "[E] " + locations[index + 1]
                 : "ВРАТА ЗАПЕЧАТАНЫ — ПОБЕДИТЕ БОССА";
 
-            Label(text,
-                0, h * 0.38f,
-                w, 45,
-                19,
-                Cleared(index) ? "EED18B" : "E88472");
+            BogdanUITheme.DrawPromptBanner(text, 126f);
         }
 
         if (!BogdanStoryAndZones.IsInDialogue && player.position.x < -2 && index > 0)
         {
-            Label(
-                "[E] НАЗАД: " + locations[index - 1],
-                0, h * 0.38f,
-                w, 45,
-                18, "BCD5E9");
+            BogdanUITheme.DrawPromptBanner("[E] НАЗАД: " + locations[index - 1], 126f);
         }
 
-        if (noticeTimer > 0)
-        {
-            Label(notice,
-                0, h * 0.22f,
-                w, 45,
-                20, "E9CFA0");
-        }
+        if (noticeTimer > 0 && !string.IsNullOrEmpty(notice))
+            BogdanUITheme.DrawNoticeBanner(notice, 0.22f, C("E9CFA0"));
 
         if (state == 2 && index > 0)
         {
@@ -1746,11 +1698,15 @@ public class BogdanCampaign : MonoBehaviour
                     : "НАЙДИТЕ АЛТАРЬ В КОНЦЕ ОБЛАСТИ";
             }
 
-            Label(
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(w - 360f, 114f, 344f, 24f),
                 objective,
-                w - 360, 112,
-                345, 26,
-                12, "B9A887");
+                11,
+                C("B9A887"),
+                TextAnchor.MiddleRight,
+                false,
+                false
+            );
         }
     }
 

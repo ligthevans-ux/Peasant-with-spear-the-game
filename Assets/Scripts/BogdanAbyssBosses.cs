@@ -48,7 +48,6 @@ public class BogdanAbyssBosses : MonoBehaviour
 
     enum ActiveBoss { None, Megalodon, Poseidon }
     ActiveBoss activeBoss = ActiveBoss.None;
-    public bool HasActiveBoss => activeBoss != ActiveBoss.None;
 
     // Барьер за ареной Мегалодона (открывается после победы)
     GameObject passageBarrier;
@@ -65,6 +64,23 @@ public class BogdanAbyssBosses : MonoBehaviour
     float bossAttackCooldown;
     float prevPlayerAttack;
     bool hitThisPlayerSwing;
+
+    // Собственные iFrames, вспышка и звук урона в Пучине (т.к. BogdanExpansion отключён в доп. зонах!)
+    float abyssInvulnerable;
+    float abyssHurtFlash;
+    AudioSource fxSource;
+    AudioClip hurtClip;
+
+    public float AbyssInvulnerable => abyssInvulnerable;
+    public bool HasActiveBoss => activeBoss != ActiveBoss.None;
+    public string ActiveBossName => activeBoss == ActiveBoss.Megalodon
+        ? "МЕГАЛОДОН"
+        : (bossSecondPhase ? "ПОСЕЙДОН — II" : "ПОСЕЙДОН");
+    public int ActiveBossHP => bossHP;
+    public int ActiveBossMaxHP => bossMaxHP;
+    public bool ActiveBossSecondPhase => bossSecondPhase;
+    public bool ActiveBossWarning => attackStage == 1;
+    public bool ActiveBossIsMegalodon => activeBoss == ActiveBoss.Megalodon;
 
     // Конечный автомат атак
     // Megalodon: 0=HorizontalCharge, 1=AmbushBite, 2=DiagonalSweep
@@ -146,10 +162,35 @@ public class BogdanAbyssBosses : MonoBehaviour
         spear = game.Spear;
 
         CreatePixel();
+        CreateAudio();
         LoadSprites();
         BuildPassageBarrier();
 
         ready = true;
+    }
+
+    void CreateAudio()
+    {
+        fxSource = gameObject.AddComponent<AudioSource>();
+        fxSource.playOnAwake = false;
+        fxSource.spatialBlend = 0f;
+        fxSource.volume = 0.85f;
+
+        int rate = 44100;
+        float dur = 0.22f;
+        int len = Mathf.CeilToInt(rate * dur);
+        float[] data = new float[len];
+        System.Random rng = new System.Random(1337);
+        for (int i = 0; i < len; i++)
+        {
+            float t = (float)i / rate;
+            float env = Mathf.Exp(-14f * t);
+            float thud = Mathf.Sin(t * (165f - 90f * t) * 6.28318f) * 0.65f;
+            float noise = ((float)rng.NextDouble() * 2f - 1f) * 0.35f;
+            data[i] = (thud + noise) * env;
+        }
+        hurtClip = AudioClip.Create("AbyssHurtClip", len, 1, rate, false);
+        hurtClip.SetData(data, 0);
     }
 
     void CreatePixel()
@@ -217,6 +258,10 @@ public class BogdanAbyssBosses : MonoBehaviour
     public void OnEnterAbyss()
     {
         CleanupActiveEncounter(true);
+        abyssInvulnerable = 0.35f;
+        abyssHurtFlash = 0f;
+        if (expansion != null)
+            expansion.Invulnerable = 0f;
         if (passageBarrier != null)
             passageBarrier.SetActive(!megalodonDefeated);
     }
@@ -232,6 +277,11 @@ public class BogdanAbyssBosses : MonoBehaviour
         currentAttack = -1;
         attackStage = 0;
         stageTimer = 0f;
+        abyssInvulnerable = 0f;
+        abyssHurtFlash = 0f;
+
+        if (body != null && !body.gameObject.activeSelf)
+            body.gameObject.SetActive(true);
 
         if (destroyBoss)
         {
@@ -325,16 +375,26 @@ public class BogdanAbyssBosses : MonoBehaviour
         if (activeBoss == ActiveBoss.Megalodon)
         {
             center = bossRoot.position;
-            halfW = 2.05f;
-            halfH = 0.82f;
+            float zAngle = Mathf.Abs(Mathf.DeltaAngle(0f, bossRoot.eulerAngles.z));
+            if (zAngle > 45f)
+            {
+                // Во время вертикального укуса снизу вверх разворачиваем хитбокс по вертикали спрайта
+                halfW = 1.05f;
+                halfH = 2.05f;
+            }
+            else
+            {
+                halfW = 2.10f;
+                halfH = 0.88f;
+            }
         }
         else
         {
-            float lungeBonusX = (currentAttack == 0 && attackStage == 2) ? (bossFacingRight ? 0.9f : -0.9f) : 0f;
-            float extraW = (currentAttack == 0 && attackStage == 2) ? 0.75f : ((currentAttack == 3 && attackStage == 2) ? 0.55f : 0f);
+            float lungeBonusX = (currentAttack == 0 && attackStage == 2) ? (bossFacingRight ? 1.05f : -1.05f) : 0f;
+            float extraW = (currentAttack == 0 && attackStage == 2) ? 0.85f : ((currentAttack == 3 && attackStage == 2) ? 0.70f : 0f);
             center = bossRoot.position + new Vector3(lungeBonusX, 1.8f, 0f);
-            halfW = 0.95f + extraW;
-            halfH = 1.50f;
+            halfW = 1.00f + extraW;
+            halfH = 1.55f;
         }
     }
 
@@ -440,6 +500,20 @@ public class BogdanAbyssBosses : MonoBehaviour
             return;
 
         float dt = Time.deltaTime;
+        abyssInvulnerable = Mathf.Max(0f, abyssInvulnerable - dt);
+        abyssHurtFlash = Mathf.MoveTowards(abyssHurtFlash, 0f, Time.unscaledDeltaTime * 1.6f);
+
+        // Держим expansion.Invulnerable = 0 в Пучине, чтобы его не заморозило от рывка/телепорта
+        if (expansion != null && !expansion.enabled && expansion.Invulnerable > 0f)
+            expansion.Invulnerable = 0f;
+
+        // Мигание тела Богдана во время кадров неуязвимости в Пучине
+        if (body != null)
+        {
+            bool showBody = abyssInvulnerable <= 0f || Mathf.Sin(Time.time * 38f) > -0.2f;
+            if (body.gameObject.activeSelf != showBody)
+                body.gameObject.SetActive(showBody);
+        }
 
         if (passageBarrier != null && passageBarrier.activeSelf)
         {
@@ -971,9 +1045,9 @@ public class BogdanAbyssBosses : MonoBehaviour
             bool outOfBounds = pos.x < PoseidonMinX - 6f || pos.x > PoseidonMaxX + 6f ||
                                pos.y < AbyssY - 3f || pos.y > AbyssY + 18f;
 
-            if (Mathf.Abs(pos.x - pCenter.x) < 0.62f && Mathf.Abs(pos.y - pCenter.y) < 0.72f)
+            if (Mathf.Abs(pos.x - pCenter.x) < 0.68f && Mathf.Abs(pos.y - pCenter.y) < 0.76f)
             {
-                HurtPlayerInAbyss();
+                HurtPlayerInAbyss(pos);
                 t.life = 0f;
             }
 
@@ -1089,13 +1163,13 @@ public class BogdanAbyssBosses : MonoBehaviour
                 if (g.geyserSR != null)
                     g.geyserSR.color = new Color(1f, 1f, 1f, fade);
 
-                // Честный хитбокс по центральному столбу гейзера (не по мелким боковым брызгам)
+                // Честный 2D-хитбокс (только X и Y) по центральному столбу гейзера
                 if (fade > 0.35f &&
-                    Mathf.Abs(pCenter.x - g.x) < 0.72f &&
+                    Mathf.Abs(pCenter.x - g.x) < 0.76f &&
                     pCenter.y >= AbyssY &&
-                    pCenter.y <= AbyssY + 7.4f * rise)
+                    pCenter.y <= AbyssY + 7.5f * rise)
                 {
-                    HurtPlayerInAbyss();
+                    HurtPlayerInAbyss(new Vector3(g.x, pCenter.y, 0f));
                 }
 
                 if (g.activeTimer <= 0f)
@@ -1234,26 +1308,39 @@ public class BogdanAbyssBosses : MonoBehaviour
         GetBossContactHitbox(out Vector3 bCenter, out float halfW, out float halfH);
         Vector3 pCenter = player.position + Vector3.up * 0.95f;
 
-        if (Mathf.Abs(pCenter.x - bCenter.x) < halfW + 0.35f &&
-            Mathf.Abs(pCenter.y - bCenter.y) < halfH + 0.65f)
+        // Строго 2D-пересечение по X и Y (игнорируем Z)
+        if (Mathf.Abs(pCenter.x - bCenter.x) < halfW + 0.38f &&
+            Mathf.Abs(pCenter.y - bCenter.y) < halfH + 0.68f)
         {
-            HurtPlayerInAbyss();
+            HurtPlayerInAbyss(bCenter);
         }
     }
 
-    void HurtPlayerInAbyss()
+    void HurtPlayerInAbyss(Vector3 hazardPos)
     {
-        if (expansion == null || expansion.Invulnerable > 0f)
+        if (expansion == null || abyssInvulnerable > 0f)
             return;
 
-        expansion.Invulnerable = 1.2f;
+        // Уважаем iFrames теневого рывка Shift
+        if (hollow != null && hollow.DashTimer > 0f)
+            return;
+
+        abyssInvulnerable = 0.92f;
+        abyssHurtFlash = 0.36f;
         expansion.HP -= 1;
+
+        if (fxSource != null && hurtClip != null)
+            fxSource.PlayOneShot(hurtClip, 0.85f);
+
+        if (hollow != null)
+            hollow.PublicStartShake(0.14f, 0.16f);
 
         if (expansion.HP <= 0)
         {
             int maxHP = hollow != null ? hollow.GetMaxPlayerHP() : 5;
             expansion.HP = maxHP;
             CleanupActiveEncounter(true);
+            abyssInvulnerable = 1.0f;
 
             // Возвращаем к безопасному входу Затопленной Пучины
             player.position = new Vector3(2.5f, AbyssY + 0.15f, 0f);
@@ -1269,8 +1356,10 @@ public class BogdanAbyssBosses : MonoBehaviour
         }
         else
         {
-            if (hollow != null)
-                game.VelocityX = (player.position.x >= (bossRoot != null ? bossRoot.position.x : player.position.x) ? 1f : -1f) * 6f;
+            float knockDir = player.position.x >= hazardPos.x ? 1f : -1f;
+            game.VelocityX = knockDir * 7.8f;
+            game.VelocityY = Mathf.Max(game.VelocityY, 4.4f);
+            game.SpawnWaterBubbles(player.position + Vector3.up * 0.9f, 5);
         }
     }
 
@@ -1407,60 +1496,43 @@ public class BogdanAbyssBosses : MonoBehaviour
         if (save != null && save.Inside)
             return;
 
-        if (uiStyle == null)
-        {
-            uiStyle = new GUIStyle(GUI.skin.label);
-            uiStyle.alignment = TextAnchor.MiddleCenter;
-            uiStyle.fontStyle = FontStyle.Bold;
-            uiStyle.wordWrap = true;
-        }
-
         int oldDepth = GUI.depth;
         Color oldColor = GUI.color;
         GUI.depth = -240;
 
-        float w = Screen.width;
-        float h = Screen.height;
+        // Красная вспышка при получении урона в Пучине
+        if (abyssHurtFlash > 0f)
+        {
+            BogdanUITheme.FillRect(
+                new Rect(0f, 0f, Screen.width, Screen.height),
+                new Color(0.82f, 0.06f, 0.10f, abyssHurtFlash * 0.72f)
+            );
+        }
 
         if (bannerTimer > 0f && !string.IsNullOrEmpty(bannerText))
-        {
-            uiStyle.fontSize = 20;
-            uiStyle.normal.textColor = new Color(0.75f, 0.95f, 1f);
-            GUI.Label(new Rect(w * 0.1f, h * 0.18f, w * 0.8f, 70f), bannerText, uiStyle);
-        }
+            BogdanUITheme.DrawNoticeBanner(bannerText, 0.16f, new Color(0.74f, 0.96f, 1f));
 
         if (activeBoss != ActiveBoss.None && !BogdanStoryAndZones.IsInDialogue && bossMaxHP > 0)
         {
+            string key = activeBoss == ActiveBoss.Megalodon ? "abyss_megalodon" : "abyss_poseidon";
             string title = activeBoss == ActiveBoss.Megalodon
                 ? "МЕГАЛОДОН"
                 : (bossSecondPhase ? "ПОСЕЙДОН — II" : "ПОСЕЙДОН");
 
-            float barW = w * 0.64f;
-            float barX = (w - barW) * 0.5f;
-            float barY = h - 92f;
+            Color fillCol = activeBoss == ActiveBoss.Megalodon
+                ? new Color(0.78f, 0.20f, 0.30f, 1f)
+                : (bossSecondPhase ? new Color(0.18f, 0.80f, 0.98f, 1f) : new Color(0.15f, 0.56f, 0.84f, 1f));
 
-            uiStyle.fontSize = 19;
-            uiStyle.normal.textColor = new Color(0.84f, 0.95f, 1f);
-            GUI.Label(new Rect(0f, barY - 36f, w, 32f), title, uiStyle);
-
-            GUI.color = new Color(0.45f, 0.82f, 0.95f, 0.95f);
-            GUI.DrawTexture(new Rect(barX - 3f, barY - 3f, barW + 6f, 22f), Texture2D.whiteTexture);
-
-            GUI.color = new Color(0.06f, 0.12f, 0.18f, 0.95f);
-            GUI.DrawTexture(new Rect(barX, barY, barW, 16f), Texture2D.whiteTexture);
-
-            float fill = Mathf.Clamp01((float)bossHP / bossMaxHP);
-            GUI.color = activeBoss == ActiveBoss.Megalodon
-                ? new Color(0.76f, 0.22f, 0.30f, 1f)
-                : (bossSecondPhase ? new Color(0.18f, 0.78f, 0.96f, 1f) : new Color(0.15f, 0.56f, 0.82f, 1f));
-            GUI.DrawTexture(new Rect(barX, barY, barW * fill, 16f), Texture2D.whiteTexture);
-
-            if (attackStage == 1)
-            {
-                uiStyle.fontSize = 42;
-                uiStyle.normal.textColor = new Color(1f, 0.36f, 0.34f);
-                GUI.Label(new Rect(0f, 38f, w, 60f), "!", uiStyle);
-            }
+            BogdanUITheme.DrawBossHPBar(
+                key,
+                title,
+                bossHP,
+                bossMaxHP,
+                bossSecondPhase,
+                attackStage == 1,
+                fillCol,
+                activeBoss == ActiveBoss.Poseidon
+            );
         }
 
         GUI.color = oldColor;

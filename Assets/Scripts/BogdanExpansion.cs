@@ -1160,129 +1160,55 @@ public class BogdanExpansion : MonoBehaviour
         if (!ready || player == null)
             return;
 
-        if (guiStyle == null)
-            guiStyle = new GUIStyle(GUI.skin.label);
-
-        GUIStyle style = guiStyle;
-
-        style.fontSize = Mathf.Max(
-            15, Screen.height / 38);
-
-        style.fontStyle = FontStyle.Bold;
-        style.alignment = TextAnchor.MiddleLeft;
-
-        // Полоски здоровья
+        // Полоска здоровья и золото (единая пиксельная тема)
         int maxHp = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
-        for (int i = 0; i < maxHp; i++)
-        {
-            GUI.color = i < hp
-                ? C("BC3548")
-                : C("3C292E");
-
-            GUI.DrawTexture(
-                new Rect(22 + i * 33, 22, 27, 24),
-                Texture2D.whiteTexture);
-
-            if (i < hp)
-            {
-                GUI.color = C("E96368");
-
-                GUI.DrawTexture(
-                    new Rect(22 + i * 33, 22, 27, 5),
-                    Texture2D.whiteTexture);
-            }
-        }
-
-        GUI.color = Color.white;
-
-        style.normal.textColor = C("F0C567");
-
-        GUI.Label(
-            new Rect(22, 52, 350, 35),
-            "ЗОЛОТО: " + coins,
-            style);
-
-        style.alignment = TextAnchor.MiddleRight;
-
-        style.normal.textColor = C("D9C7A5");
+        BogdanUITheme.DrawPlayerHPBar(18f, 16f, 192f, 26f, hp, maxHp);
+        BogdanUITheme.DrawGoldBadge(18f, 46f, coins);
 
         if (zone >= 0 && zone < zones.Length)
-        {
-            GUI.Label(
-                new Rect(Screen.width - 360,
-                    15, 340, 40),
-                zones[zone],
-                style);
-        }
+            BogdanUITheme.DrawZoneTag(zones[zone]);
 
-        style.alignment = TextAnchor.MiddleCenter;
-
-        if (messageTime > 0)
-        {
-            GUI.Label(
-                new Rect(0, 130, Screen.width, 40),
-                message,
-                style);
-        }
+        if (messageTime > 0 && !string.IsNullOrEmpty(message))
+            BogdanUITheme.DrawNoticeBanner(message, 0.16f, C("F2DCAA"));
 
         if (!BogdanCampaign.Active && !BogdanStoryAndZones.IsInDialogue &&
             Mathf.Abs(player.position.x - 42) < 2)
         {
             string next = zones[(zone + 1) % 4];
-
-            GUI.Label(
-                new Rect(0, Screen.height * 0.27f,
-                    Screen.width, 50),
-                "[E]  " + next,
-                style);
+            BogdanUITheme.DrawPromptBanner("[E] " + next, 120f);
         }
 
         if (zone == 3)
         {
-            style.fontSize = 26;
-            style.normal.textColor = C("FFCF65");
-
-            GUI.Label(
-                new Rect(0, 65, Screen.width, 60),
-                "КАЗИНО ПОДКРУТКИ",
-                style);
+            Rect titleR = new Rect(Screen.width * 0.5f - 180f, 56f, 360f, 38f);
+            BogdanUITheme.DrawBadge(titleR);
+            BogdanUITheme.DrawOutlinedText(titleR, "КАЗИНО ПОДКРУТКИ", 18, C("FFCF65"), TextAnchor.MiddleCenter, true, false);
 
             if (!BogdanStoryAndZones.IsInDialogue && Mathf.Abs(player.position.x - 9) < 3)
             {
-                style.fontSize = 20;
-
-                GUI.Label(
-                    new Rect(0, Screen.height - 160,
-                        Screen.width, 45),
-                    "[E] Крутить — 5 игровых монет",
-                    style);
-
-                GUI.Label(
-                    new Rect(0, Screen.height - 115,
-                        Screen.width, 40),
-                    casinoResult,
-                    style);
+                BogdanUITheme.DrawPromptBanner("[E] КРУТИТЬ — 5 МОНЕТ", 156f);
+                if (!string.IsNullOrEmpty(casinoResult))
+                {
+                    Rect resR = new Rect(Screen.width * 0.5f - 220f, Screen.height - 110f, 440f, 32f);
+                    BogdanUITheme.DrawBadge(resR);
+                    BogdanUITheme.DrawOutlinedText(resR, casinoResult, 13, C("FFE19B"), TextAnchor.MiddleCenter, true, false);
+                }
             }
 
             if (cam != null)
             {
                 for (int i = 0; i < 3; i++)
                 {
-                    Vector3 screen = cam.WorldToScreenPoint(
-                        new Vector3(
-                            7.7f + i * 1.3f,
-                            50.25f, 0));
-
-                    style.fontSize = 32;
-                    style.normal.textColor = C("652038");
-
-                    GUI.Label(
-                        new Rect(
-                            screen.x - 30,
-                            Screen.height - screen.y - 30,
-                            60, 60),
+                    Vector3 screen = cam.WorldToScreenPoint(new Vector3(7.7f + i * 1.3f, 50.25f, 0));
+                    BogdanUITheme.DrawOutlinedText(
+                        new Rect(screen.x - 30, Screen.height - screen.y - 30, 60, 60),
                         reels[i].ToString(),
-                        style);
+                        26,
+                        C("FFE29A"),
+                        TextAnchor.MiddleCenter,
+                        true,
+                        false
+                    );
                 }
             }
         }

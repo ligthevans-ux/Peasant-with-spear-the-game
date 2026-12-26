@@ -1041,45 +1041,38 @@ public class BogdanWorldArt : MonoBehaviour
         Color oldColor = GUI.color;
         GUI.depth = -112;
 
-        float size = state == 3 ? 56f : 66f;
-        float x = state == 3 ? 346f : 200f;
-        float y = state == 3 ? 62f : 66f;
+        float size = state == 3 ? 50f : 56f;
+        float x = 218f;
+        float y = 66f;
 
-        Color border = hurtBorderFlash > 0f
-            ? Color.Lerp(Hex("C8A05C"), Hex("FF3B45"), hurtBorderFlash)
-            : Hex("C8A05C");
+        // Каменная рамка портрета из единой пиксельной темы
+        BogdanUITheme.DrawPanel(new Rect(x - 5f, y - 5f, size + 10f, size + 10f));
 
-        // Внешняя тёмная подложка и двойная золотая рамка
-        DrawRect(x - 4, y - 4, size + 8, size + 8, new Color(0.05f, 0.05f, 0.08f, 0.94f));
-        DrawRect(x - 3, y - 3, size + 6, 2, border);
-        DrawRect(x - 3, y + size + 1, size + 6, 2, border);
-        DrawRect(x - 3, y - 3, 2, size + 6, border);
-        DrawRect(x + size + 1, y - 3, 2, size + 6, border);
-
-        // Портрет Богдана
         GUI.color = hurtBorderFlash > 0f
-            ? Color.Lerp(Color.white, new Color(1f, 0.55f, 0.55f), hurtBorderFlash * 0.7f)
+            ? Color.Lerp(Color.white, new Color(1f, 0.42f, 0.42f), hurtBorderFlash * 0.85f)
             : Color.white;
         GUI.DrawTexture(new Rect(x, y, size, size), texPortrait, ScaleMode.ScaleAndCrop);
 
-        // Золотые уголки рамки
-        DrawRect(x - 4, y - 4, 6, 6, Hex("FFE29B"));
-        DrawRect(x + size - 2, y - 4, 6, 6, Hex("FFE29B"));
-        DrawRect(x - 4, y + size - 2, 6, 6, Hex("FFE29B"));
-        DrawRect(x + size - 2, y + size - 2, 6, 6, Hex("FFE29B"));
+        if (hurtBorderFlash > 0f)
+        {
+            Color flashCol = new Color(1f, 0.22f, 0.26f, hurtBorderFlash * 0.85f);
+            DrawRect(x - 2f, y - 2f, size + 4f, 2f, flashCol);
+            DrawRect(x - 2f, y + size, size + 4f, 2f, flashCol);
+            DrawRect(x - 2f, y - 2f, 2f, size + 4f, flashCol);
+            DrawRect(x + size, y - 2f, 2f, size + 4f, flashCol);
+        }
 
         if (state == 2)
         {
-            if (uiStyle == null)
-            {
-                uiStyle = new GUIStyle(GUI.skin.label);
-                uiStyle.alignment = TextAnchor.MiddleCenter;
-                uiStyle.fontStyle = FontStyle.Bold;
-            }
-            uiStyle.fontSize = 11;
-            uiStyle.normal.textColor = Hex("E8D0A0");
-            GUI.color = Color.white;
-            GUI.Label(new Rect(x - 6, y + size + 3, size + 12, 18), "БОГДАН", uiStyle);
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(x - 6f, y + size + 5f, size + 12f, 16f),
+                "БОГДАН",
+                10,
+                Hex("E8D0A0"),
+                TextAnchor.MiddleCenter,
+                true,
+                false
+            );
         }
 
         GUI.color = oldColor;

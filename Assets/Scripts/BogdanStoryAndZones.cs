@@ -646,108 +646,91 @@ public class BogdanStoryAndZones : MonoBehaviour
     {
         if (!ready || (apocalypse != null && apocalypse.State != 2) || (save != null && save.Inside)) return;
 
-        if (uiStyle == null)
-        {
-            uiStyle = new GUIStyle(GUI.skin.label);
-            uiStyle.wordWrap = true;
-        }
-
         int oldDepth = GUI.depth;
         GUI.depth = -250;
 
-        // Название новой локации + ХП и золото (BogdanExpansion и BogdanCampaign в доп. зонах их не рисуют)
+        // Название новой локации + ХП и золото (единая пиксельная тема)
         if (customZone >= 20)
         {
             if (expansion != null && !expansion.enabled)
             {
                 int hp = expansion.HP;
                 int maxHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
-                for (int i = 0; i < maxHP; i++)
-                {
-                    GUI.color = i < hp ? new Color(0.74f, 0.21f, 0.28f) : new Color(0.24f, 0.16f, 0.18f);
-                    GUI.DrawTexture(new Rect(22 + i * 33, 22, 27, 24), Texture2D.whiteTexture);
-                }
-                GUI.color = Color.white;
-                uiStyle.alignment = TextAnchor.MiddleLeft;
-                uiStyle.fontStyle = FontStyle.Bold;
-                uiStyle.fontSize = 16;
-                uiStyle.normal.textColor = new Color(0.92f, 0.76f, 0.42f);
-                GUI.Label(new Rect(22, 52, 240, 30), "ЗОЛОТО: " + expansion.Coins, uiStyle);
+                BogdanUITheme.DrawPlayerHPBar(18f, 16f, 192f, 26f, hp, maxHP);
+                BogdanUITheme.DrawGoldBadge(18f, 46f, expansion.Coins);
             }
 
-            uiStyle.alignment = TextAnchor.MiddleRight;
-            uiStyle.fontStyle = FontStyle.Bold;
-            uiStyle.fontSize = 18;
-            uiStyle.normal.textColor = customZone == 22 ? new Color(0.68f, 0.94f, 1f) : new Color(0.92f, 0.85f, 0.7f);
+            Color zoneColor = customZone == 22 ? new Color(0.62f, 0.94f, 1f) : new Color(0.92f, 0.85f, 0.7f);
             string zoneTitle = customZone == 20 ? "ПРОКЛЯТЫЕ ТОПИ" : (customZone == 21 ? "СВАЛКА ПРАВИЛ" : "ЗАТОПЛЕННАЯ ПУЧИНА");
-            GUI.Label(new Rect(Screen.width - 330, 15, 310, 36), zoneTitle, uiStyle);
+            BogdanUITheme.DrawZoneTag(zoneTitle, zoneColor);
         }
 
         // Подсказка [E]
         if (!inDialogue && (nearNPC != null || nearPortal != null))
         {
             string txt = nearNPC != null ? "[E] ПОГОВОРИТЬ: " + nearNPC.name : "[E] " + nearPortal.label;
-            GUI.color = new Color(0.06f, 0.08f, 0.13f, 0.88f);
-            GUI.DrawTexture(new Rect(Screen.width * 0.5f - 200, Screen.height - 110, 400, 38), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-
-            uiStyle.alignment = TextAnchor.MiddleCenter;
-            uiStyle.fontSize = 16;
-            uiStyle.normal.textColor = new Color(0.95f, 0.88f, 0.68f);
-            GUI.Label(new Rect(Screen.width * 0.5f - 200, Screen.height - 110, 400, 38), txt, uiStyle);
+            BogdanUITheme.DrawPromptBanner(txt, 118f);
         }
 
-        // Диалоговое окно с портретом говорящего
+        // Диалоговое окно с портретом говорящего в едином пиксельном dark-fantasy стиле
         if (inDialogue && activeNPC != null && activeNPC.lines != null &&
             lineIndex >= 0 && lineIndex < activeNPC.lines.Length)
         {
             DialogueLine line = activeNPC.lines[lineIndex];
             float boxW = Mathf.Min(780f, Screen.width - 40f);
-            float boxH = 156f;
+            float boxH = 160f;
             float x = (Screen.width - boxW) * 0.5f;
             float y = Screen.height - boxH - 22f;
 
-            // Подложка и золотая рамка
-            GUI.color = new Color(0.05f, 0.06f, 0.10f, 0.95f);
-            GUI.DrawTexture(new Rect(x, y, boxW, boxH), Texture2D.whiteTexture);
-            GUI.color = new Color(0.76f, 0.60f, 0.34f, 1f);
-            GUI.DrawTexture(new Rect(x, y, boxW, 2), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(x, y + boxH - 2, boxW, 2), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(x, y, 2, boxH), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(x + boxW - 2, y, 2, boxH), Texture2D.whiteTexture);
+            BogdanUITheme.DrawPanel(new Rect(x, y, boxW, boxH));
 
             // Окошко портрета слева
-            float pSize = 124f;
-            float px = x + 16f;
-            float py = y + 16f;
-            GUI.color = new Color(0.10f, 0.11f, 0.16f, 1f);
-            GUI.DrawTexture(new Rect(px - 2, py - 2, pSize + 4, pSize + 4), Texture2D.whiteTexture);
+            float pSize = 122f;
+            float px = x + 18f;
+            float py = y + 19f;
+            BogdanUITheme.DrawBadge(new Rect(px - 4f, py - 4f, pSize + 8f, pSize + 8f));
 
             Texture2D port = PortraitFor(line.portraitKey);
+            Color prev = GUI.color;
             GUI.color = Color.white;
             if (port != null)
                 GUI.DrawTexture(new Rect(px, py, pSize, pSize), port, ScaleMode.ScaleAndCrop);
+            GUI.color = prev;
 
-            // Имя и текст
+            // Имя и текст пиксельным шрифтом с тенью
             float tx = px + pSize + 20f;
-            float tw = boxW - pSize - 52f;
+            float tw = boxW - pSize - 56f;
 
-            uiStyle.alignment = TextAnchor.UpperLeft;
-            uiStyle.fontStyle = FontStyle.Bold;
-            uiStyle.fontSize = 17;
-            uiStyle.normal.textColor = new Color(0.95f, 0.80f, 0.48f);
-            GUI.Label(new Rect(tx, y + 14f, tw, 28f), line.speaker, uiStyle);
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(tx, y + 14f, tw, 28f),
+                line.speaker,
+                15,
+                new Color(0.98f, 0.82f, 0.48f),
+                TextAnchor.UpperLeft,
+                true,
+                false
+            );
 
-            uiStyle.fontStyle = FontStyle.Normal;
-            uiStyle.fontSize = 16;
-            uiStyle.normal.textColor = new Color(0.92f, 0.90f, 0.86f);
             string shown = line.text.Substring(0, Mathf.Clamp(visibleChars, 0, line.text.Length));
-            GUI.Label(new Rect(tx, y + 46f, tw, 76f), shown, uiStyle);
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(tx, y + 46f, tw, 78f),
+                shown,
+                14,
+                new Color(0.93f, 0.91f, 0.86f),
+                TextAnchor.UpperLeft,
+                false,
+                true
+            );
 
-            uiStyle.alignment = TextAnchor.LowerRight;
-            uiStyle.fontSize = 13;
-            uiStyle.normal.textColor = new Color(0.68f, 0.65f, 0.60f);
-            GUI.Label(new Rect(tx, y + boxH - 30f, tw, 22f), "[SPACE / E] — далее", uiStyle);
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(tx, y + boxH - 30f, tw, 22f),
+                "[SPACE / E] — далее",
+                11,
+                new Color(0.75f, 0.72f, 0.64f),
+                TextAnchor.LowerRight,
+                false,
+                false
+            );
         }
 
         GUI.depth = oldDepth;
