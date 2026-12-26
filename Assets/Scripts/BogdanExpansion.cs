@@ -10,6 +10,8 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(200)]
 public class BogdanExpansion : MonoBehaviour
 {
+    public static BogdanExpansion Instance { get; private set; }
+
     OstrieGenerator game;
     Transform player;
     Transform body;
@@ -18,6 +20,7 @@ public class BogdanExpansion : MonoBehaviour
 
     Camera cam;
     Sprite pixel;
+    GUIStyle guiStyle;
 
     FieldInfo deadField;
     FieldInfo attackField;
@@ -41,6 +44,33 @@ public class BogdanExpansion : MonoBehaviour
 
     bool ready;
     bool spinning;
+
+    public int HP { get => hp; set => hp = value; }
+    public int Coins { get => coins; set => coins = value; }
+    public int Zone { get => zone; set => zone = value; }
+    public float Invulnerable { get => invulnerable; set => invulnerable = value; }
+    public bool Ready => ready;
+    public IList EnemiesList => enemies;
+    public void ResetCasinoState()
+    {
+        spinning = false;
+        casinoResult = "";
+    }
+    public void KillEnemyDirect(object enemyObj)
+    {
+        if (enemyObj is Enemy e)
+            KillEnemy(e);
+    }
+    public void FlashEnemyDirect(object enemyObj)
+    {
+        if (enemyObj is Enemy e && gameObject.activeInHierarchy)
+            StartCoroutine(EnemyFlash(e));
+    }
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     int[] reels = new int[3];
 
@@ -637,7 +667,7 @@ public class BogdanExpansion : MonoBehaviour
 
     void Update()
     {
-        if (!ready || player == null)
+        if (!ready || player == null || game == null)
             return;
 
         float dt = Time.deltaTime;
@@ -645,7 +675,7 @@ public class BogdanExpansion : MonoBehaviour
         messageTime -= dt;
         invulnerable -= dt;
 
-        if (PressR())
+        if (!BogdanCampaign.Active && !BogdanStoryAndZones.IsInDialogue && PressR())
         {
             hp = 5;
             zone = 0;
@@ -659,19 +689,22 @@ public class BogdanExpansion : MonoBehaviour
                 e.hp = e.type == 0 ? 3 :
                     e.type == 1 ? 1 : 2;
 
-                e.root.position = e.home;
-                e.root.gameObject.SetActive(true);
+                if (e.root != null)
+                {
+                    e.root.position = e.home;
+                    e.root.gameObject.SetActive(true);
+                }
                 e.hurt = 0;
                 e.hit = false;
             }
 
-            knight.position = new Vector3(35, 0, 0);
+            if (knight != null)
+                knight.position = new Vector3(35, 0, 0);
             Teleport(0);
             return;
         }
 
-        float attack =
-            (float)attackField.GetValue(game);
+        float attack = game.AttackTimer;
 
         if (attack > previousAttack + 0.05f)
         {
@@ -698,11 +731,10 @@ public class BogdanExpansion : MonoBehaviour
             Teleport(zone);
         }
 
-        if (!BogdanCampaign.Active && Mathf.Abs(player.position.x - 42) < 1.7f
-            && PressE())
+        if (!BogdanCampaign.Active && !BogdanStoryAndZones.IsInDialogue &&
+            Mathf.Abs(player.position.x - 42) < 1.7f && PressE())
         {
-            if (zone == 0 &&
-                !(bool)deadField.GetValue(game))
+            if (zone == 0 && !game.KnightDead)
             {
                 Say("Сначала разберись с рыцарем.");
             }
@@ -710,7 +742,7 @@ public class BogdanExpansion : MonoBehaviour
             {
                 zone = (zone + 1) % 4;
                 Teleport(zone);
-                hp = 5;
+                hp = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
 
                 Say(zones[zone]);
             }
@@ -718,7 +750,8 @@ public class BogdanExpansion : MonoBehaviour
 
         if (zone == 3)
         {
-            if (Mathf.Abs(player.position.x - 9) < 3
+            if (!BogdanStoryAndZones.IsInDialogue &&
+                Mathf.Abs(player.position.x - 9) < 3
                 && PressE() && !spinning)
             {
                 StartCasino();
@@ -731,13 +764,13 @@ public class BogdanExpansion : MonoBehaviour
         bool show = invulnerable <= 0 ||
             Mathf.Sin(Time.time * 35) > -0.25f;
 
-        if (body.gameObject.activeSelf != show)
+        if (body != null && body.gameObject.activeSelf != show)
             body.gameObject.SetActive(show);
     }
 
     void UpdateKnightMovement(float dt)
     {
-        if ((bool)deadField.GetValue(game))
+        if (game.KnightDead || knight == null)
             return;
 
         float distance =
@@ -771,17 +804,23 @@ public class BogdanExpansion : MonoBehaviour
 
     void UpdateEnemy(Enemy e, float dt, float attack)
     {
+        if (e == null || e.root == null || e.visual == null || body == null || spear == null)
+            return;
+
         Vector3 pos = e.root.position;
 
         float dx = player.position.x - pos.x;
         float abs = Mathf.Abs(dx);
 
+        bool isSpecialControlled = e.hurt > 100f;
+
         e.phase += dt;
 
-        e.hurt -= dt;
+        if (!isSpecialControlled)
+            e.hurt -= dt;
         e.cooldown -= dt;
 
-        if (e.hurt <= 0)
+        if (!isSpecialControlled && e.hurt <= 0)
         {
             if (e.type == 0)
             {
@@ -907,7 +946,8 @@ public class BogdanExpansion : MonoBehaviour
         {
             e.hit = true;
             e.hp--;
-            e.hurt = 0.2f;
+            if (!isSpecialControlled)
+                e.hurt = 0.2f;
 
             e.root.position +=
                 Vector3.right * facing * 0.45f;
@@ -924,7 +964,8 @@ public class BogdanExpansion : MonoBehaviour
         // Урон Богдану
         float range = e.type == 0 ? 1.35f : 0.85f;
 
-        if (abs < range &&
+        if (!isSpecialControlled &&
+            abs < range &&
             verticalDistance < 0.95f &&
             e.cooldown <= 0 &&
             e.hurt <= 0 &&
@@ -938,6 +979,9 @@ public class BogdanExpansion : MonoBehaviour
 
     IEnumerator EnemyFlash(Enemy e)
     {
+        if (e == null || e.visual == null)
+            yield break;
+
         SpriteRenderer[] parts =
             e.visual.GetComponentsInChildren<SpriteRenderer>();
 
@@ -945,6 +989,8 @@ public class BogdanExpansion : MonoBehaviour
 
         for (int i = 0; i < parts.Length; i++)
         {
+            if (parts[i] == null || parts[i].gameObject.name == "DeadCellsSprite")
+                continue;
             original[i] = parts[i].color;
             parts[i].color = Color.white;
         }
@@ -953,7 +999,7 @@ public class BogdanExpansion : MonoBehaviour
 
         for (int i = 0; i < parts.Length; i++)
         {
-            if (parts[i] != null)
+            if (parts[i] != null && parts[i].gameObject.name != "DeadCellsSprite")
                 parts[i].color = original[i];
         }
     }
@@ -996,7 +1042,7 @@ public class BogdanExpansion : MonoBehaviour
 
         float t = 0;
 
-        while (t < 0.45f)
+        while (t < 0.45f && p != null)
         {
             t += Time.deltaTime;
 
@@ -1007,7 +1053,8 @@ public class BogdanExpansion : MonoBehaviour
             yield return null;
         }
 
-        Destroy(p.gameObject);
+        if (p != null)
+            Destroy(p.gameObject);
     }
 
     void HurtPlayer(int damage)
@@ -1020,7 +1067,7 @@ public class BogdanExpansion : MonoBehaviour
 
         if (hp <= 0)
         {
-            hp = 5;
+            hp = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
 
             Teleport(zone);
 
@@ -1039,11 +1086,14 @@ public class BogdanExpansion : MonoBehaviour
 
         player.position = pos;
 
-        velocityYField.SetValue(game, 0f);
-        velocityXField.SetValue(game, 0f);
+        if (game != null)
+        {
+            game.VelocityY = 0f;
+            game.VelocityX = 0f;
+        }
 
-        cam.transform.position =
-            new Vector3(0, pos.y + 3, -10);
+        if (cam != null)
+            cam.transform.position = new Vector3(0, pos.y + 3, -10);
 
         invulnerable = 1f;
     }
@@ -1107,10 +1157,13 @@ public class BogdanExpansion : MonoBehaviour
 
     void OnGUI()
     {
-        if (!ready)
+        if (!ready || player == null)
             return;
 
-        GUIStyle style = new GUIStyle(GUI.skin.label);
+        if (guiStyle == null)
+            guiStyle = new GUIStyle(GUI.skin.label);
+
+        GUIStyle style = guiStyle;
 
         style.fontSize = Mathf.Max(
             15, Screen.height / 38);
@@ -1119,7 +1172,8 @@ public class BogdanExpansion : MonoBehaviour
         style.alignment = TextAnchor.MiddleLeft;
 
         // Полоски здоровья
-        for (int i = 0; i < 5; i++)
+        int maxHp = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
+        for (int i = 0; i < maxHp; i++)
         {
             GUI.color = i < hp
                 ? C("BC3548")
@@ -1152,11 +1206,14 @@ public class BogdanExpansion : MonoBehaviour
 
         style.normal.textColor = C("D9C7A5");
 
-        GUI.Label(
-            new Rect(Screen.width - 360,
-                15, 340, 40),
-            zones[zone],
-            style);
+        if (zone >= 0 && zone < zones.Length)
+        {
+            GUI.Label(
+                new Rect(Screen.width - 360,
+                    15, 340, 40),
+                zones[zone],
+                style);
+        }
 
         style.alignment = TextAnchor.MiddleCenter;
 
@@ -1168,7 +1225,8 @@ public class BogdanExpansion : MonoBehaviour
                 style);
         }
 
-        if (Mathf.Abs(player.position.x - 42) < 2)
+        if (!BogdanCampaign.Active && !BogdanStoryAndZones.IsInDialogue &&
+            Mathf.Abs(player.position.x - 42) < 2)
         {
             string next = zones[(zone + 1) % 4];
 
@@ -1189,7 +1247,7 @@ public class BogdanExpansion : MonoBehaviour
                 "КАЗИНО ПОДКРУТКИ",
                 style);
 
-            if (Mathf.Abs(player.position.x - 9) < 3)
+            if (!BogdanStoryAndZones.IsInDialogue && Mathf.Abs(player.position.x - 9) < 3)
             {
                 style.fontSize = 20;
 
@@ -1206,23 +1264,26 @@ public class BogdanExpansion : MonoBehaviour
                     style);
             }
 
-            for (int i = 0; i < 3; i++)
+            if (cam != null)
             {
-                Vector3 screen = cam.WorldToScreenPoint(
-                    new Vector3(
-                        7.7f + i * 1.3f,
-                        50.25f, 0));
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector3 screen = cam.WorldToScreenPoint(
+                        new Vector3(
+                            7.7f + i * 1.3f,
+                            50.25f, 0));
 
-                style.fontSize = 32;
-                style.normal.textColor = C("652038");
+                    style.fontSize = 32;
+                    style.normal.textColor = C("652038");
 
-                GUI.Label(
-                    new Rect(
-                        screen.x - 30,
-                        Screen.height - screen.y - 30,
-                        60, 60),
-                    reels[i].ToString(),
-                    style);
+                    GUI.Label(
+                        new Rect(
+                            screen.x - 30,
+                            Screen.height - screen.y - 30,
+                            60, 60),
+                        reels[i].ToString(),
+                        style);
+                }
             }
         }
     }

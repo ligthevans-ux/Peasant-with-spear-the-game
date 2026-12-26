@@ -46,6 +46,8 @@ public class OstrieGenerator : MonoBehaviour
     }
 #endif
 
+    public static OstrieGenerator Instance { get; private set; }
+
     Sprite pixel;
     Transform player;
     Transform body;
@@ -71,15 +73,46 @@ public class OstrieGenerator : MonoBehaviour
     bool grounded;
     bool knightDead;
     bool hitThisAttack;
+    bool justJumpedFromGround;
 
     float knightTimer;
     float messageTimer;
 
     string message = "";
+    GUIStyle guiStyle;
+
+    public Transform Player => player;
+    public Transform Body => body;
+    public Transform Spear => spear;
+    public Transform Knight => knight;
+    public Transform KnightBody => knightBody;
+    public List<Rect> Platforms => platforms;
+    public float Speed { get => speed; set => speed = value; }
+    public float JumpPower { get => jumpPower; set => jumpPower = value; }
+    public float Gravity { get => gravity; set => gravity = value; }
+    public float VelocityX { get => velocityX; set => velocityX = value; }
+    public float VelocityY { get => velocityY; set => velocityY = value; }
+    public float Facing { get => facing; set => facing = value; }
+    public float AttackTimer { get => attackTimer; set => attackTimer = value; }
+    public float AttackCooldown { get => attackCooldown; set => attackCooldown = value; }
+    public float Coyote { get => coyote; set => coyote = value; }
+    public float JumpBuffer { get => jumpBuffer; set => jumpBuffer = value; }
+    public bool Grounded { get => grounded; set => grounded = value; }
+    public bool KnightDead { get => knightDead; set => knightDead = value; }
+    public bool HitThisAttack { get => hitThisAttack; set => hitThisAttack = value; }
+    public bool JustJumpedFromGround => justJumpedFromGround;
+    public float KnightTimer { get => knightTimer; set => knightTimer = value; }
+    public float MessageTimer { get => messageTimer; set => messageTimer = value; }
+    public void PublicShowMessage(string text, float duration) => ShowMessage(text, duration);
 
     List<Rect> platforms = new List<Rect>();
     List<Transform> rain = new List<Transform>();
     List<Transform> ash = new List<Transform>();
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     Color C(string hex)
     {
@@ -813,7 +846,21 @@ void AnimateBogdan(float dt, float thrust)
 
     void Update()
     {
+        if (player == null || body == null || spear == null)
+            return;
+
         float dt = Time.deltaTime;
+        justJumpedFromGround = false;
+
+        if (BogdanStoryAndZones.IsInDialogue)
+        {
+            velocityX = 0f;
+            attackTimer = Mathf.Max(0f, attackTimer - dt);
+            attackCooldown = Mathf.Max(0f, attackCooldown - dt);
+            UpdateWeather(dt);
+            messageTimer -= dt;
+            return;
+        }
 
         float input = 0;
         bool jump = false;
@@ -848,11 +895,17 @@ void AnimateBogdan(float dt, float thrust)
         reset = Input.GetKeyDown(KeyCode.R);
 #endif
 
-        if (reset)
+        bool allowStandaloneReset = !BogdanCampaign.Active
+            && (BogdanApocalypse.Instance == null || BogdanApocalypse.Instance.State == 2)
+            && (BogdanSaveRoom.Instance == null || !BogdanSaveRoom.Instance.Inside)
+            && !BogdanStoryAndZones.IsInCustomZone;
+
+        if (reset && allowStandaloneReset)
         {
             Respawn();
             knightDead = false;
-            knight.gameObject.SetActive(true);
+            if (knight != null)
+                knight.gameObject.SetActive(true);
         }
 
         if (input != 0)
@@ -879,6 +932,7 @@ void AnimateBogdan(float dt, float thrust)
             grounded = false;
             coyote = 0;
             jumpBuffer = 0;
+            justJumpedFromGround = true;
         }
 
         Vector3 pos = player.position;
@@ -930,7 +984,11 @@ void AnimateBogdan(float dt, float thrust)
         attackCooldown -= dt;
         attackTimer -= dt;
 
-        if (attack && attackCooldown <= 0)
+        bool verticalSlashOverride = attack
+            && BogdanHollowCombat.Instance != null
+            && BogdanHollowCombat.Instance.WantsVerticalAttack(grounded);
+
+        if (attack && attackCooldown <= 0 && !verticalSlashOverride)
         {
             attackTimer = 0.24f;
             attackCooldown = 0.38f;
@@ -955,12 +1013,13 @@ void AnimateBogdan(float dt, float thrust)
 
     void UpdateKnight(float dt, float thrust)
     {
-        if (knightDead)
+        if (knightDead || knight == null || knightBody == null)
             return;
 
         float distance = knight.position.x - player.position.x;
+        float dy = Mathf.Abs(player.position.y - knight.position.y);
 
-        if (Mathf.Abs(distance) > 8)
+        if (Mathf.Abs(distance) > 8 || dy > 5f)
         {
             knightTimer = 0;
             knightBody.localPosition = Vector3.zero;
@@ -981,9 +1040,9 @@ void AnimateBogdan(float dt, float thrust)
             dt * 15);
 
         if (thrust > 0.5f && !hitThisAttack &&
-            distance * facing > 0 &&
+            distance * facing >= -0.25f &&
             Mathf.Abs(distance) <= 3.5f &&
-            player.position.y < 0.4f)
+            dy < 1.15f)
         {
             hitThisAttack = true;
 
@@ -1006,7 +1065,7 @@ void AnimateBogdan(float dt, float thrust)
         if (!knightDead &&
             cycle > 3.1f && cycle < 3.5f &&
             Mathf.Abs(distance) < 2.6f &&
-            player.position.y < 1.5f)
+            dy < 1.5f)
         {
             Respawn();
             ShowMessage("Жадность на втором ударе.", 2);
@@ -1015,6 +1074,8 @@ void AnimateBogdan(float dt, float thrust)
 
     void Respawn()
     {
+        if (player == null)
+            return;
         player.position = Vector3.zero;
         velocityX = 0;
         velocityY = 0;
@@ -1025,10 +1086,14 @@ void AnimateBogdan(float dt, float thrust)
 
     void UpdateWeather(float dt)
     {
+        if (cam == null)
+            return;
+
         float cx = cam.transform.position.x;
 
         foreach (Transform drop in rain)
         {
+            if (drop == null) continue;
             drop.position += new Vector3(-3, -13, 0) * dt;
 
             if (drop.position.y < -4 ||
@@ -1043,6 +1108,7 @@ void AnimateBogdan(float dt, float thrust)
 
         foreach (Transform ember in ash)
         {
+            if (ember == null) continue;
             ember.position += new Vector3(
                 -0.8f,
                 0.55f,
@@ -1060,6 +1126,9 @@ void AnimateBogdan(float dt, float thrust)
 
     void LateUpdate()
     {
+        if (player == null || cam == null)
+            return;
+
         Vector3 target = new Vector3(
             player.position.x + facing * 1.3f,
             Mathf.Max(3f, player.position.y + 1.5f),
@@ -1082,8 +1151,10 @@ void AnimateBogdan(float dt, float thrust)
         if (player == null)
             return;
 
-        GUIStyle style = new GUIStyle(GUI.skin.label);
+        if (guiStyle == null)
+            guiStyle = new GUIStyle(GUI.skin.label);
 
+        GUIStyle style = guiStyle;
         style.fontSize = Mathf.Max(16, Screen.height / 40);
         style.normal.textColor = C("E8D6B5");
         style.alignment = TextAnchor.MiddleCenter;
@@ -1096,8 +1167,12 @@ void AnimateBogdan(float dt, float thrust)
                 style);
         }
 
-        if (!knightDead &&
-            Mathf.Abs(player.position.x - 35) < 8)
+        bool inBoss = BogdanApocalypse.Instance != null && BogdanApocalypse.Instance.State == 3;
+        bool inSaveRoom = BogdanSaveRoom.Instance != null && BogdanSaveRoom.Instance.Inside;
+
+        if (!knightDead && !inBoss && !inSaveRoom && knight != null &&
+            Mathf.Abs(player.position.x - knight.position.x) < 8f &&
+            Mathf.Abs(player.position.y - knight.position.y) < 5f)
         {
             GUI.Label(
                 new Rect(0, Screen.height - 135,
@@ -1116,12 +1191,15 @@ void AnimateBogdan(float dt, float thrust)
             GUI.color = Color.white;
         }
 
-        style.fontSize = 15;
+        if (!inBoss && !inSaveRoom && !BogdanStoryAndZones.IsInDialogue)
+        {
+            style.fontSize = 15;
 
-        GUI.Label(
-            new Rect(0, Screen.height - 45,
-                Screen.width, 35),
-            "A/D — движение     SPACE — прыжок     ЛКМ — укол     R — рестарт",
-            style);
+            GUI.Label(
+                new Rect(0, Screen.height - 45,
+                    Screen.width, 35),
+                "A/D — движение     SPACE — прыжок     ЛКМ — укол     R — рестарт",
+                style);
+        }
     }
 }

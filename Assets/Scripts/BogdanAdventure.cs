@@ -10,6 +10,8 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(250)]
 public class BogdanAdventure : MonoBehaviour
 {
+    public static BogdanAdventure Instance { get; private set; }
+
     OstrieGenerator game;
     BogdanExpansion expansion;
     BogdanHitEffects effects;
@@ -48,6 +50,27 @@ public class BogdanAdventure : MonoBehaviour
     bool ready;
     bool showMap;
     bool showSkills;
+
+    public int Room { get => room; set => room = value; }
+    public int XP { get => xp; set => xp = value; }
+    public int Level { get => level; set => level = value; }
+    public int Points { get => points; set => points = value; }
+    public int SpeedLevel { get => speedLevel; set => speedLevel = value; }
+    public int JumpLevel { get => jumpLevel; set => jumpLevel = value; }
+    public bool DoubleJump { get => doubleJump; set => doubleJump = value; }
+    public bool AirJumpUsed { get => airJumpUsed; set => airJumpUsed = value; }
+    public bool Ready => ready;
+    public bool ShowMap { get => showMap; set => showMap = value; }
+    public bool ShowSkills { get => showSkills; set => showSkills = value; }
+    public IList LootList => loot;
+    public int CurrentRoomPublic() => CurrentRoom();
+    public void PublicTravel(int target, float x, float y) => Travel(target, x, y);
+    public void PublicAddXP(int amount) => AddXP(amount);
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     float noticeTime;
     float doorCooldown;
@@ -554,13 +577,13 @@ public class BogdanAdventure : MonoBehaviour
         noticeTime -= Time.deltaTime;
         doorCooldown -= Time.deltaTime;
 
-        if (reset)
+        if (reset && !BogdanStoryAndZones.IsInDialogue)
         {
-            if (!BogdanCampaign.Active)
+            if (!BogdanCampaign.Active && expansion != null)
             {
                 room = -1;
                 expansion.enabled = true;
-                zoneField.SetValue(expansion, 0);
+                expansion.Zone = 0;
                 if (body != null)
                     body.gameObject.SetActive(true);
             }
@@ -568,6 +591,13 @@ public class BogdanAdventure : MonoBehaviour
             showSkills = false;
             showMap = false;
             airJumpUsed = false;
+            return;
+        }
+
+        if (BogdanStoryAndZones.IsInDialogue)
+        {
+            showMap = false;
+            showSkills = false;
             return;
         }
 
@@ -583,13 +613,13 @@ public class BogdanAdventure : MonoBehaviour
             showMap = false;
         }
 
-        if (showSkills)
+        if (showSkills && game != null)
         {
             if (one && points >= 1 && speedLevel < 3)
             {
                 speedLevel++;
                 points--;
-                speedField.SetValue(game, 7f + speedLevel * 0.7f);
+                game.Speed = 7f + speedLevel * 0.7f;
                 Say("СКОРОСТЬ УВЕЛИЧЕНА");
             }
 
@@ -597,7 +627,7 @@ public class BogdanAdventure : MonoBehaviour
             {
                 jumpLevel++;
                 points--;
-                jumpField.SetValue(game, 14f + jumpLevel * 0.65f);
+                game.JumpPower = 14f + jumpLevel * 0.65f;
                 Say("ПРЫЖОК УЛУЧШЕН");
             }
 
@@ -609,17 +639,24 @@ public class BogdanAdventure : MonoBehaviour
             }
         }
 
-        bool grounded = (bool)groundedField.GetValue(game);
-        float vy = (float)vyField.GetValue(game);
-
-        if (grounded)
-            airJumpUsed = false;
-
-        if (doubleJump && jump && !grounded && !airJumpUsed && vy < 11.5f)
+        if (game != null)
         {
-            vyField.SetValue(game, 13.5f);
-            airJumpUsed = true;
+            bool grounded = game.Grounded;
+            float vy = game.VelocityY;
+
+            if (grounded)
+                airJumpUsed = false;
+
+            if (doubleJump && jump && !grounded && !airJumpUsed &&
+                !game.JustJumpedFromGround && vy < 11.5f)
+            {
+                game.VelocityY = 13.5f;
+                airJumpUsed = true;
+            }
         }
+
+        if (BogdanStoryAndZones.IsInCustomZone)
+            return;
 
         UpdateLoot();
 
@@ -652,7 +689,7 @@ public class BogdanAdventure : MonoBehaviour
 
             if (nearby != null && up && doorCooldown <= 0)
             {
-                if (nearby.locked && !(bool)deadField.GetValue(game))
+                if (nearby.locked && game != null && !game.KnightDead)
                     Say("ПЕЧАТЬ РЫЦАРЯ. ПОБЕДИ ВЕЛЬВЕТА.");
                 else
                     Travel(nearby.to, nearby.targetX, nearby.targetY);
@@ -668,31 +705,39 @@ public class BogdanAdventure : MonoBehaviour
 
     int CurrentRoom()
     {
-        return room >= 4 ? room : (int)zoneField.GetValue(expansion);
+        if (room >= 4) return room;
+        return expansion != null ? expansion.Zone : 0;
     }
 
     void Travel(int target, float x, float y)
     {
-        if (target >= 4)
+        if (expansion != null)
         {
-            room = target;
-            expansion.enabled = false;
-        }
-        else
-        {
-            room = -1;
-            zoneField.SetValue(expansion, target);
-            expansion.enabled = true;
+            if (target >= 4)
+            {
+                room = target;
+                expansion.enabled = false;
+            }
+            else
+            {
+                room = -1;
+                expansion.Zone = target;
+                expansion.enabled = true;
+            }
         }
 
         if (body != null)
             body.gameObject.SetActive(true);
 
-        player.position = new Vector3(x, y + 0.12f, 0);
+        if (player != null)
+            player.position = new Vector3(x, y + 0.12f, 0);
 
-        vxField.SetValue(game, 0f);
-        vyField.SetValue(game, 0f);
-        groundedField.SetValue(game, false);
+        if (game != null)
+        {
+            game.VelocityX = 0f;
+            game.VelocityY = 0f;
+            game.Grounded = false;
+        }
 
         if (cam != null)
             cam.transform.position = new Vector3(x, y + 3, -10);
@@ -723,33 +768,20 @@ public class BogdanAdventure : MonoBehaviour
     void DrawCampaignMap(GUIStyle text)
     {
         if (campaign == null)
-            campaign = FindFirstObjectByType<BogdanCampaign>();
+            campaign = BogdanCampaign.Instance != null ? BogdanCampaign.Instance : FindFirstObjectByType<BogdanCampaign>();
 
         if (apocalypse == null)
-            apocalypse = FindFirstObjectByType<BogdanApocalypse>();
+            apocalypse = BogdanApocalypse.Instance != null ? BogdanApocalypse.Instance : FindFirstObjectByType<BogdanApocalypse>();
 
-        int[] route = null;
-        string[] locations = null;
-
-        if (campaign != null)
-        {
-            FieldInfo rf = typeof(BogdanCampaign).GetField("route", anyFlags);
-            FieldInfo lf = typeof(BogdanCampaign).GetField("locations", anyFlags);
-            if (rf != null) route = rf.GetValue(campaign) as int[];
-            if (lf != null) locations = lf.GetValue(campaign) as string[];
-        }
+        int[] route = campaign != null ? campaign.Route : null;
+        string[] locations = campaign != null ? campaign.Locations : null;
 
         if (route == null || locations == null || route.Length != locations.Length)
             return;
 
-        int defeated = 0;
-        if (apocalypse != null)
-        {
-            FieldInfo df = typeof(BogdanApocalypse).GetField("defeated", anyFlags);
-            if (df != null) defeated = (int)df.GetValue(apocalypse);
-        }
+        int defeated = apocalypse != null ? apocalypse.Defeated : 0;
 
-        bool knightDead = (bool)deadField.GetValue(game);
+        bool knightDead = game != null && game.KnightDead;
         int currentRoom = CurrentRoom();
 
         float w = Mathf.Min(680, Screen.width - 30);
@@ -813,14 +845,15 @@ public class BogdanAdventure : MonoBehaviour
         text.normal.textColor = C("E9D7B2");
 
         // Опыт
+        int needed = Mathf.Max(1, XPNeeded());
         GUI.color = C("242638");
         GUI.DrawTexture(new Rect(22, 92, 165, 8), Texture2D.whiteTexture);
 
         GUI.color = C("69CAE5");
-        GUI.DrawTexture(new Rect(22, 92, 165f * xp / XPNeeded(), 8), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(22, 92, 165f * Mathf.Clamp01((float)xp / needed), 8), Texture2D.whiteTexture);
         GUI.color = Color.white;
 
-        GUI.Label(new Rect(22, 102, 290, 25), "УР. " + level + "  ОПЫТ " + xp + "/" + XPNeeded(), text);
+        GUI.Label(new Rect(22, 102, 290, 25), "УР. " + level + "  ОПЫТ " + xp + "/" + needed, text);
 
         text.fontSize = 13;
         GUI.Label(new Rect(22, 127, 300, 25), "P — навыки (" + points + ")", text);
@@ -829,7 +862,7 @@ public class BogdanAdventure : MonoBehaviour
         text.alignment = TextAnchor.MiddleCenter;
         text.fontSize = 19;
 
-        if (nearby != null && !BogdanCampaign.Active)
+        if (nearby != null && !BogdanCampaign.Active && !BogdanStoryAndZones.IsInDialogue)
         {
             GUI.Label(new Rect(0, Screen.height - 105, Screen.width, 40), "[W] " + nearby.label, text);
         }
@@ -841,7 +874,7 @@ public class BogdanAdventure : MonoBehaviour
         }
 
         // Названия для 7–13 локаций теперь рисует только BogdanCampaign
-        if (room == 4 || room == 5)
+        if ((room == 4 || room == 5) && !BogdanStoryAndZones.IsInCustomZone)
         {
             text.alignment = TextAnchor.MiddleRight;
             text.normal.textColor = C("E9D7B2");

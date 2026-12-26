@@ -888,7 +888,7 @@ public class BogdanAtmosphere : MonoBehaviour
         float alpha = color.a;
         float t = 0;
 
-        while (t < duration)
+        while (t < duration && obj != null)
         {
             float dt = Time.deltaTime;
 
@@ -907,12 +907,14 @@ public class BogdanAtmosphere : MonoBehaviour
 
             color.a = alpha * life;
 
-            sr.color = color;
+            if (sr != null)
+                sr.color = color;
 
             yield return null;
         }
 
-        Destroy(obj);
+        if (obj != null)
+            Destroy(obj);
     }
 
     void Update()
@@ -1005,6 +1007,7 @@ public class BogdanAtmosphere : MonoBehaviour
     }
 
     float volumeTimer;
+    GUIStyle volumeStyle;
 
     void ShowVolume()
     {
@@ -1051,8 +1054,10 @@ public class BogdanAtmosphere : MonoBehaviour
 
         if (volumeTimer > 0)
         {
-            GUIStyle style =
-                new GUIStyle(GUI.skin.label);
+            if (volumeStyle == null)
+                volumeStyle = new GUIStyle(GUI.skin.label);
+
+            GUIStyle style = volumeStyle;
 
             style.alignment = TextAnchor.MiddleCenter;
             style.fontSize = 19;

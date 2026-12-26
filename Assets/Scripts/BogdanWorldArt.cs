@@ -11,6 +11,9 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(1350)]
 public class BogdanWorldArt : MonoBehaviour
 {
+    public static BogdanWorldArt Instance { get; private set; }
+    public static bool HasPixelDashGhost => Instance != null && Instance.ready && Instance.bogdanSR != null;
+
     OstrieGenerator game;
     BogdanExpansion expansion;
     BogdanAdventure adventure;
@@ -20,6 +23,11 @@ public class BogdanWorldArt : MonoBehaviour
     BogdanGifts gifts;
     BogdanHollowCombat hollow;
     BogdanDeadCellsArt deadCells;
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     Camera cam;
     Transform player;
@@ -434,13 +442,13 @@ public class BogdanWorldArt : MonoBehaviour
             return;
 
         int room = CurrentRoom();
-        bool show = (state == 2 || state == 3 || state == 4) && room != 6;
+        bool show = (state == 2 || state == 3 || state == 4) && room != 6 && !BogdanStoryAndZones.IsInCustomZone;
         if (bgRoot.gameObject.activeSelf != show)
             bgRoot.gameObject.SetActive(show);
 
         if (!show) return;
 
-        int key = state == 3 ? 1000 + GetInt(apocalypse, "bossID") : room;
+        int key = state == 3 ? 1000 + (apocalypse != null ? apocalypse.BossID : 0) : room;
         if (key != lastBgKey)
         {
             lastBgKey = key;
@@ -799,7 +807,9 @@ public class BogdanWorldArt : MonoBehaviour
             return;
 
         // Проверка получения урона для красной рамки вокруг портрета
-        int curHP = state == 3 ? GetInt(apocalypse, "playerHP") : GetInt(expansion, "hp");
+        int curHP = state == 3
+            ? (apocalypse != null ? apocalypse.PlayerHP : 5)
+            : (expansion != null ? expansion.HP : 5);
         if (curHP < lastKnownHP)
             hurtBorderFlash = 0.55f;
         lastKnownHP = curHP;
@@ -808,9 +818,9 @@ public class BogdanWorldArt : MonoBehaviour
         float dt = Time.deltaTime;
         visualSlashTimer = Mathf.Max(0f, visualSlashTimer - dt);
 
-        int hMode = hollow != null ? GetInt(hollow, "slashMode") : 0;
-        float hTimer = hollow != null ? GetFloat(hollow, "slashTimer") : 0f;
-        float dashTimer = hollow != null ? GetFloat(hollow, "dashTimer") : 0f;
+        int hMode = hollow != null ? hollow.SlashMode : 0;
+        float hTimer = hollow != null ? hollow.SlashTimer : 0f;
+        float dashTimer = hollow != null ? hollow.DashTimer : 0f;
 
         // Фиксируем момент начала удара вниз (пого) или вверх
         if (hTimer > lastHollowSlashTimer + 0.04f && (hMode == 1 || hMode == 2))
@@ -829,9 +839,10 @@ public class BogdanWorldArt : MonoBehaviour
         // 1. Вертикальные удары (вниз / вверх) — перекрываем спрайт поверх BogdanDeadCellsArt
         if (visualSlashTimer > 0f && (visualSlashMode == 1 || visualSlashMode == 2))
         {
-            float facing = Mathf.Sign(GetFloat(game, "facing"));
+            float facing = game != null ? Mathf.Sign(game.Facing) : 1f;
             if (facing == 0f) facing = 1f;
             body.localScale = new Vector3(facing, 1f, 1f);
+            body.localRotation = Quaternion.identity;
 
             if (visualSlashMode == 1)
             {
@@ -921,7 +932,7 @@ public class BogdanWorldArt : MonoBehaviour
 
         if (dir != 0f)
         {
-            Set(game, "facing", dir);
+            if (game != null) game.Facing = dir;
             if (body != null)
                 body.localScale = new Vector3(dir, 1f, 1f);
         }
@@ -965,7 +976,7 @@ public class BogdanWorldArt : MonoBehaviour
         if (!ready || player == null)
             return;
 
-        int state = GetInt(apocalypse, "state");
+        int state = apocalypse != null ? apocalypse.State : 2;
 
         if (state != lastState)
         {
@@ -976,7 +987,8 @@ public class BogdanWorldArt : MonoBehaviour
         UpdateParallax(state);
         SyncBossArenaPlatforms(state);
 
-        if ((state == 2 || state == 3) && !GetBool(save, "inside"))
+        bool inSave = save != null && save.Inside;
+        if ((state == 2 || state == 3) && !inSave)
             UpdateBogdanCombatVisuals(state);
     }
 
@@ -995,8 +1007,8 @@ public class BogdanWorldArt : MonoBehaviour
         if (!ready || texPortrait == null)
             return;
 
-        int state = GetInt(apocalypse, "state");
-        if ((state != 2 && state != 3) || GetBool(save, "inside"))
+        int state = apocalypse != null ? apocalypse.State : 2;
+        if ((state != 2 && state != 3) || (save != null && save.Inside))
             return;
 
         int oldDepth = GUI.depth;

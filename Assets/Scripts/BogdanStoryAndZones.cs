@@ -10,9 +10,30 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(1450)]
 public class BogdanStoryAndZones : MonoBehaviour
 {
+    public static BogdanStoryAndZones Instance { get; private set; }
+    public static bool IsInDialogue => Instance != null && Instance.inDialogue;
+    public static bool IsInCustomZone => Instance != null && Instance.customZone >= 20;
+    public int CustomZone => customZone;
+
     const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     const float SwampY = 420f;
     const float JunkyardY = 460f;
+
+    void Awake()
+    {
+        Instance = this;
+    }
+
+    public void ExitCustomZoneSilent()
+    {
+        customZone = -1;
+        inDialogue = false;
+        activeNPC = null;
+        nearNPC = null;
+        nearPortal = null;
+        if (activeBgSR != null)
+            activeBgSR.gameObject.SetActive(false);
+    }
 
     OstrieGenerator game;
     BogdanExpansion expansion;
@@ -269,9 +290,9 @@ public class BogdanStoryAndZones : MonoBehaviour
     int CurrentRoom()
     {
         if (customZone >= 20) return customZone;
-        if (GetBool(save, "inside")) return -1;
-        int r = GetInt(adventure, "room");
-        return r >= 4 ? r : GetInt(expansion, "zone");
+        if (save != null && save.Inside) return -1;
+        if (adventure != null) return adventure.CurrentRoomPublic();
+        return expansion != null ? expansion.Zone : 0;
     }
 
     void EnterCustomZone(int zone)
@@ -281,39 +302,62 @@ public class BogdanStoryAndZones : MonoBehaviour
         returnY = player.position.y;
 
         customZone = zone;
-        expansion.enabled = false;
-        adventure.enabled = false;
+        if (expansion != null) expansion.enabled = false;
+        // BogdanAdventure остаётся включённым, чтобы в Топях и на Свалке работал двойной прыжок, опыт, карта и навыки
 
         float y = zone == 20 ? SwampY : JunkyardY;
         player.position = new Vector3(3f, y + 0.1f, 0);
-        Set(game, "velocityX", 0f);
-        Set(game, "velocityY", 0f);
-        Set(game, "grounded", false);
-        cam.transform.position = new Vector3(3f, y + 3f, -10f);
+        if (game != null)
+        {
+            game.VelocityX = 0f;
+            game.VelocityY = 0f;
+            game.Grounded = false;
+        }
+        if (adventure != null)
+            adventure.AirJumpUsed = false;
+        if (cam != null)
+            cam.transform.position = new Vector3(3f, y + 3f, -10f);
         portalCooldown = 0.6f;
     }
 
     void ExitCustomZone()
     {
         customZone = -1;
-        activeBgSR.gameObject.SetActive(false);
-        adventure.enabled = true;
-        typeof(BogdanAdventure).GetMethod("Travel", Flags)?.Invoke(adventure, new object[] { returnRoom, returnX, returnY });
+        if (activeBgSR != null)
+            activeBgSR.gameObject.SetActive(false);
+        if (adventure != null)
+        {
+            adventure.enabled = true;
+            adventure.PublicTravel(returnRoom, returnX, returnY);
+        }
+        if (save != null && player != null)
+            save.SyncLastState(player.position, returnRoom);
         portalCooldown = 0.6f;
     }
 
     void StartDialogue(StoryNPC npc)
     {
+        if (npc == null || npc.lines == null || npc.lines.Length == 0)
+            return;
+
         inDialogue = true;
         activeNPC = npc;
         lineIndex = 0;
         visibleChars = 0;
         typeTimer = 0f;
-        Set(game, "velocityX", 0f);
+        if (game != null)
+            game.VelocityX = 0f;
     }
 
     void AdvanceDialogue()
     {
+        if (activeNPC == null || activeNPC.lines == null || lineIndex < 0 || lineIndex >= activeNPC.lines.Length)
+        {
+            inDialogue = false;
+            activeNPC = null;
+            return;
+        }
+
         string full = activeNPC.lines[lineIndex].text;
         if (visibleChars < full.Length)
         {
@@ -328,9 +372,10 @@ public class BogdanStoryAndZones : MonoBehaviour
             if (!activeNPC.rewarded)
             {
                 activeNPC.rewarded = true;
-                int c = GetInt(expansion, "coins");
-                Set(expansion, "coins", c + activeNPC.rewardCoins);
-                typeof(BogdanAdventure).GetMethod("AddXP", Flags)?.Invoke(adventure, new object[] { activeNPC.rewardXP });
+                if (expansion != null)
+                    expansion.Coins += activeNPC.rewardCoins;
+                if (adventure != null)
+                    adventure.PublicAddXP(activeNPC.rewardXP);
             }
             activeNPC = null;
             portalCooldown = 0.35f;
@@ -345,11 +390,16 @@ public class BogdanStoryAndZones : MonoBehaviour
     {
         if (!ready || player == null) return;
 
-        int state = GetInt(apocalypse, "state");
-        if (state != 2 || GetBool(save, "inside"))
+        int state = apocalypse != null ? apocalypse.State : 2;
+        bool inSave = save != null && save.Inside;
+        if (state != 2 || inSave)
         {
             inDialogue = false;
-            activeBgSR.gameObject.SetActive(false);
+            activeNPC = null;
+            if (state == 0 || state == 1)
+                customZone = -1;
+            if (activeBgSR != null)
+                activeBgSR.gameObject.SetActive(false);
             return;
         }
 
@@ -371,9 +421,19 @@ public class BogdanStoryAndZones : MonoBehaviour
 
         if (inDialogue)
         {
-            Set(game, "velocityX", 0f);
-            Set(game, "attackTimer", 0f);
-            Set(game, "attackCooldown", 0.2f);
+            if (activeNPC == null || activeNPC.lines == null || lineIndex < 0 || lineIndex >= activeNPC.lines.Length)
+            {
+                inDialogue = false;
+                activeNPC = null;
+                return;
+            }
+
+            if (game != null)
+            {
+                game.VelocityX = 0f;
+                game.AttackTimer = 0f;
+                game.AttackCooldown = 0.2f;
+            }
 
             typeTimer += Time.unscaledDeltaTime * 42f;
             visibleChars = Mathf.Min(activeNPC.lines[lineIndex].text.Length, Mathf.FloorToInt(typeTimer));
@@ -387,8 +447,19 @@ public class BogdanStoryAndZones : MonoBehaviour
         {
             float baseY = customZone == 20 ? SwampY : JunkyardY;
             Vector3 p = player.position;
+            if (p.y < baseY - 25f)
+            {
+                // Внешний телепорт (например загрузка сохранения) увёл игрока из доп. зоны
+                ExitCustomZoneSilent();
+                return;
+            }
             p.x = Mathf.Clamp(p.x, -5f, 36f);
-            if (p.y < baseY - 4f) { p.x = 3f; p.y = baseY + 0.2f; Set(game, "velocityY", 0f); }
+            if (p.y < baseY - 4f)
+            {
+                p.x = 3f;
+                p.y = baseY + 0.2f;
+                if (game != null) game.VelocityY = 0f;
+            }
             player.position = p;
         }
 
@@ -426,9 +497,10 @@ public class BogdanStoryAndZones : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!ready || cam == null) return;
+        if (!ready || cam == null || activeBgSR == null) return;
 
-        bool showBg = customZone >= 20 && GetInt(apocalypse, "state") == 2;
+        int state = apocalypse != null ? apocalypse.State : 2;
+        bool showBg = customZone >= 20 && state == 2;
         activeBgSR.gameObject.SetActive(showBg);
         if (!showBg) return;
 
@@ -451,7 +523,7 @@ public class BogdanStoryAndZones : MonoBehaviour
 
     void OnGUI()
     {
-        if (!ready || GetInt(apocalypse, "state") != 2 || GetBool(save, "inside")) return;
+        if (!ready || (apocalypse != null && apocalypse.State != 2) || (save != null && save.Inside)) return;
 
         if (uiStyle == null)
         {
@@ -462,9 +534,26 @@ public class BogdanStoryAndZones : MonoBehaviour
         int oldDepth = GUI.depth;
         GUI.depth = -250;
 
-        // Название новой локации
+        // Название новой локации + ХП и золото (BogdanExpansion и BogdanCampaign в доп. зонах их не рисуют)
         if (customZone >= 20)
         {
+            if (expansion != null && !expansion.enabled)
+            {
+                int hp = expansion.HP;
+                int maxHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
+                for (int i = 0; i < maxHP; i++)
+                {
+                    GUI.color = i < hp ? new Color(0.74f, 0.21f, 0.28f) : new Color(0.24f, 0.16f, 0.18f);
+                    GUI.DrawTexture(new Rect(22 + i * 33, 22, 27, 24), Texture2D.whiteTexture);
+                }
+                GUI.color = Color.white;
+                uiStyle.alignment = TextAnchor.MiddleLeft;
+                uiStyle.fontStyle = FontStyle.Bold;
+                uiStyle.fontSize = 16;
+                uiStyle.normal.textColor = new Color(0.92f, 0.76f, 0.42f);
+                GUI.Label(new Rect(22, 52, 240, 30), "ЗОЛОТО: " + expansion.Coins, uiStyle);
+            }
+
             uiStyle.alignment = TextAnchor.MiddleRight;
             uiStyle.fontStyle = FontStyle.Bold;
             uiStyle.fontSize = 18;
@@ -487,7 +576,8 @@ public class BogdanStoryAndZones : MonoBehaviour
         }
 
         // Диалоговое окно с портретом говорящего
-        if (inDialogue && activeNPC != null)
+        if (inDialogue && activeNPC != null && activeNPC.lines != null &&
+            lineIndex >= 0 && lineIndex < activeNPC.lines.Length)
         {
             DialogueLine line = activeNPC.lines[lineIndex];
             float boxW = Mathf.Min(780f, Screen.width - 40f);
