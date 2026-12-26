@@ -1054,45 +1054,28 @@ public class BogdanAtmosphere : MonoBehaviour
 
         if (volumeTimer > 0)
         {
-            if (volumeStyle == null)
-                volumeStyle = new GUIStyle(GUI.skin.label);
+            Rect r = new Rect(Screen.width * 0.5f - 185f, Screen.height * 0.5f - 44f, 370f, 88f);
+            BogdanUITheme.DrawPanel(r);
 
-            GUIStyle style = volumeStyle;
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(r.x, r.y + 10f, r.width, 32f),
+                "ГРОМКОСТЬ: " + Mathf.RoundToInt(volume * 100) + "%",
+                16,
+                new Color(0.95f, 0.85f, 0.65f),
+                TextAnchor.MiddleCenter,
+                true,
+                false
+            );
 
-            style.alignment = TextAnchor.MiddleCenter;
-            style.fontSize = 19;
-            style.fontStyle = FontStyle.Bold;
-
-            style.normal.textColor =
-                new Color(0.92f, 0.82f, 0.63f);
-
-            GUI.color = new Color(0, 0, 0, 0.8f);
-
-            GUI.DrawTexture(
-                new Rect(
-                    Screen.width / 2 - 180,
-                    Screen.height / 2 - 40,
-                    360, 80),
-                Texture2D.whiteTexture);
-
-            GUI.color = Color.white;
-
-            GUI.Label(
-                new Rect(
-                    0, Screen.height / 2 - 35,
-                    Screen.width, 35),
-                "ГРОМКОСТЬ: " +
-                Mathf.RoundToInt(volume * 100) + "%",
-                style);
-
-            GUI.Label(
-                new Rect(
-                    0, Screen.height / 2,
-                    Screen.width, 35),
-                musicEnabled
-                    ? "МУЗЫКА: ВКЛ"
-                    : "МУЗЫКА: ВЫКЛ",
-                style);
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(r.x, r.y + 44f, r.width, 32f),
+                musicEnabled ? "МУЗЫКА: ВКЛ" : "МУЗЫКА: ВЫКЛ",
+                15,
+                musicEnabled ? new Color(0.68f, 0.95f, 0.74f) : new Color(0.92f, 0.52f, 0.50f),
+                TextAnchor.MiddleCenter,
+                true,
+                false
+            );
         }
 
         GUI.color = original;

@@ -760,14 +760,7 @@ public class BogdanAdventure : MonoBehaviour
 
     void Panel(float x, float y, float w, float h)
     {
-        GUI.color = C("10121AF2");
-        GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
-
-        GUI.color = C("B18D52");
-        GUI.DrawTexture(new Rect(x, y, w, 2), Texture2D.whiteTexture);
-        GUI.DrawTexture(new Rect(x, y + h - 2, w, 2), Texture2D.whiteTexture);
-
-        GUI.color = Color.white;
+        BogdanUITheme.DrawPanel(new Rect(x, y, w, h));
     }
 
     void DrawCampaignMap(GUIStyle text)
@@ -838,6 +831,7 @@ public class BogdanAdventure : MonoBehaviour
 
         if (labelStyle == null)
             labelStyle = new GUIStyle(GUI.skin.label);
+        BogdanUITheme.ApplyFont(labelStyle);
 
         int oldDepth = GUI.depth;
         GUI.depth = (showMap || showSkills) ? -220 : -90;
@@ -846,77 +840,45 @@ public class BogdanAdventure : MonoBehaviour
         text.alignment = TextAnchor.MiddleLeft;
         text.fontStyle = FontStyle.Normal;
         text.wordWrap = false;
-        text.fontSize = 16;
-        text.normal.textColor = C("E9D7B2");
 
-        // Опыт
+        // Компактная пиксельная плашка опыта и уровня
         int needed = Mathf.Max(1, XPNeeded());
-        GUI.color = C("242638");
-        GUI.DrawTexture(new Rect(22, 92, 165, 8), Texture2D.whiteTexture);
-
-        GUI.color = C("69CAE5");
-        GUI.DrawTexture(new Rect(22, 92, 165f * Mathf.Clamp01((float)xp / needed), 8), Texture2D.whiteTexture);
-        GUI.color = Color.white;
-
-        GUI.Label(new Rect(22, 102, 290, 25), "УР. " + level + "  ОПЫТ " + xp + "/" + needed, text);
-
-        text.fontSize = 13;
-        GUI.Label(new Rect(22, 127, 300, 25), "P — навыки (" + points + ")", text);
-        GUI.Label(new Rect(22, 145, 300, 25), "TAB — карта", text);
-
-        text.alignment = TextAnchor.MiddleCenter;
-        text.fontSize = 19;
+        BogdanUITheme.DrawXPPanel(18f, 76f, 192f, level, xp, needed, points);
 
         if (nearby != null && !BogdanCampaign.Active && !BogdanStoryAndZones.IsInDialogue)
-        {
-            GUI.Label(new Rect(0, Screen.height - 105, Screen.width, 40), "[W] " + nearby.label, text);
-        }
+            BogdanUITheme.DrawPromptBanner("[W] " + nearby.label, 114f);
 
-        if (noticeTime > 0)
-        {
-            text.normal.textColor = C("8DE1EB");
-            GUI.Label(new Rect(0, Screen.height * 0.32f, Screen.width, 38), notice, text);
-        }
+        if (noticeTime > 0 && !string.IsNullOrEmpty(notice))
+            BogdanUITheme.DrawNoticeBanner(notice, 0.28f, C("8DE1EB"));
 
-        // Названия для 7–13 локаций теперь рисует только BogdanCampaign
+        // Названия для 7–13 локаций рисует BogdanCampaign
         if ((room == 4 || room == 5) && !BogdanStoryAndZones.IsInCustomZone)
-        {
-            text.alignment = TextAnchor.MiddleRight;
-            text.normal.textColor = C("E9D7B2");
-            GUI.Label(
-                new Rect(Screen.width - 320, 15, 300, 40),
-                room == 4 ? "СТАРЫЕ ШАХТЫ" : "КОЛОКОЛЬНЯ",
-                text);
-        }
+            BogdanUITheme.DrawZoneTag(room == 4 ? "СТАРЫЕ ШАХТЫ" : "КОЛОКОЛЬНЯ");
 
         if (showSkills)
         {
-            float w = Mathf.Min(620, Screen.width - 30);
-            float h = 330;
+            float w = Mathf.Min(640, Screen.width - 30);
+            float h = 340;
             float x = (Screen.width - w) / 2;
             float y = (Screen.height - h) / 2;
 
             Panel(x, y, w, h);
 
-            text.alignment = TextAnchor.MiddleCenter;
-            text.fontSize = 25;
-            text.normal.textColor = C("EBC278");
-            GUI.Label(new Rect(x, y + 15, w, 45), "НАВЫКИ БАТРАКА", text);
-
-            text.fontSize = 18;
-            text.normal.textColor = Color.white;
-            GUI.Label(new Rect(x, y + 65, w, 35), "Свободные очки: " + points, text);
-            GUI.Label(new Rect(x, y + 110, w, 35), "[1] Скорость — " + speedLevel + "/3    Цена: 1", text);
-            GUI.Label(new Rect(x, y + 155, w, 35), "[2] Высота прыжка — " + jumpLevel + "/3    Цена: 1", text);
-            GUI.Label(
-                new Rect(x, y + 200, w, 35),
-                doubleJump ? "[3] Двойной прыжок — ИЗУЧЕНО" : "[3] Двойной прыжок — Цена: 2",
-                text);
-
-            text.fontSize = 14;
-            text.normal.textColor = C("A8A19B");
-            GUI.Label(new Rect(x, y + 240, w, 28), "Двойной прыжок работает и на аренах боссов.", text);
-            GUI.Label(new Rect(x, y + 275, w, 35), "P — закрыть", text);
+            BogdanUITheme.DrawOutlinedText(new Rect(x, y + 18, w, 40), "НАВЫКИ БАТРАКА", 22, C("F2C879"), TextAnchor.MiddleCenter, true, false);
+            BogdanUITheme.DrawOutlinedText(new Rect(x, y + 66, w, 30), "Свободные очки: " + points, 15, Color.white, TextAnchor.MiddleCenter, true, false);
+            BogdanUITheme.DrawOutlinedText(new Rect(x, y + 110, w, 32), "[1] Скорость — " + speedLevel + "/3   (Цена: 1)", 14, C("E6DEC8"), TextAnchor.MiddleCenter, false, false);
+            BogdanUITheme.DrawOutlinedText(new Rect(x, y + 152, w, 32), "[2] Высота прыжка — " + jumpLevel + "/3   (Цена: 1)", 14, C("E6DEC8"), TextAnchor.MiddleCenter, false, false);
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(x, y + 194, w, 32),
+                doubleJump ? "[3] Двойной прыжок — ИЗУЧЕНО" : "[3] Двойной прыжок   (Цена: 2)",
+                14,
+                doubleJump ? C("8EE69E") : C("E6DEC8"),
+                TextAnchor.MiddleCenter,
+                false,
+                false
+            );
+            BogdanUITheme.DrawOutlinedText(new Rect(x, y + 244, w, 26), "Двойной прыжок работает и на аренах боссов.", 11, C("A8A19B"), TextAnchor.MiddleCenter, false, false);
+            BogdanUITheme.DrawOutlinedText(new Rect(x, y + 282, w, 30), "[P] — закрыть", 13, C("D9B978"), TextAnchor.MiddleCenter, true, false);
         }
 
         if (showMap)
@@ -934,10 +896,7 @@ public class BogdanAdventure : MonoBehaviour
 
                 Panel(x, y, w, h);
 
-                text.alignment = TextAnchor.MiddleCenter;
-                text.fontSize = 24;
-                text.normal.textColor = C("EBC278");
-                GUI.Label(new Rect(x, y + 15, w, 45), "КАРТА МИРА", text);
+                BogdanUITheme.DrawOutlinedText(new Rect(x, y + 16, w, 40), "КАРТА МИРА", 22, C("F2C879"), TextAnchor.MiddleCenter, true, false);
 
                 string[] names =
                 {
@@ -951,16 +910,21 @@ public class BogdanAdventure : MonoBehaviour
                     "Цитадель / Хутор", "Хутор / Лес / Башня", "Лес / Шахты"
                 };
 
-                text.fontSize = 15;
                 for (int i = 0; i < names.Length; i++)
                 {
                     bool current = CurrentRoom() == i;
-                    text.normal.textColor = current ? C("70E6DA") : C("D8C9AD");
-                    GUI.Label(new Rect(x, y + 65 + i * 36, w, 32),
-                        (current ? "> " : "") + names[i] + " — " + routes[i], text);
+                    BogdanUITheme.DrawOutlinedText(
+                        new Rect(x + 20, y + 66 + i * 36, w - 40, 32),
+                        (current ? "> " : "") + names[i] + " — " + routes[i],
+                        13,
+                        current ? C("70E6DA") : C("D8C9AD"),
+                        TextAnchor.MiddleCenter,
+                        current,
+                        false
+                    );
                 }
 
-                GUI.Label(new Rect(x, y + 295, w, 35), "Голубые двери — W. Золотые ворота — E.", text);
+                BogdanUITheme.DrawOutlinedText(new Rect(x, y + 296, w, 32), "Голубые двери — W.   Золотые ворота — E.", 12, C("A8A19B"), TextAnchor.MiddleCenter, false, false);
             }
         }
 

@@ -877,6 +877,11 @@ public class BogdanApocalypse : MonoBehaviour
         for (int i = bullets.Count - 1; i >= 0; i--)
         {
             Projectile p = bullets[i];
+            if (p == null || p.root == null)
+            {
+                bullets.RemoveAt(i);
+                continue;
+            }
             p.life -= dt;
 
             if (p.beam)
@@ -932,7 +937,11 @@ public class BogdanApocalypse : MonoBehaviour
         invulnerability = 1.05f;
         hurtTimer = 0.24f;
 
-        fx.PlayOneShot(punch, 0.95f);
+        if (fx != null && punch != null)
+            fx.PlayOneShot(punch, 0.95f);
+
+        if (BogdanHollowCombat.Instance != null)
+            BogdanHollowCombat.Instance.PublicStartShake(0.13f, 0.15f);
 
         if (playerHP <= 0)
         {
@@ -1478,31 +1487,22 @@ public class BogdanApocalypse : MonoBehaviour
 
     void Text(string text, float x, float y, float width, float height, int size, Color color)
     {
-        if (labelStyle == null)
-            labelStyle = new GUIStyle(GUI.skin.label);
-
-        labelStyle.alignment = TextAnchor.MiddleCenter;
-        labelStyle.fontStyle = FontStyle.Bold;
-        labelStyle.fontSize = size;
-        labelStyle.wordWrap = true;
-        labelStyle.normal.textColor = color;
-
-        GUI.Label(new Rect(x, y, width, height), text, labelStyle);
+        BogdanUITheme.DrawOutlinedText(
+            new Rect(x, y, width, height),
+            text,
+            size,
+            color,
+            TextAnchor.MiddleCenter,
+            true,
+            true
+        );
     }
 
     bool Button(string title, float y)
     {
         float width = Mathf.Min(360, Screen.width - 40);
-        Rect rect = new Rect((Screen.width - width) / 2, y, width, 43);
-        bool hover = rect.Contains(Event.current.mousePosition);
-
-        Fill(rect.x, rect.y, rect.width, rect.height, hover ? C("493B30") : C("191820"));
-        Fill(rect.x, rect.y, rect.width, 1, hover ? C("E8C17C") : C("796449"));
-        Fill(rect.x, rect.yMax - 1, rect.width, 1, hover ? C("E8C17C") : C("796449"));
-
-        Text(title, rect.x, rect.y, rect.width, rect.height, 18, hover ? C("FFE1A4") : C("D8C7AA"));
-
-        return GUI.Button(rect, GUIContent.none, GUIStyle.none);
+        Rect rect = new Rect((Screen.width - width) / 2, y, width, 44);
+        return BogdanUITheme.DrawButton(rect, title, 16);
     }
 
     void Background()
@@ -1603,26 +1603,24 @@ public class BogdanApocalypse : MonoBehaviour
         float h = Screen.height;
 
         int maxPlayerHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
-        for (int i = 0; i < maxPlayerHP; i++)
-            Fill(24 + i * 33, 25, 27, 24, i < playerHP ? C("C43B4D") : C("38252E"));
+        BogdanUITheme.DrawPlayerHPBar(18f, 16f, 192f, 26f, playerHP, maxPlayerHP);
 
-        if (sceneTime < 2.4f)
+        if (sceneTime < 2.4f && bossID >= 0 && bossID < names.Length)
+            BogdanUITheme.DrawNoticeBanner(names[bossID] + "\n" + titles[bossID], 0.14f, C("F2CE84"));
+
+        if (bossID >= 0 && bossID < names.Length)
         {
-            Text(names[bossID], 0, h * 0.16f, w, 58, 29, C("E9C788"));
-            Text(titles[bossID], 0, h * 0.16f + 49, w, 35, 17, C("D9CBB6"));
+            BogdanUITheme.DrawBossHPBar(
+                "apocalypse_" + bossID,
+                names[bossID] + (secondPhase ? " — II" : ""),
+                hp,
+                maxHP,
+                secondPhase,
+                warningTimer > 0,
+                secondPhase ? C("DC4439") : C("98283B"),
+                true
+            );
         }
-
-        float width = w * 0.66f;
-        float x = (w - width) / 2;
-
-        Text(names[bossID] + (secondPhase ? " — II" : ""), 0, h - 142, w, 36, 19, C("E8D5B1"));
-
-        Fill(x - 3, h - 101, width + 6, 22, C("B39764"));
-        Fill(x, h - 98, width, 16, C("261C24"));
-        Fill(x, h - 98, width * Mathf.Clamp01((float)hp / maxHP), 16, secondPhase ? C("DC4439") : C("98283B"));
-
-        if (warningTimer > 0)
-            Text("!", 0, 35, w, 65, 45, C("FF5145"));
 
         if (hurtTimer > 0)
             Fill(0, 0, w, h, new Color(0.8f, 0, 0, hurtTimer));
@@ -1649,13 +1647,19 @@ public class BogdanApocalypse : MonoBehaviour
             return;
         }
 
-        if (state == 2 && !(bool)Get(save, "inside"))
+        if (state == 2 && (save == null || !save.Inside))
         {
-            Text("АПОСТОЛЫ: " + CountDefeated() + "/12", w - 280, 50, 260, 30, 15, C("D8B572"));
+            Rect apRect = new Rect(w - 236f, 52f, 220f, 26f);
+            BogdanUITheme.DrawBadge(apRect);
+            BogdanUITheme.DrawOutlinedText(apRect, "АПОСТОЛЫ: " + CountDefeated() + "/12", 12, C("E6BE72"), TextAnchor.MiddleCenter, true, false);
 
             int available = BogdanGifts.Next(this);
-            if (available >= 0)
-                Text("[F] " + names[available], w - 370, 79, 350, 35, 14, C("E0B085"));
+            if (available >= 0 && available < names.Length)
+            {
+                Rect altRect = new Rect(w - 316f, 82f, 300f, 28f);
+                BogdanUITheme.DrawBadge(altRect);
+                BogdanUITheme.DrawOutlinedText(altRect, "[F] " + names[available], 12, C("F2C088"), TextAnchor.MiddleCenter, true, false);
+            }
         }
 
         if (state == 3)
@@ -1664,62 +1668,71 @@ public class BogdanApocalypse : MonoBehaviour
         if (state == 4)
         {
             Fill(0, 0, w, h, new Color(0, 0, 0, 0.69f));
-            Text(bossID == 12 ? "БОГ ПОВЕРЖЕН" : "АПОСТОЛ ПОВЕРЖЕН", 0, h * 0.2f, w, 65, 33, C("F1D196"));
-            Text(deaths[bossID], w * 0.1f, h * 0.36f, w * 0.8f, 80, 19, C("E2D6C4"));
-            Text("+25 ЗОЛОТА      +45 ОПЫТА", 0, h * 0.54f, w, 45, 18, C("E8B961"));
+            float pw = Mathf.Min(700f, w - 40f);
+            BogdanUITheme.DrawPanel(new Rect((w - pw) * 0.5f, h * 0.16f, pw, h * 0.64f));
+
+            Text(bossID == 12 ? "БОГ ПОВЕРЖЕН" : "АПОСТОЛ ПОВЕРЖЕН", 0, h * 0.20f, w, 58, 28, C("F1D196"));
+            Text(deaths[bossID], w * 0.12f, h * 0.35f, w * 0.76f, 80, 16, C("E2D6C4"));
+            Text("+25 ЗОЛОТА      +45 ОПЫТА", 0, h * 0.53f, w, 40, 16, C("E8B961"));
 
             if (CountDefeated() == 12 && bossID != 12)
-                Text("ПОЛУЧЕНО ВТОРОЕ КОПЬЁ", 0, h * 0.65f, w, 45, 24, C("FFEBC0"));
+                Text("ПОЛУЧЕНО ВТОРОЕ КОПЬЁ", 0, h * 0.62f, w, 40, 20, C("FFEBC0"));
 
-            Text("SPACE — продолжить", 0, h - 85, w, 40, 16, C("BCAD98"));
+            Text("[SPACE] — продолжить", 0, h * 0.72f, w, 36, 13, C("BCAD98"));
         }
 
         if (state == 6)
         {
-            Fill(0, 0, w, h, new Color(0.02f, 0.02f, 0.03f, 0.86f));
-            Text("П А У З А", 0, h * 0.15f, w, 60, 32, C("E8C68A"));
+            Fill(0, 0, w, h, new Color(0.02f, 0.02f, 0.03f, 0.84f));
+            float pw = Mathf.Min(440f, w - 30f);
+            BogdanUITheme.DrawPanel(new Rect((w - pw) * 0.5f, h * 0.14f, pw, h * 0.66f));
+            Text("П А У З А", 0, h * 0.18f, w, 52, 28, C("F2CE84"));
 
-            if (Button("ПРОДОЛЖИТЬ", h * 0.36f))
+            if (Button("ПРОДОЛЖИТЬ", h * 0.35f))
                 ResumeGame();
 
-            if (resumeState == 3 && Button("ПОКИНУТЬ АРЕНУ", h * 0.36f + 55))
+            if (resumeState == 3 && Button("ПОКИНУТЬ АРЕНУ", h * 0.35f + 56))
                 LeaveArena();
 
-            if (Button("ВЫХОД ИЗ ИГРЫ", h * 0.36f + 110))
+            if (Button("ВЫХОД ИЗ ИГРЫ", h * 0.35f + 112))
                 QuitGame();
 
-            Text("M — музыка", 0, h - 75, w, 35, 15, C("A79883"));
+            Text("[M] — музыка", 0, h * 0.70f, w, 32, 13, C("A79883"));
         }
 
         if (state == 7)
         {
-            Fill(0, 0, w, h, new Color(0.08f, 0, 0, 0.88f));
-            Text("БАТРАК ПОВЕРЖЕН", 0, h * 0.17f, w, 65, 32, C("C54646"));
-            Text("Ну да, тут точно не подкрутка.", 0, h * 0.33f, w, 45, 19, C("D5BFA6"));
+            Fill(0, 0, w, h, new Color(0.08f, 0, 0, 0.86f));
+            float pw = Mathf.Min(480f, w - 30f);
+            BogdanUITheme.DrawPanel(new Rect((w - pw) * 0.5f, h * 0.15f, pw, h * 0.58f));
+            Text("БАТРАК ПОВЕРЖЕН", 0, h * 0.20f, w, 56, 26, C("D94A4A"));
+            Text("Ну да, тут точно не подкрутка.", 0, h * 0.33f, w, 40, 15, C("D5BFA6"));
 
-            if (Button("ПОВТОРИТЬ БОЙ", h * 0.49f))
+            if (Button("ПОВТОРИТЬ БОЙ", h * 0.45f))
                 RetryBoss();
 
-            if (Button("ВЕРНУТЬСЯ В МИР", h * 0.49f + 55))
+            if (Button("ВЕРНУТЬСЯ В МИР", h * 0.45f + 56))
                 LeaveArena();
         }
 
         if (state == 8)
         {
             Background();
-            Text("К О Н Е Ц", 0, h * 0.13f, w, 80, 45, C("E8C88F"));
-            Text("ОСТРИЁ: ЗАКОН ПРЯМОЙ СТАЛИ", 0, h * 0.33f, w, 50, 23, C("DDCCB1"));
+            float pw = Mathf.Min(600f, w - 30f);
+            BogdanUITheme.DrawPanel(new Rect((w - pw) * 0.5f, h * 0.10f, pw, h * 0.80f));
+            Text("К О Н Е Ц", 0, h * 0.14f, w, 68, 38, C("E8C88F"));
+            Text("ОСТРИЁ: ЗАКОН ПРЯМОЙ СТАЛИ", 0, h * 0.30f, w, 44, 18, C("DDCCB1"));
             Text("Главный герой — Богдан\nАпостолов повержено: 12\nБогов повержено: 1\nКоличество копий: 2",
-                0, h * 0.43f, w, 135, 17, C("BEAF99"));
+                0, h * 0.40f, w, 135, 15, C("BEAF99"));
 
-            if (Button("ВЕРНУТЬСЯ В МИР", h * 0.73f))
+            if (Button("ВЕРНУТЬСЯ В МИР", h * 0.68f))
                 LeaveArena();
 
-            if (Button("ВЫХОД", h * 0.73f + 50))
+            if (Button("ВЫХОД", h * 0.68f + 54))
                 QuitGame();
         }
 
-        if (noticeTimer > 0 && (state == 2 || state == 3))
-            Text(notice, 0, h * 0.25f, w, 55, 18, C("FFE1A6"));
+        if (noticeTimer > 0 && (state == 2 || state == 3) && !string.IsNullOrEmpty(notice))
+            BogdanUITheme.DrawNoticeBanner(notice, 0.22f, C("FFE1A6"));
     }
 }

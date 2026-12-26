@@ -430,6 +430,7 @@ public class BogdanRewards : MonoBehaviour
         Color c,
         float height = 70)
     {
+        BogdanUITheme.ApplyFont(style);
         style.fontSize = size;
         style.fontStyle = FontStyle.Bold;
         style.alignment = TextAnchor.MiddleCenter;

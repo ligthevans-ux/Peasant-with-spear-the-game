@@ -1324,55 +1324,41 @@ void AnimateBogdan(float dt, float thrust)
         if (player == null)
             return;
 
-        if (guiStyle == null)
-            guiStyle = new GUIStyle(GUI.skin.label);
-
-        GUIStyle style = guiStyle;
-        style.fontSize = Mathf.Max(16, Screen.height / 40);
-        style.normal.textColor = C("E8D6B5");
-        style.alignment = TextAnchor.MiddleCenter;
-
-        if (messageTimer > 0)
-        {
-            GUI.Label(
-                new Rect(0, 30, Screen.width, 110),
-                message,
-                style);
-        }
-
         bool inBoss = BogdanApocalypse.Instance != null && BogdanApocalypse.Instance.State == 3;
         bool inSaveRoom = BogdanSaveRoom.Instance != null && BogdanSaveRoom.Instance.Inside;
+        bool inAbyssBoss = BogdanAbyssBosses.Instance != null && BogdanAbyssBosses.Instance.HasActiveBoss;
+
+        if (messageTimer > 0 && !string.IsNullOrEmpty(message))
+            BogdanUITheme.DrawNoticeBanner(message, 0.08f, C("F2DFB4"));
+
+        if (!inBoss && !inSaveRoom && IsUnderwater)
+            BogdanUITheme.DrawWaterBadge(18f, 126f, true);
 
         if (!knightDead && !inBoss && !inSaveRoom && knight != null &&
             Mathf.Abs(player.position.x - knight.position.x) < 8f &&
             Mathf.Abs(player.position.y - knight.position.y) < 5f)
         {
-            GUI.Label(
-                new Rect(0, Screen.height - 135,
-                    Screen.width, 40),
+            BogdanUITheme.DrawBossHPBar(
+                "sir_velvet",
                 "СИР ВЕЛЬВЕТ — ЭЛИТНЫЙ РЫЦАРЬ",
-                style);
-
-            GUI.color = C("711E28");
-
-            GUI.DrawTexture(
-                new Rect(Screen.width * 0.2f,
-                    Screen.height - 95,
-                    Screen.width * 0.6f, 12),
-                Texture2D.whiteTexture);
-
-            GUI.color = Color.white;
+                1,
+                1,
+                false,
+                false,
+                C("8C1F2E"),
+                false
+            );
         }
 
-        if (!inBoss && !inSaveRoom && !BogdanStoryAndZones.IsInDialogue)
+        if (!inBoss && !inSaveRoom && !inAbyssBoss && !BogdanStoryAndZones.IsInDialogue)
         {
-            style.fontSize = 15;
-
-            GUI.Label(
-                new Rect(0, Screen.height - 45,
-                    Screen.width, 35),
-                "A/D — движение     SPACE — прыжок     ЛКМ — укол     R — рестарт",
-                style);
+            string hint = IsUnderwater
+                ? "A/D — плавание   SPACE — гребок вверх   ЛКМ/W/S — копьё"
+                : "A/D — движение   SPACE — прыжок   ЛКМ — укол   SHIFT — рывок";
+            float bw = Mathf.Min(640f, Screen.width - 40f);
+            Rect r = new Rect((Screen.width - bw) * 0.5f, Screen.height - 36f, bw, 26f);
+            BogdanUITheme.DrawBadge(r);
+            BogdanUITheme.DrawOutlinedText(r, hint, 11, C("D9CBAE"), TextAnchor.MiddleCenter, false, false);
         }
     }
 }

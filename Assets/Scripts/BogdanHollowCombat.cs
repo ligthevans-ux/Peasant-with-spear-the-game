@@ -86,7 +86,11 @@ public class BogdanHollowCombat : MonoBehaviour
     public int SlashMode => slashMode;
     public float SlashTimer => slashTimer;
     public float DashTimer => dashTimer;
+    public float DashCooldown => dashCooldown;
+    public float FocusProgress => focusProgress;
+    public bool IsFocusing => focusing;
     public bool IsReady => ready;
+    public void PublicStartShake(float power, float duration) => StartShake(power, duration);
 
     public void ResetTransientCombatState()
     {
@@ -871,7 +875,9 @@ public class BogdanHollowCombat : MonoBehaviour
         int maxHP = GetMaxPlayerHP();
         bool justHurt = state == 3
             ? (apocalypse != null && apocalypse.HurtTimer > 0.05f)
-            : (expansion != null && expansion.Invulnerable > 1.05f);
+            : ((expansion != null && expansion.enabled && expansion.Invulnerable > 1.05f)
+               || (campaign != null && campaign.CustomInvulnerability > 1.05f)
+               || (BogdanAbyssBosses.Instance != null && BogdanAbyssBosses.Instance.AbyssInvulnerable > 0.65f));
 
         bool canChannel = focusHeld && grounded && !interruptedByInput && !justHurt &&
                           currentHP < maxHP && (soul >= HealCost || (focusing && soul > 0.5f));
@@ -1209,75 +1215,68 @@ public class BogdanHollowCombat : MonoBehaviour
         if (soulInt != lastRenderedSoul || focusing)
             RedrawSoulOrb(soulInt);
 
-        if (uiStyle == null)
-        {
-            uiStyle = new GUIStyle(GUI.skin.label);
-            uiStyle.fontStyle = FontStyle.Bold;
-        }
-
-        // Сосуд Души — ровно справа от 5 полосок ХП (x=200, y=14)
-        float ox = 200f;
-        float oy = 13f;
+        // Компактная пиксельная плашка Души и Рывка справа от ХП-бара (x=218, y=14)
+        float ox = 218f;
+        float oy = 14f;
+        float panelW = 218f;
+        float panelH = 48f;
+        BogdanUITheme.DrawBadge(new Rect(ox, oy, panelW, panelH));
 
         GUI.color = Color.white;
-        GUI.DrawTexture(new Rect(ox, oy, 46, 46), soulOrbTex);
+        if (soulOrbTex != null)
+            GUI.DrawTexture(new Rect(ox + 6f, oy + 5f, 38f, 38f), soulOrbTex);
 
-        // Текст и 3 деления заряда Души
-        float bx = ox + 54f;
-        float by = oy + 4f;
+        float bx = ox + 50f;
+        float by = oy + 5f;
+        float barW = panelW - 58f;
 
-        uiStyle.alignment = TextAnchor.MiddleLeft;
-        uiStyle.fontSize = 12;
-        uiStyle.normal.textColor = soul >= HealCost
-            ? new Color(0.84f, 0.96f, 1f)
-            : new Color(0.68f, 0.72f, 0.78f);
+        Color soulTextCol = soul >= HealCost
+            ? new Color(0.78f, 0.96f, 1f)
+            : new Color(0.68f, 0.74f, 0.82f);
 
-        GUI.Label(new Rect(bx, by - 3f, 150, 18),
-            "ДУША " + soulInt + "/100" + (soul >= HealCost ? "  [ПКМ/C]" : ""), uiStyle);
+        BogdanUITheme.DrawOutlinedText(
+            new Rect(bx, by - 2f, barW, 15f),
+            "ДУША " + soulInt + (soul >= HealCost ? " [ПКМ/C]" : "/100"),
+            10,
+            soulTextCol,
+            TextAnchor.MiddleLeft,
+            true,
+            false
+        );
 
-        // Полоска Души с 3 сегментами
-        GUI.color = new Color(0.08f, 0.09f, 0.14f, 0.92f);
-        GUI.DrawTexture(new Rect(bx, by + 16f, 126, 8), Texture2D.whiteTexture);
-
-        GUI.color = soul >= HealCost
-            ? new Color(0.76f, 0.94f, 1f, 0.95f)
-            : new Color(0.45f, 0.62f, 0.74f, 0.9f);
-        GUI.DrawTexture(new Rect(bx, by + 16f, 126f * (soul / MaxSoul), 8), Texture2D.whiteTexture);
-
-        // Разделители на 33 и 66 Души
-        GUI.color = new Color(0.05f, 0.06f, 0.09f, 1f);
-        GUI.DrawTexture(new Rect(bx + 42f, by + 16f, 2, 8), Texture2D.whiteTexture);
-        GUI.DrawTexture(new Rect(bx + 84f, by + 16f, 2, 8), Texture2D.whiteTexture);
+        // Полоска Души с 3 делениями
+        Color soulFill = soul >= HealCost
+            ? new Color(0.68f, 0.94f, 1f, 0.98f)
+            : new Color(0.38f, 0.58f, 0.72f, 0.95f);
+        BogdanUITheme.DrawMiniBar(bx, by + 15f, barW, 8f, soul / MaxSoul, soulFill);
+        BogdanUITheme.FillRect(new Rect(bx + barW * 0.333f, by + 15f, 1.5f, 8f), new Color(0.05f, 0.06f, 0.1f, 1f));
+        BogdanUITheme.FillRect(new Rect(bx + barW * 0.666f, by + 15f, 1.5f, 8f), new Color(0.05f, 0.06f, 0.1f, 1f));
 
         // Индикатор готовности рывка (Shift)
         float dashReady = dashCooldown <= 0f
             ? 1f
             : Mathf.Clamp01(1f - dashCooldown / (0.65f * DashCooldownMult));
 
-        GUI.color = new Color(0.08f, 0.09f, 0.14f, 0.9f);
-        GUI.DrawTexture(new Rect(bx, by + 30f, 126, 5), Texture2D.whiteTexture);
+        Color dashFill = dashReady >= 0.99f
+            ? new Color(0.56f, 0.84f, 1f, 0.98f)
+            : new Color(0.32f, 0.38f, 0.48f, 0.9f);
+        BogdanUITheme.DrawMiniBar(bx, by + 27f, barW * 0.54f, 6f, dashReady, dashFill);
 
-        GUI.color = dashReady >= 0.99f
-            ? new Color(0.65f, 0.85f, 1f, 0.95f)
-            : new Color(0.35f, 0.4f, 0.5f, 0.85f);
-        GUI.DrawTexture(new Rect(bx, by + 30f, 126f * dashReady, 5), Texture2D.whiteTexture);
-
-        uiStyle.fontSize = 10;
-        uiStyle.normal.textColor = new Color(0.72f, 0.78f, 0.86f);
-        GUI.Label(new Rect(bx + 132f, by + 23f, 95, 18), "[SHIFT] РЫВОК", uiStyle);
+        BogdanUITheme.DrawOutlinedText(
+            new Rect(bx + barW * 0.57f, by + 23f, barW * 0.45f, 14f),
+            "[SHIFT]",
+            9,
+            dashReady >= 0.99f ? new Color(0.82f, 0.94f, 1f) : new Color(0.55f, 0.60f, 0.68f),
+            TextAnchor.MiddleLeft,
+            true,
+            false
+        );
 
         // Полоска концентрации над головой Богдана во время Фокуса
         if (focusing && cam != null && player != null)
         {
             Vector3 sp = cam.WorldToScreenPoint(player.position + Vector3.up * 2.55f);
-            float fxX = sp.x - 32f;
-            float fxY = Screen.height - sp.y;
-
-            GUI.color = new Color(0.06f, 0.08f, 0.12f, 0.9f);
-            GUI.DrawTexture(new Rect(fxX - 1, fxY - 1, 66, 8), Texture2D.whiteTexture);
-
-            GUI.color = new Color(0.88f, 0.98f, 1f, 0.98f);
-            GUI.DrawTexture(new Rect(fxX, fxY, 64f * Mathf.Clamp01(focusProgress), 6), Texture2D.whiteTexture);
+            BogdanUITheme.DrawMiniBar(sp.x - 32f, Screen.height - sp.y, 64f, 7f, Mathf.Clamp01(focusProgress), new Color(0.84f, 0.98f, 1f, 1f));
         }
 
         // Мягкая белая вспышка при исцелении

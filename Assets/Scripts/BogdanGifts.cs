@@ -1372,17 +1372,15 @@ public class BogdanGifts : MonoBehaviour
         int fontSize,
         Color color)
     {
-        GUIStyle style = new GUIStyle(GUI.skin.label);
-
-        style.fontSize = fontSize;
-        style.fontStyle = FontStyle.Bold;
-        style.alignment = TextAnchor.MiddleCenter;
-        style.normal.textColor = color;
-        style.wordWrap = true;
-
-        GUI.Label(
+        BogdanUITheme.DrawOutlinedText(
             new Rect(x, y, w, h),
-            value, style);
+            value,
+            fontSize,
+            color,
+            TextAnchor.MiddleCenter,
+            true,
+            true
+        );
     }
 
     void SkillIcon(
@@ -1393,14 +1391,13 @@ public class BogdanGifts : MonoBehaviour
         float cooldown,
         string color)
     {
-        Fill(x, y, 75, 55, C("10111CE8"));
+        BogdanUITheme.DrawBadge(new Rect(x, y, 75, 55));
 
         Color border = available
             ? C(color)
             : C("49454B");
 
-        Fill(x, y, 75, 2, border);
-        Fill(x, y + 53, 75, 2, border);
+        Fill(x + 3, y + 3, 69, 2, border);
 
         if (!available)
         {
@@ -1442,11 +1439,12 @@ public class BogdanGifts : MonoBehaviour
 
         if (state == 2 || state == 3)
         {
-            if (Zone() != -1)
+            if (Zone() != -1 && !BogdanStoryAndZones.IsInDialogue)
             {
-                float y = state == 3
-                    ? 62
-                    : h - 112;
+                bool hasAbyssBoss = BogdanAbyssBosses.Instance != null && BogdanAbyssBosses.Instance.HasActiveBoss;
+                float y = (state == 3 || hasAbyssBoss)
+                    ? h - 166f
+                    : h - 106f;
 
                 float x = 18;
 
@@ -1481,7 +1479,7 @@ public class BogdanGifts : MonoBehaviour
                         Mathf.CeilToInt(auraTime) + " сек.",
                         x, y - 28,
                         310, 25,
-                        14, C("79DDFA"));
+                        12, C("79DDFA"));
                 }
 
                 if (state == 2)
@@ -1490,20 +1488,23 @@ public class BogdanGifts : MonoBehaviour
 
                     if (id >= 0)
                     {
-                        Text(
+                        BogdanUITheme.DrawPromptBanner(
                             id == 12
                                 ? "[F] ПРЕДСТАТЬ ПЕРЕД БОГОМ"
                                 : "[F] ВЫЗВАТЬ АПОСТОЛА",
-                            0, h * 0.66f,
-                            w, 45,
-                            18, C("FFD786"));
+                            158f
+                        );
                     }
 
-                    Text(
-                        "K — наследие апостолов",
-                        14, 168,
-                        210, 25,
-                        13, C("CFB790"));
+                    BogdanUITheme.DrawOutlinedText(
+                        new Rect(18f, 156f, 220f, 20f),
+                        "[K] НАСЛЕДИЕ АПОСТОЛОВ",
+                        10,
+                        C("CFB790"),
+                        TextAnchor.MiddleLeft,
+                        false,
+                        false
+                    );
                 }
             }
         }
@@ -1516,25 +1517,17 @@ public class BogdanGifts : MonoBehaviour
 
             float x = (w - panelWidth) / 2;
 
-            Fill(
-                x, 12,
-                panelWidth, 78,
-                C("13101BF2"));
-
-            Fill(
-                x, 12,
-                panelWidth, 2,
-                C("DDB06B"));
+            BogdanUITheme.DrawPanel(new Rect(x, 12, panelWidth, 82));
 
             Text(
                 "ПОЛУЧЕН НОВЫЙ НАВЫК",
-                x, 15, panelWidth, 23,
-                13, C("E4B868"));
+                x, 18, panelWidth, 23,
+                12, C("E4B868"));
 
             Text(
                 unlocked,
-                x, 37, panelWidth, 48,
-                15, C("F3DEC0"));
+                x + 10, 40, panelWidth - 20, 48,
+                13, C("F3DEC0"));
         }
 
         if (showSkills &&
@@ -1549,21 +1542,13 @@ public class BogdanGifts : MonoBehaviour
             float x = (w - width) / 2;
             float y = (h - height) / 2;
 
-            Fill(x, y, width, height,
-                C("0C0D17F8"));
-
-            Fill(x, y, width, 2,
-                C("DBB771"));
-
-            Fill(x, y + height - 2,
-                width, 2,
-                C("DBB771"));
+            BogdanUITheme.DrawPanel(new Rect(x, y, width, height));
 
             Text(
                 "НАСЛЕДИЕ АПОСТОЛОВ",
-                x, y + 8,
+                x, y + 12,
                 width, 38,
-                22, C("E7C27C"));
+                20, C("E7C27C"));
 
             Text(
                 "Получено способностей: " +
