@@ -524,6 +524,8 @@ public class BogdanApocalypse : MonoBehaviour
             BogdanForge.Instance.ResetForgeUpgrades(false);
         if (BogdanLabyrinth.Instance != null)
             BogdanLabyrinth.Instance.ResetLabyrinthState(false);
+        if (BogdanAbyssBosses.Instance != null)
+            BogdanAbyssBosses.Instance.ResetRunProgress();
         if (BogdanCutscenes.Instance != null)
         {
             BogdanCutscenes.Instance.ResetRunCutscenes();
@@ -1623,6 +1625,16 @@ public class BogdanApocalypse : MonoBehaviour
         if (adventure != null)
             adventure.PublicAddXP(lastVictoryXP);
 
+        // Разблокировка трофейного дропа в Лавке Ромчика по архетипу поверженного Апостола
+        if (BogdanShop.Instance != null && bossID >= 0 && bossID < 12)
+        {
+            int arch = GetBossArchetype(bossID);
+            if (arch == 0) BogdanShop.Instance.UnlockTrophy(12);      // Печать Стража
+            else if (arch == 1) BogdanShop.Instance.UnlockTrophy(13); // Осколок Света
+            else if (arch == 2) BogdanShop.Instance.UnlockTrophy(14); // Масло Ассасина
+            else if (arch == 3) BogdanShop.Instance.UnlockTrophy(15); // Компас Еретика
+        }
+
         UpdateSecondSpear();
     }
 
@@ -1656,6 +1668,10 @@ public class BogdanApocalypse : MonoBehaviour
             BogdanGifts.Instance.ClearMissilesPublic();
         if (BogdanHollowCombat.Instance != null)
             BogdanHollowCombat.Instance.ResetTransientCombatState();
+        if (BogdanAbyssBosses.Instance != null)
+            BogdanAbyssBosses.Instance.CloseCodePanel();
+        if (BogdanStoryAndZones.Instance != null)
+            BogdanStoryAndZones.Instance.SanitizeTransitionState(false);
         if (BogdanAbyssBosses.Instance != null)
             BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
         if (BogdanCutscenes.Instance != null)
@@ -1874,13 +1890,13 @@ public class BogdanApocalypse : MonoBehaviour
         if (state == 8)
             return;
 
-        if (escape && Time.timeScale > 0 && !BogdanCutscenes.IsPlaying && !BogdanForge.IsOpen)
+        if (escape && Time.timeScale > 0 && !BogdanCutscenes.IsPlaying && !BogdanForge.IsOpen && !BogdanAbyssBosses.IsCodePanelOpen)
         {
             PauseGame();
             return;
         }
 
-        if (BogdanCutscenes.IsPlaying)
+        if (BogdanCutscenes.IsPlaying || BogdanAbyssBosses.IsCodePanelOpen)
             return;
 
         if (state == 2)

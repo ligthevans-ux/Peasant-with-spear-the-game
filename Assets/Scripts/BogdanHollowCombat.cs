@@ -108,7 +108,7 @@ public class BogdanHollowCombat : MonoBehaviour
     {
         if (!ready || dashTimer > 0f || slashTimer > 0f || slashCooldown > 0f)
             return false;
-        if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanCutscenes.IsPlaying)
+        if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanCutscenes.IsPlaying || BogdanAbyssBosses.IsCodePanelOpen)
             return false;
         int state = apocalypse != null ? apocalypse.State : 0;
         if ((state != 2 && state != 3) || (save != null && save.Inside) || Time.timeScale <= 0f)
@@ -411,7 +411,10 @@ public class BogdanHollowCombat : MonoBehaviour
 
     public int GetMaxPlayerHP()
     {
-        return BogdanBossScaling.BasePlayerMaxHP + BonusMaxHP;
+        int raw = BogdanBossScaling.BasePlayerMaxHP + BonusMaxHP;
+        if (BogdanShop.Instance != null && BogdanShop.Instance.HasDonDonMark)
+            raw = Mathf.CeilToInt(raw * 1.15f);
+        return raw;
     }
 
     int CurrentRoom()
@@ -490,7 +493,7 @@ public class BogdanHollowCombat : MonoBehaviour
 
         healFlash = Mathf.MoveTowards(healFlash, 0f, Time.unscaledDeltaTime * 1.4f);
 
-        if ((state != 2 && state != 3) || inside || Time.timeScale <= 0f || BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanCutscenes.IsPlaying)
+        if ((state != 2 && state != 3) || inside || Time.timeScale <= 0f || BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanCutscenes.IsPlaying || BogdanAbyssBosses.IsCodePanelOpen)
         {
             focusing = false;
             focusProgress = 0f;
@@ -673,7 +676,8 @@ public class BogdanHollowCombat : MonoBehaviour
     {
         slashMode = mode;
         slashTimer = 0.16f;
-        slashCooldown = 0.32f;
+        float pogoMult = (mode == 1 && BogdanShop.Instance != null) ? BogdanShop.Instance.PogoCooldownMult : 1f;
+        slashCooldown = 0.32f * pogoMult;
         slashHitBoss = false;
         slashHitKnight = false;
         slashHitEnemies.Clear();

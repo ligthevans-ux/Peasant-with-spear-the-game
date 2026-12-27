@@ -536,7 +536,7 @@ public class BogdanAdventure : MonoBehaviour
 
     void Update()
     {
-        if (!ready || player == null)
+        if (!ready || player == null || BogdanAbyssBosses.IsCodePanelOpen)
             return;
 
         bool up = false;
@@ -713,6 +713,14 @@ public class BogdanAdventure : MonoBehaviour
 
     void Travel(int target, float x, float y)
     {
+        Time.timeScale = 1f;
+        if (target < 0 || target >= 20)
+        {
+            target = 0;
+            x = 10f;
+            y = 0f;
+        }
+
         if (expansion != null)
         {
             if (target >= 4)
@@ -736,19 +744,22 @@ public class BogdanAdventure : MonoBehaviour
 
         if (game != null)
         {
+            game.enabled = true;
             game.VelocityX = 0f;
             game.VelocityY = 0f;
+            game.AttackTimer = 0f;
+            game.JumpBuffer = 0f;
             game.Grounded = false;
-            game.MinWorldX = -8f;
-            game.MaxWorldX = 44f;
             game.RefreshUnderwaterState(true);
         }
+
+        BogdanLabyrinth.SyncRoomBoundsFor(target);
 
         if (cam != null)
             cam.transform.position = new Vector3(x, y + 3, -10);
 
         airJumpUsed = false;
-        doorCooldown = 0.5f;
+        doorCooldown = 0.65f;
         nearby = null;
     }
 

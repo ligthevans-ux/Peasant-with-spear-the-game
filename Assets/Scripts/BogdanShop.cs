@@ -135,8 +135,8 @@ public class BogdanShop : MonoBehaviour
     Sprite spRomanBattle;
     Sprite spCoinProjectile;
 
-    readonly Texture2D[] itemIconsTex = new Texture2D[10];
-    readonly Sprite[] itemIconsSprite = new Sprite[10];
+    readonly Texture2D[] itemIconsTex = new Texture2D[16];
+    readonly Sprite[] itemIconsSprite = new Sprite[16];
 
     AudioSource fx;
     AudioClip buyClip;
@@ -148,7 +148,7 @@ public class BogdanShop : MonoBehaviour
     bool ready;
     bool prevKnightDead;
 
-    // Описание 10 товаров
+    // Описание 16 товаров (9 стартовых + 7 трофейных, открывающихся с боссов и Апостолов)
     class ShopItemDef
     {
         public int id;
@@ -156,28 +156,45 @@ public class BogdanShop : MonoBehaviour
         public string name;
         public string desc;
         public int price;
+        public bool isTrophy;
     }
 
     readonly ShopItemDef[] catalog =
     {
-        new ShopItemDef { id = 0, iconFile = "item_01_whetstone", name = "Точильный камень деда", price = 40, desc = "+15% к урону копьём (стакается)" },
-        new ShopItemDef { id = 1, iconFile = "item_02_turnip",    name = "Копчёная репа",         price = 35, desc = "+20 к макс. ХП и сразу лечит 30 ХП" },
-        new ShopItemDef { id = 2, iconFile = "item_03_boots",     name = "Сапоги-скороходы",      price = 45, desc = "+12% к скорости бега и плавания" },
-        new ShopItemDef { id = 3, iconFile = "item_04_crow",      name = "Тень ворона",           price = 55, desc = "-25% КД рывка и +0.08 с неуязвимости" },
-        new ShopItemDef { id = 4, iconFile = "item_05_shaft",     name = "Длинное древко",        price = 60, desc = "+20% к дальности всех ударов копьём" },
-        new ShopItemDef { id = 5, iconFile = "item_06_fang",      name = "Клык Мегалодона",       price = 70, desc = "Удар копьём лечит 2 ХП (КД 1.5 с)" },
-        new ShopItemDef { id = 6, iconFile = "item_07_gills",     name = "Жабры водяного",        price = 50, desc = "Без штрафа скорости в воде, +25% гребок" },
-        new ShopItemDef { id = 7, iconFile = "item_08_flask",     name = "Фляга Богдана",         price = 45, desc = "+30% скорость фокуса и +15 ХП к хилу" },
-        new ShopItemDef { id = 8, iconFile = "item_09_amulet",    name = "Амулет скряги",         price = 50, desc = "+35% золота с врагов и боссов" },
-        new ShopItemDef { id = 9, iconFile = "item_10_ward",      name = "Оберег стойкости",      price = 80, desc = "Щит на 1 удар (восст. после босса)" }
+        new ShopItemDef { id = 0,  iconFile = "item_01_whetstone",      name = "Точильный камень деда", price = 40, isTrophy = false, desc = "+15% к урону копьём (стакается)" },
+        new ShopItemDef { id = 1,  iconFile = "item_02_turnip",         name = "Копчёная репа",         price = 35, isTrophy = false, desc = "+20 к макс. ХП и сразу лечит 30 ХП" },
+        new ShopItemDef { id = 2,  iconFile = "item_03_boots",          name = "Сапоги-скороходы",      price = 45, isTrophy = false, desc = "+12% к скорости бега и плавания" },
+        new ShopItemDef { id = 3,  iconFile = "item_04_crow",           name = "Тень ворона",           price = 55, isTrophy = false, desc = "-25% КД рывка и +0.08 с неуязвимости" },
+        new ShopItemDef { id = 4,  iconFile = "item_05_shaft",          name = "Длинное древко",        price = 60, isTrophy = false, desc = "+20% к дальности всех ударов копьём" },
+        new ShopItemDef { id = 5,  iconFile = "item_06_fang",           name = "Клык Мегалодона",       price = 70, isTrophy = true,  desc = "[ТРОФЕЙ] Удар копьём лечит 2 ХП (КД 1.5 с)" },
+        new ShopItemDef { id = 6,  iconFile = "item_07_gills",          name = "Жабры водяного",        price = 50, isTrophy = false, desc = "Без штрафа скорости в воде, +25% гребок" },
+        new ShopItemDef { id = 7,  iconFile = "item_08_flask",          name = "Фляга Богдана",         price = 45, isTrophy = false, desc = "+30% скорость фокуса и +15 ХП к хилу" },
+        new ShopItemDef { id = 8,  iconFile = "item_09_amulet",         name = "Амулет скряги",         price = 50, isTrophy = false, desc = "+35% золота с врагов и боссов" },
+        new ShopItemDef { id = 9,  iconFile = "item_10_ward",           name = "Оберег стойкости",      price = 80, isTrophy = false, desc = "Щит на 1 удар (восст. после босса)" },
+        new ShopItemDef { id = 10, iconFile = "trophy_velvet_mark",     name = "Знак Вельвета",         price = 50, isTrophy = true,  desc = "[ТРОФЕЙ] +15% к высоте прыжка и быстрее откат пого" },
+        new ShopItemDef { id = 11, iconFile = "trophy_poseidon_pearl",  name = "Жемчужина Посейдона",   price = 65, isTrophy = true,  desc = "[ТРОФЕЙ] Полный хил, +1 макс. ХП и реген ХП под водой" },
+        new ShopItemDef { id = 12, iconFile = "trophy_guardian_seal",   name = "Печать Стража",         price = 65, isTrophy = true,  desc = "[ТРОФЕЙ] При ХП <= 35% урон копьём растёт на +35%" },
+        new ShopItemDef { id = 13, iconFile = "trophy_light_shard",     name = "Осколок Света",         price = 60, isTrophy = true,  desc = "[ТРОФЕЙ] +25% к набору Души и -15% к КД даров" },
+        new ShopItemDef { id = 14, iconFile = "trophy_assassin_oil",    name = "Масло Ассасина",        price = 55, isTrophy = true,  desc = "[ТРОФЕЙ] Каждый 4-й удар копьём — крит x1.75" },
+        new ShopItemDef { id = 15, iconFile = "trophy_heretic_compass", name = "Компас Еретика",        price = 45, isTrophy = true,  desc = "[ТРОФЕЙ] Секреты на карте [TAB] и +20% золота с сундуков" }
     };
 
     // Купленные стаки в текущем забеге
-    readonly int[] owned = new int[10];
+    readonly int[] owned = new int[16];
     bool wardShieldReady;
     float fangCooldown;
     float spearDamageAccum;
     float shieldFlashTimer;
+    int unlockedTrophiesMask;
+    int romanDefeats;
+    bool hasRomchikScroll;
+    bool hasDonDonMark;
+    bool scrollModalOpen;
+    int assassinHitCounter;
+    float critFlashTimer;
+    float underwaterRegenTimer;
+    string globalTrophyNotice = "";
+    float globalTrophyNoticeTimer;
 
     // Состояние прилавка (3 слота)
     readonly int[] stockIds = new int[3] { -1, -1, -1 };
@@ -323,16 +340,24 @@ public class BogdanShop : MonoBehaviour
     [System.Serializable]
     class ShopSaveData
     {
-        public int[] owned = new int[10];
+        public int[] owned = new int[16];
         public bool wardShieldReady;
         public bool romanDuelDone;
         public bool shopDiscountActive;
         public bool shopIntroSeen;
+        public int romanDefeats;
+        public int unlockedTrophiesMask;
+        public bool hasRomchikScroll;
+        public bool hasDonDonMark;
     }
 
     int GetEffectivePrice(int basePrice)
     {
-        return shopDiscountActive ? Mathf.Max(1, Mathf.RoundToInt(basePrice * 0.5f)) : basePrice;
+        if (shopDiscountActive)
+            return Mathf.Max(1, Mathf.RoundToInt(basePrice * 0.5f));
+        if (romanDefeats > 0)
+            return Mathf.Max(1, Mathf.RoundToInt(basePrice * (1f + 0.5f * romanDefeats)));
+        return basePrice;
     }
 
     int GetEffectiveRerollCost()
@@ -344,9 +369,11 @@ public class BogdanShop : MonoBehaviour
     public Sprite ShopBackgroundSprite => spShopBg;
     public Sprite ShopFloorSprite => spShopFloor;
     public bool WardShieldReady => wardShieldReady;
-    public int BonusMaxHP => 20 * owned[1];
+    public int BonusMaxHP => 20 * owned[1] + 1 * owned[11];
     public float DashCooldownMult => Mathf.Pow(0.75f, owned[3]);
-    public int TotalCombatStacks => owned[0] + owned[1] + owned[2] + owned[3] + owned[4] + owned[5] + owned[6] + owned[7] + owned[9];
+    public int TotalCombatStacks =>
+        owned[0] + owned[1] + owned[2] + owned[3] + owned[4] + owned[5] + owned[6] + owned[7] + owned[9]
+        + owned[10] + owned[11] + owned[12] + owned[13] + owned[14] + (hasDonDonMark ? 2 : 0);
     public float MoveSpeedMult => 1f + 0.12f * owned[2];
     public float DashBonusIFrames => 0.08f * owned[3];
     public float SpearReachMult => 1f + 0.20f * owned[4];
@@ -354,6 +381,66 @@ public class BogdanShop : MonoBehaviour
     public float SwimImpulseMult => 1f + 0.25f * owned[6];
     public int FocusHealAmount => 2 + 6 * owned[7];
     public float GoldGainMult => 1f + 0.35f * owned[8];
+
+    public float JumpPowerMult => 1f + 0.15f * owned[10];
+    public float PogoCooldownMult => Mathf.Pow(0.80f, owned[10]);
+    public float SoulGainMult => 1f + 0.25f * owned[13];
+    public float GiftsCooldownMult => Mathf.Pow(0.85f, owned[13]);
+    public bool HasHereticCompass => owned[15] > 0;
+    public bool HasRomchikScroll => hasRomchikScroll;
+    public bool HasDonDonMark => hasDonDonMark;
+    public int RomanDefeats => romanDefeats;
+
+    public int ScaleChestGold(int baseGold)
+    {
+        if (baseGold <= 0) return baseGold;
+        int g = ScaleGold(baseGold);
+        if (owned[15] > 0)
+            g = Mathf.Max(g + 1, Mathf.RoundToInt(g * (1f + 0.20f * owned[15])));
+        return g;
+    }
+
+    public bool IsTrophyUnlocked(int itemId)
+    {
+        if (itemId < 0 || itemId >= catalog.Length) return false;
+        if (!catalog[itemId].isTrophy) return true;
+        return (unlockedTrophiesMask & (1 << itemId)) != 0;
+    }
+
+    public void UnlockTrophy(int itemId)
+    {
+        if (itemId < 0 || itemId >= catalog.Length || !catalog[itemId].isTrophy)
+            return;
+
+        int bit = 1 << itemId;
+        if ((unlockedTrophiesMask & bit) != 0)
+            return;
+
+        unlockedTrophiesMask |= bit;
+        needFreshStock = true;
+        SaveShopState();
+
+        globalTrophyNotice = "В ЛАВКЕ РОМЧИКА ПОЯВИЛСЯ ТРОФЕЙ: " + catalog[itemId].name.ToUpper();
+        globalTrophyNoticeTimer = 4.0f;
+    }
+
+    public void GrantDonDonMark()
+    {
+        bool firstTime = !hasDonDonMark;
+        hasDonDonMark = true;
+        ApplyPassiveModifiers();
+
+        int maxHP = hollow != null ? hollow.GetMaxPlayerHP() : (BogdanBossScaling.BasePlayerMaxHP + BogdanHollowCombat.BonusMaxHP);
+        if (expansion != null)
+            expansion.HP = maxHP;
+
+        SaveShopState();
+        if (firstTime)
+        {
+            globalTrophyNotice = "ПОЛУЧЕН ЗНАК ДОН-ДОНА: +15% МАКС. ХП И +15% УРОНА КОПЬЁМ!";
+            globalTrophyNoticeTimer = 4.5f;
+        }
+    }
 
     public Texture2D GetItemIcon(int id)
     {
@@ -366,12 +453,45 @@ public class BogdanShop : MonoBehaviour
         float shopMult = 1f + 0.15f * owned[0];
         float totalMult = forgeMult * shopMult;
 
-        if (totalMult <= 1.0001f)
+        // Печать Стража: при ХП <= 35% урон копьём растёт на +35% за стак
+        if (owned[12] > 0)
+        {
+            int maxHP = hollow != null ? hollow.GetMaxPlayerHP() : (BogdanBossScaling.BasePlayerMaxHP + BogdanHollowCombat.BonusMaxHP);
+            int curHP = (apocalypse != null && apocalypse.State == 3)
+                ? apocalypse.PlayerHP
+                : (expansion != null ? expansion.HP : maxHP);
+            if (curHP <= Mathf.Max(1, Mathf.CeilToInt(maxHP * 0.35f)))
+                totalMult *= (1f + 0.35f * owned[12]);
+        }
+
+        // Знак Дон-Дона: +15% к урону копьём до конца забега
+        if (hasDonDonMark)
+            totalMult *= 1.15f;
+
+        // Масло Ассасина: каждый 4-й удар копьём — крит x1.75 со вспышкой
+        bool isCrit = false;
+        if (owned[14] > 0)
+        {
+            assassinHitCounter++;
+            if (assassinHitCounter >= 4)
+            {
+                assassinHitCounter = 0;
+                isCrit = true;
+                totalMult *= (1.75f + 0.25f * (owned[14] - 1));
+                critFlashTimer = 0.28f;
+                if (fx != null && shieldClip != null)
+                    fx.PlayOneShot(shieldClip, 0.35f);
+            }
+        }
+
+        if (totalMult <= 1.0001f && !isCrit)
             return baseDamage;
 
         float scaled = baseDamage * totalMult;
         spearDamageAccum += scaled;
         int finalDmg = Mathf.Max(baseDamage, Mathf.FloorToInt(spearDamageAccum + 0.0001f));
+        if (isCrit && finalDmg <= baseDamage)
+            finalDmg = baseDamage + 1;
         spearDamageAccum = Mathf.Max(0f, spearDamageAccum - finalDmg);
         return finalDmg;
     }
@@ -753,7 +873,11 @@ public class BogdanShop : MonoBehaviour
             wardShieldReady = wardShieldReady,
             romanDuelDone = romanDuelDone,
             shopDiscountActive = shopDiscountActive,
-            shopIntroSeen = shopIntroSeen
+            shopIntroSeen = shopIntroSeen,
+            romanDefeats = romanDefeats,
+            unlockedTrophiesMask = unlockedTrophiesMask,
+            hasRomchikScroll = hasRomchikScroll,
+            hasDonDonMark = hasDonDonMark
         };
         PlayerPrefs.SetString(ShopSaveKey, JsonUtility.ToJson(data));
         PlayerPrefs.Save();
@@ -778,6 +902,10 @@ public class BogdanShop : MonoBehaviour
                 romanDuelDone = data.romanDuelDone;
                 shopDiscountActive = data.shopDiscountActive;
                 shopIntroSeen = data.shopIntroSeen;
+                romanDefeats = Mathf.Max(0, data.romanDefeats);
+                unlockedTrophiesMask = data.unlockedTrophiesMask;
+                hasRomchikScroll = data.hasRomchikScroll;
+                hasDonDonMark = data.hasDonDonMark;
             }
         }
         catch (System.Exception ex)
@@ -797,6 +925,16 @@ public class BogdanShop : MonoBehaviour
         romanDuelDone = false;
         shopDiscountActive = false;
         shopIntroSeen = false;
+        romanDefeats = 0;
+        unlockedTrophiesMask = 0;
+        hasRomchikScroll = false;
+        hasDonDonMark = false;
+        scrollModalOpen = false;
+        assassinHitCounter = 0;
+        critFlashTimer = 0f;
+        underwaterRegenTimer = 0f;
+        globalTrophyNotice = "";
+        globalTrophyNoticeTimer = 0f;
         romanProvokeHits = 0;
         fangCooldown = 0f;
         spearDamageAccum = 0f;
@@ -904,6 +1042,7 @@ public class BogdanShop : MonoBehaviour
     {
         CleanupRomanDuel();
         romanProvokeHits = 0;
+        scrollModalOpen = false;
         nearPedestal = -1;
         nearReroll = false;
         nearMerchant = false;
@@ -915,16 +1054,59 @@ public class BogdanShop : MonoBehaviour
 
     void RollStock()
     {
-        List<int> pool = new List<int>(catalog.Length);
+        List<int> regularPool = new List<int>();
+        List<int> trophyPool = new List<int>();
+
         for (int i = 0; i < catalog.Length; i++)
-            pool.Add(i);
+        {
+            if (catalog[i].isTrophy)
+            {
+                if (IsTrophyUnlocked(i))
+                    trophyPool.Add(i);
+            }
+            else
+            {
+                regularPool.Add(i);
+            }
+        }
+
+        List<int> picked = new List<int>(3);
+
+        // Если разблокированы трофеи с боссов/Апостолов — гарантируем 1–2 трофея на прилавке
+        int trophySlots = 0;
+        if (trophyPool.Count == 1)
+            trophySlots = 1;
+        else if (trophyPool.Count >= 2)
+            trophySlots = Random.Range(1, 3); // 1 или 2
+
+        for (int t = 0; t < trophySlots && trophyPool.Count > 0; t++)
+        {
+            int idx = Random.Range(0, trophyPool.Count);
+            picked.Add(trophyPool[idx]);
+            trophyPool.RemoveAt(idx);
+        }
+
+        // Остальные слоты добираем из стартового пула без дублей
+        while (picked.Count < 3 && regularPool.Count > 0)
+        {
+            int idx = Random.Range(0, regularPool.Count);
+            picked.Add(regularPool[idx]);
+            regularPool.RemoveAt(idx);
+        }
+
+        // Перемешиваем 3 слота на пьедесталах
+        for (int i = picked.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            int tmp = picked[i];
+            picked[i] = picked[j];
+            picked[j] = tmp;
+        }
 
         for (int s = 0; s < 3; s++)
         {
-            int pick = Random.Range(0, pool.Count);
-            stockIds[s] = pool[pick];
+            stockIds[s] = s < picked.Count ? picked[s] : -1;
             stockSold[s] = false;
-            pool.RemoveAt(pick);
         }
     }
 
@@ -983,7 +1165,10 @@ public class BogdanShop : MonoBehaviour
                 glow.transform.localScale = new Vector3(1.65f, 1.65f, 1f);
                 SpriteRenderer gsr = glow.AddComponent<SpriteRenderer>();
                 gsr.sprite = cachedRadialGlow;
-                gsr.color = new Color(1f, 0.82f, 0.36f, 0.35f);
+                bool isTrophyItem = catalog[stockIds[i]].isTrophy;
+                gsr.color = isTrophyItem
+                    ? new Color(1f, 0.56f, 0.96f, 0.45f)
+                    : new Color(1f, 0.82f, 0.36f, 0.35f);
                 gsr.sortingOrder = 15;
 
                 GameObject itemGo = new GameObject("Shop Item " + i);
@@ -1037,6 +1222,12 @@ public class BogdanShop : MonoBehaviour
         else if (id == 9) // Оберег стойкости: сразу активирует щит
         {
             wardShieldReady = true;
+        }
+        else if (id == 11) // Жемчужина Посейдона: полный хил + +1 макс ХП
+        {
+            int maxHP = hollow != null ? hollow.GetMaxPlayerHP() : (BogdanBossScaling.BasePlayerMaxHP + BogdanHollowCombat.BonusMaxHP);
+            if (expansion != null)
+                expansion.HP = maxHP;
         }
 
         SaveShopState();
@@ -1914,12 +2105,15 @@ public class BogdanShop : MonoBehaviour
 
         if (expansion.HP <= 0)
         {
-            // Поражение от Барыги Ромчика: не убиваем окончательно, выкидываем с 1 ХП (можно вернуться на реванш!)
+            // Поражение от Барыги Ромчика: наценка +50% на всё за каждое поражение, выкидываем с 1 ХП (реванш разрешён!)
             expansion.HP = 1;
+            romanDefeats++;
+            SaveShopState();
             CleanupRomanDuel();
 
-            postKickNotice = "БАРЫГА РОМЧИК: «Слабовато, усатый! Выметайся — подрастёшь, приходи на реванш!»";
-            postKickNoticeTimer = 4.5f;
+            int markupPct = romanDefeats * 50;
+            postKickNotice = "БАРЫГА РОМЧИК: «Слабовато, усатый! За дерзость наценка +" + markupPct + "% на всё! Подрастёшь — приходи на реванш!»";
+            postKickNoticeTimer = 5.2f;
 
             if (BogdanStoryAndZones.Instance != null)
                 BogdanStoryAndZones.Instance.ExitShopForced();
@@ -1935,6 +2129,7 @@ public class BogdanShop : MonoBehaviour
     void OnRomanDefeated()
     {
         romanDuelDone = true;
+        romanDefeats = 0;
         shopDiscountActive = true;
         CleanupRomanDuel();
 
@@ -2031,6 +2226,8 @@ public class BogdanShop : MonoBehaviour
         if (shopNoticeTimer > 0f) shopNoticeTimer -= udt;
         if (merchantSpeechTimer > 0f) merchantSpeechTimer -= udt;
         if (postKickNoticeTimer > 0f) postKickNoticeTimer -= udt;
+        if (globalTrophyNoticeTimer > 0f) globalTrophyNoticeTimer -= udt;
+        if (critFlashTimer > 0f) critFlashTimer = Mathf.MoveTowards(critFlashTimer, 0f, udt * 1.6f);
         if (shieldFlashTimer > 0f) shieldFlashTimer = Mathf.MoveTowards(shieldFlashTimer, 0f, udt * 1.4f);
 
         int state = apocalypse != null ? apocalypse.State : 2;
@@ -2041,14 +2238,43 @@ public class BogdanShop : MonoBehaviour
         if (fangCooldown > 0f) fangCooldown -= dt;
         if (interactCooldown > 0f) interactCooldown -= dt;
 
-        // Отслеживаем победу над Сиром Вельветом — сразу открываем портал в Лавку на его месте
+        // Пассивная регенерация ХП под водой от трофея «Жемчужина Посейдона»
+        if (owned[11] > 0 && game.IsUnderwater && expansion != null && state == 2)
+        {
+            int maxHP = hollow != null ? hollow.GetMaxPlayerHP() : (BogdanBossScaling.BasePlayerMaxHP + BogdanHollowCombat.BonusMaxHP);
+            if (expansion.HP > 0 && expansion.HP < maxHP)
+            {
+                underwaterRegenTimer += dt;
+                float interval = Mathf.Max(2.2f, 6.0f / owned[11]);
+                if (underwaterRegenTimer >= interval)
+                {
+                    underwaterRegenTimer = 0f;
+                    expansion.HP = Mathf.Min(maxHP, expansion.HP + 1);
+                    game.SpawnWaterBubbles(player.position + Vector3.up * 1.0f, 4);
+                }
+            }
+            else
+            {
+                underwaterRegenTimer = 0f;
+            }
+        }
+        else
+        {
+            underwaterRegenTimer = 0f;
+        }
+
+        // Отслеживаем победу над Сиром Вельветом — открываем портал в Лавку и трофей «Знак Вельвета»
         bool knightDeadNow = game.KnightDead;
         if (knightDeadNow && !prevKnightDead)
+        {
+            UnlockTrophy(10);
             OnBossDefeated(0, 34f, 0f, "СИР ВЕЛЬВЕТ");
+        }
         prevKnightDead = knightDeadNow;
 
         if (!BogdanStoryAndZones.IsInShop || state != 2 || (save != null && save.Inside))
         {
+            scrollModalOpen = false;
             if (romanDuelActive || romanCoins.Count > 0 || romanLasers.Count > 0 || romanTelegraphs.Count > 0)
                 CleanupRomanDuel();
             return;
@@ -2116,12 +2342,52 @@ public class BogdanShop : MonoBehaviour
         prevNearMerchant = nearMerchant;
 
         bool interact = false;
+        bool pressR = false;
+        bool pressEsc = false;
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null)
+        {
             interact = Keyboard.current.eKey.wasPressedThisFrame;
+            pressR = Keyboard.current.rKey.wasPressedThisFrame;
+            pressEsc = Keyboard.current.escapeKey.wasPressedThisFrame;
+        }
 #else
         interact = Input.GetKeyDown(KeyCode.E);
+        pressR = Input.GetKeyDown(KeyCode.R);
+        pressEsc = Input.GetKeyDown(KeyCode.Escape);
 #endif
+
+        // Модальное окно «Свёрток Ромчика»
+        if (scrollModalOpen)
+        {
+            game.VelocityX = 0f;
+            if (pressR || interact || pressEsc)
+            {
+                scrollModalOpen = false;
+                interactCooldown = 0.25f;
+            }
+            return;
+        }
+
+        bool canAskScroll = nearMerchant
+            && BogdanAbyssBosses.Instance != null
+            && BogdanAbyssBosses.Instance.MegalodonDefeated;
+
+        if (canAskScroll && pressR && interactCooldown <= 0f)
+        {
+            interactCooldown = 0.30f;
+            if (!hasRomchikScroll)
+            {
+                hasRomchikScroll = true;
+                SaveShopState();
+                if (fx != null && buyClip != null) fx.PlayOneShot(buyClip, 0.7f);
+                activeMerchantSpeech = "Ну и прилипала... На, забирай этот древний свёрток, только меня туда не приплетай! Сам увидишь, кто там на дне спит...";
+                merchantSpeechTimer = 6.2f;
+                ShowShopNotice("ПОЛУЧЕН СВЁРТОК РОМЧИКА!", 2.5f);
+            }
+            scrollModalOpen = true;
+            return;
+        }
 
         if (interact && interactCooldown <= 0f)
         {
@@ -2226,9 +2492,23 @@ public class BogdanShop : MonoBehaviour
             BogdanUITheme.DrawNoticeBanner("ОБЕРЕГ СТОЙКОСТИ ПОГЛОТИЛ УДАР!", 0.24f, new Color(0.74f, 0.96f, 1f));
         }
 
+        // Вспышка срабатывания «Масла Ассасина» (крит x1.75)
+        if (critFlashTimer > 0f)
+        {
+            BogdanUITheme.FillRect(
+                new Rect(0f, 0f, Screen.width, Screen.height),
+                new Color(1f, 0.82f, 0.24f, critFlashTimer * 0.22f)
+            );
+            BogdanUITheme.DrawNoticeBanner("КРИТИЧЕСКИЙ УДАР x1.75!", 0.29f, new Color(1f, 0.88f, 0.34f));
+        }
+
+        // Глобальное уведомление о разблокировке трофея с босса/Апостола или Знака Дон-Дона
+        if (globalTrophyNoticeTimer > 0f && !string.IsNullOrEmpty(globalTrophyNotice) && !BogdanCutscenes.IsPlaying)
+            BogdanUITheme.DrawNoticeBanner(globalTrophyNotice, 0.21f, new Color(1f, 0.84f, 0.44f));
+
         // Ироничная реплика Романа вдогонку, если он выкинул Богдана из Лавки
         if (postKickNoticeTimer > 0f && !string.IsNullOrEmpty(postKickNotice) && !BogdanCutscenes.IsPlaying)
-            BogdanUITheme.DrawNoticeBanner(postKickNotice, 0.16f, new Color(1f, 0.78f, 0.42f));
+            BogdanUITheme.DrawNoticeBanner(postKickNotice, 0.14f, new Color(1f, 0.72f, 0.38f));
 
         if (!BogdanStoryAndZones.IsInShop)
         {
@@ -2270,6 +2550,83 @@ public class BogdanShop : MonoBehaviour
                 romanSecondPhase ? new Color(0.86f, 0.16f, 0.24f, 1f) : new Color(0.86f, 0.54f, 0.16f, 1f),
                 true
             );
+            GUI.depth = oldDepth;
+            return;
+        }
+
+        // Статус наценки / скидки вверху справа внутри Лавки
+        if (shopDiscountActive || romanDefeats > 0)
+        {
+            float bwStatus = 240f;
+            float bhStatus = 34f;
+            float bxStatus = Screen.width - bwStatus - 16f;
+            float byStatus = 68f;
+            BogdanUITheme.DrawBadge(new Rect(bxStatus, byStatus, bwStatus, bhStatus));
+            string statusTxt = shopDiscountActive
+                ? "СКИДКА -50%"
+                : "НАЦЕНКА +" + (romanDefeats * 50) + "%";
+            Color statusCol = shopDiscountActive
+                ? new Color(0.46f, 0.96f, 0.56f)
+                : new Color(1f, 0.34f, 0.34f);
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(bxStatus, byStatus, bwStatus, bhStatus),
+                statusTxt,
+                14,
+                statusCol,
+                TextAnchor.MiddleCenter,
+                true,
+                false
+            );
+        }
+
+        // Модальное окно «Свёрток Ромчика» (секретный код DONDON)
+        if (scrollModalOpen)
+        {
+            BogdanUITheme.FillRect(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.65f));
+            float mw = Mathf.Min(560f, Screen.width - 40f);
+            float mh = 250f;
+            float mx = (Screen.width - mw) * 0.5f;
+            float my = (Screen.height - mh) * 0.5f;
+
+            BogdanUITheme.DrawPanel(new Rect(mx, my, mw, mh));
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(mx + 20f, my + 18f, mw - 40f, 30f),
+                "СВЁРТОК РОМЧИКА",
+                18,
+                new Color(1f, 0.86f, 0.46f),
+                TextAnchor.MiddleCenter,
+                true,
+                false
+            );
+            BogdanUITheme.DrawBadge(new Rect(mx + mw * 0.5f - 120f, my + 58f, 240f, 40f));
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(mx + mw * 0.5f - 120f, my + 58f, 240f, 40f),
+                "КОД:  DONDON",
+                18,
+                new Color(1f, 0.36f, 0.28f),
+                TextAnchor.MiddleCenter,
+                true,
+                false
+            );
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(mx + 28f, my + 112f, mw - 56f, 84f),
+                "«Найди в Затопленной Пучине табличку древней легенды Дон-Дона и введи код DONDON, если не боишься старшего брата акулы.»",
+                13,
+                new Color(0.94f, 0.90f, 0.82f),
+                TextAnchor.MiddleCenter,
+                false,
+                true
+            );
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(mx + 20f, my + mh - 38f, mw - 40f, 24f),
+                "[R / E / ESC] ЗАКРЫТЬ",
+                12,
+                new Color(0.76f, 0.74f, 0.68f),
+                TextAnchor.MiddleCenter,
+                true,
+                false
+            );
+
             GUI.depth = oldDepth;
             return;
         }
@@ -2339,11 +2696,12 @@ public class BogdanShop : MonoBehaviour
 
                 int effPrice = GetEffectivePrice(def.price);
                 bool canAfford = expansion != null && expansion.Coins >= effPrice;
-                string priceLabel = shopDiscountActive
-                    ? "ЦЕНА: " + effPrice + " ЗОЛ. (-50%)"
-                    : "ЦЕНА: " + effPrice + " ЗОЛ.";
+                string priceTag = shopDiscountActive
+                    ? " (-50%)"
+                    : (romanDefeats > 0 ? " (+" + (romanDefeats * 50) + "%)" : "");
+                string priceLabel = "ЦЕНА: " + effPrice + " ЗОЛ." + priceTag;
                 BogdanUITheme.DrawOutlinedText(
-                    new Rect(tx, cy + ch - 36f, tw * 0.52f, 24f),
+                    new Rect(tx, cy + ch - 36f, tw * 0.56f, 24f),
                     priceLabel,
                     13,
                     canAfford ? new Color(0.98f, 0.84f, 0.36f) : new Color(0.95f, 0.38f, 0.38f),
@@ -2353,7 +2711,7 @@ public class BogdanShop : MonoBehaviour
                 );
 
                 BogdanUITheme.DrawOutlinedText(
-                    new Rect(tx + tw * 0.52f, cy + ch - 36f, tw * 0.48f, 24f),
+                    new Rect(tx + tw * 0.56f, cy + ch - 36f, tw * 0.44f, 24f),
                     canAfford ? "[E] КУПИТЬ" : "НЕ ХВАТАЕТ ЗОЛОТА",
                     13,
                     canAfford ? new Color(0.62f, 0.96f, 0.72f) : new Color(0.82f, 0.45f, 0.45f),
@@ -2367,10 +2725,12 @@ public class BogdanShop : MonoBehaviour
         {
             int effReroll = GetEffectiveRerollCost();
             bool canAfford = expansion != null && expansion.Coins >= effReroll;
-            string disc = shopDiscountActive ? " -50%" : "";
+            string priceTag = shopDiscountActive
+                ? " -50%"
+                : (romanDefeats > 0 ? " +" + (romanDefeats * 50) + "%" : "");
             BogdanUITheme.DrawPromptBanner(
                 canAfford
-                    ? "[E] ОБНОВИТЬ ТОВАРЫ (" + effReroll + " ЗОЛОТА" + disc + ")"
+                    ? "[E] ОБНОВИТЬ ТОВАРЫ (" + effReroll + " ЗОЛОТА" + priceTag + ")"
                     : "ОБНОВИТЬ ТОВАРЫ — НУЖНО " + effReroll + " ЗОЛОТА",
                 118f
             );
@@ -2404,13 +2764,17 @@ public class BogdanShop : MonoBehaviour
 
             if (nearMerchant)
             {
+                bool canAskScroll = BogdanAbyssBosses.Instance != null && BogdanAbyssBosses.Instance.MegalodonDefeated;
+                string rightHint = canAskScroll
+                    ? (hasRomchikScroll ? "[R] ПЕРЕЧИТАТЬ СВЁРТОК  •  [E] ФРАЗА" : "[R] ВЫПРОСИТЬ СВЁРТОК  •  [E] ФРАЗА")
+                    : "[E] ЕЩЁ ФРАЗА";
                 BogdanUITheme.DrawOutlinedText(
-                    new Rect(bx + bw - 170f, by + 11f, 152f, 22f),
-                    "[E] ЕЩЁ ФРАЗА",
+                    new Rect(bx + bw - 340f, by + 11f, 322f, 22f),
+                    rightHint,
                     10,
-                    new Color(0.75f, 0.72f, 0.64f),
+                    canAskScroll ? new Color(1f, 0.88f, 0.45f) : new Color(0.75f, 0.72f, 0.64f),
                     TextAnchor.UpperRight,
-                    false,
+                    canAskScroll,
                     false
                 );
             }
