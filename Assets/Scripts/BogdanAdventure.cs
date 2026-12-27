@@ -883,7 +883,11 @@ public class BogdanAdventure : MonoBehaviour
 
         if (showMap)
         {
-            if (BogdanCampaign.Active)
+            if (BogdanLabyrinth.Instance != null)
+            {
+                BogdanLabyrinth.Instance.DrawLabyrinthMap();
+            }
+            else if (BogdanCampaign.Active)
             {
                 DrawCampaignMap(text);
             }

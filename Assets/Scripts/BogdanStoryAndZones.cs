@@ -178,6 +178,51 @@ public class BogdanStoryAndZones : MonoBehaviour
             ExitCustomZone();
     }
 
+    public void EnterCustomZoneAt(int zone, float spawnX, float spawnY, int backRoom, float backX, float backY)
+    {
+        if (player == null) return;
+
+        if (zone == 23)
+        {
+            shopReturnCustomZone = customZone;
+            shopReturnRoom = backRoom;
+            shopReturnX = backX;
+            shopReturnY = backY;
+        }
+        else
+        {
+            returnRoom = backRoom;
+            returnX = backX;
+            returnY = backY;
+        }
+
+        if (customZone == 22 && zone != 22 && BogdanAbyssBosses.Instance != null)
+            BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
+        if (customZone == 23 && zone != 23 && BogdanShop.Instance != null)
+            BogdanShop.Instance.OnExitShop();
+        if (customZone == 20 && zone != 20 && BogdanForge.Instance != null)
+            BogdanForge.Instance.CloseMenu();
+
+        customZone = zone;
+        if (expansion != null) expansion.enabled = false;
+
+        player.position = new Vector3(spawnX, spawnY + 0.15f, 0f);
+        if (game != null)
+        {
+            game.VelocityX = 0f;
+            game.VelocityY = 0f;
+            game.Grounded = false;
+            game.MinWorldX = zone == 22 ? -4f : (zone == 23 ? -9.5f : -8f);
+            game.MaxWorldX = zone == 22 ? 88f : (zone == 23 ? 13.5f : 44f);
+            game.RefreshUnderwaterState(true);
+        }
+        if (adventure != null) adventure.AirJumpUsed = false;
+        if (cam != null) cam.transform.position = new Vector3(spawnX, spawnY + 3f, -10f);
+        if (zone == 22 && BogdanAbyssBosses.Instance != null) BogdanAbyssBosses.Instance.OnEnterAbyss();
+        if (zone == 23 && BogdanShop.Instance != null) BogdanShop.Instance.OnEnterShop();
+        portalCooldown = 0.6f;
+    }
+
     Texture2D LoadTex(string name)
     {
         Texture2D t = Resources.Load<Texture2D>("DeadCellsArt/" + name);

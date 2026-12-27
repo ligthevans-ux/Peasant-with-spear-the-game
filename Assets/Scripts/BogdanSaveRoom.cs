@@ -490,6 +490,8 @@ public class BogdanSaveRoom : MonoBehaviour
             BogdanShop.Instance.SaveShopState();
         if (BogdanForge.Instance != null)
             BogdanForge.Instance.SaveForgeState();
+        if (BogdanLabyrinth.Instance != null)
+            BogdanLabyrinth.Instance.SaveLabyrinthState();
         Debug.Log("GAME SAVED");
     }
 
@@ -535,6 +537,8 @@ public class BogdanSaveRoom : MonoBehaviour
         }
         if (BogdanForge.Instance != null)
             BogdanForge.Instance.LoadForgeState();
+        if (BogdanLabyrinth.Instance != null)
+            BogdanLabyrinth.Instance.LoadLabyrinthState();
         if (BogdanCutscenes.Instance != null)
             BogdanCutscenes.Instance.AbortCutsceneSilent();
         if (BogdanGifts.Instance != null)

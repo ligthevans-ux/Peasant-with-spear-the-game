@@ -198,6 +198,7 @@ public class BogdanShop : MonoBehaviour
     bool romanDuelDone;
     bool romanDuelActive;
     bool shopDiscountActive;
+    bool shopIntroSeen;
     int romanProvokeHits;
     float prevPlayerAtkTimer;
     float prevPlayerSlashTimer;
@@ -326,6 +327,7 @@ public class BogdanShop : MonoBehaviour
         public bool wardShieldReady;
         public bool romanDuelDone;
         public bool shopDiscountActive;
+        public bool shopIntroSeen;
     }
 
     int GetEffectivePrice(int basePrice)
@@ -750,7 +752,8 @@ public class BogdanShop : MonoBehaviour
             owned = (int[])owned.Clone(),
             wardShieldReady = wardShieldReady,
             romanDuelDone = romanDuelDone,
-            shopDiscountActive = shopDiscountActive
+            shopDiscountActive = shopDiscountActive,
+            shopIntroSeen = shopIntroSeen
         };
         PlayerPrefs.SetString(ShopSaveKey, JsonUtility.ToJson(data));
         PlayerPrefs.Save();
@@ -774,6 +777,7 @@ public class BogdanShop : MonoBehaviour
                 wardShieldReady = data.wardShieldReady && owned[9] > 0;
                 romanDuelDone = data.romanDuelDone;
                 shopDiscountActive = data.shopDiscountActive;
+                shopIntroSeen = data.shopIntroSeen;
             }
         }
         catch (System.Exception ex)
@@ -792,6 +796,7 @@ public class BogdanShop : MonoBehaviour
         wardShieldReady = false;
         romanDuelDone = false;
         shopDiscountActive = false;
+        shopIntroSeen = false;
         romanProvokeHits = 0;
         fangCooldown = 0f;
         spearDamageAccum = 0f;
@@ -876,31 +881,19 @@ public class BogdanShop : MonoBehaviour
         prevNearMerchant = true;
         RebuildShopInterior();
 
-        // Кинематографическая катсцена при первом входе в Лавку за забег (запускаем на следующий кадр после телепорта камеры)
-        if (BogdanCutscenes.Instance != null && !BogdanCutscenes.Instance.HasPlayed("shop_intro"))
+        // Полноэкранная катсцена знакомства с Барыгой Ромчиком (intro04.png) при первом входе в Лавку за забег
+        if (!shopIntroSeen && BogdanCutscenes.Instance != null)
         {
-            StartCoroutine(StartShopIntroCutsceneNextFrame());
-        }
-        else
-        {
-            ShowShopNotice(shopDiscountActive ? "ЛАВКА МЕЖДУ МИРАМИ (СКИДКА 50%!)" : "ЛАВКА МЕЖДУ МИРАМИ", 2.2f);
-            SpeakMerchant(greetingLines, ref lastGreetingIdx, true, 6.0f);
-        }
-    }
-
-    IEnumerator StartShopIntroCutsceneNextFrame()
-    {
-        yield return null;
-        if (!BogdanStoryAndZones.IsInShop) yield break;
-
-        if (BogdanCutscenes.Instance != null &&
-            BogdanCutscenes.Instance.TryPlayShopIntroCutscene(new Vector3(MerchantX, ShopY, 0f), () =>
+            shopIntroSeen = true;
+            SaveShopState();
+            if (BogdanCutscenes.Instance.PlayShopIntroArtCutscene(() =>
             {
                 if (BogdanStoryAndZones.IsInShop)
                     ShowShopNotice(shopDiscountActive ? "ЛАВКА МЕЖДУ МИРАМИ (СКИДКА 50%!)" : "ЛАВКА МЕЖДУ МИРАМИ", 2.0f);
             }))
-        {
-            yield break;
+            {
+                return;
+            }
         }
 
         ShowShopNotice(shopDiscountActive ? "ЛАВКА МЕЖДУ МИРАМИ (СКИДКА 50%!)" : "ЛАВКА МЕЖДУ МИРАМИ", 2.2f);

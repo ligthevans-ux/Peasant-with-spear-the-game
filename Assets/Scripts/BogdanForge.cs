@@ -99,6 +99,7 @@ public class BogdanForge : MonoBehaviour
     float billyStrikeAnim;
     float forgeCamOrtho = 5.5f;
     Vector3 forgeCamPos;
+    float forgeSkipHold;
 
     // Skyrim-баннер повышения навыка (держится ~2.5 с и плавно исчезает)
     bool skyrimBannerActive;
@@ -516,6 +517,7 @@ public class BogdanForge : MonoBehaviour
     {
         forgingCutscene = true;
         forgeLetterbox = 0f;
+        forgeSkipHold = 0f;
         if (cam == null) cam = Camera.main;
         if (cam != null)
         {
@@ -536,18 +538,26 @@ public class BogdanForge : MonoBehaviour
             elapsed += dt;
             forgeLetterbox = Mathf.MoveTowards(forgeLetterbox, 1f, dt * 4.5f);
 
-            // Пропуск на Space
-            bool skip = false;
+            // Пропуск мини-катсцены ковки строго удержанием [E] (0.8 с), без Space/Esc!
+            bool eHeld = false;
 #if ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null)
-                skip = Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.escapeKey.wasPressedThisFrame;
+                eHeld = Keyboard.current.eKey.isPressed;
 #else
-            skip = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Escape);
+            eHeld = Input.GetKey(KeyCode.E);
 #endif
-            if (skip && elapsed > 0.15f)
+            if (eHeld && elapsed > 0.20f)
             {
-                skipped = true;
-                break;
+                forgeSkipHold += dt;
+                if (forgeSkipHold >= 0.80f)
+                {
+                    skipped = true;
+                    break;
+                }
+            }
+            else
+            {
+                forgeSkipHold = Mathf.MoveTowards(forgeSkipHold, 0f, dt * 3f);
             }
 
             // 3 ритмичных удара молота с интервалом 0.35 с
@@ -961,9 +971,13 @@ public class BogdanForge : MonoBehaviour
             BogdanUITheme.FillRect(new Rect(0f, 0f, Screen.width, barH), Color.black);
             BogdanUITheme.FillRect(new Rect(0f, Screen.height - barH, Screen.width, barH), Color.black);
 
-            Rect skipR = new Rect(Screen.width - 210f, 12f, 194f, 28f);
+            float sw = 280f;
+            float sh = forgeSkipHold > 0.02f ? 38f : 30f;
+            Rect skipR = new Rect(Screen.width - sw - 16f, 12f, sw, sh);
             BogdanUITheme.DrawBadge(skipR);
-            BogdanUITheme.DrawOutlinedText(skipR, "[SPACE] ПРОПУСТИТЬ", 11, new Color(0.95f, 0.86f, 0.64f), TextAnchor.MiddleCenter, true, false);
+            BogdanUITheme.DrawOutlinedText(new Rect(skipR.x, skipR.y + 2f, skipR.width, 24f), "УДЕРЖ. [E] ПРОПУСТИТЬ", 10, new Color(0.95f, 0.86f, 0.64f), TextAnchor.MiddleCenter, true, false);
+            if (forgeSkipHold > 0.02f)
+                BogdanUITheme.DrawMiniBar(skipR.x + 12f, skipR.yMax - 9f, skipR.width - 24f, 5f, Mathf.Clamp01(forgeSkipHold / 0.80f), new Color(1f, 0.82f, 0.34f, 1f));
         }
 
         DrawSkyrimSkillBanner();

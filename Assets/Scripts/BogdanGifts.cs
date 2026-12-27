@@ -881,6 +881,12 @@ public class BogdanGifts : MonoBehaviour
         if (apocalypse == null || State() != 3)
             return;
 
+        if (apocalypse.CounterStanceActive)
+        {
+            apocalypse.TriggerCounterRetaliation();
+            return;
+        }
+
         int max = apocalypse.BossMaxHP;
         int clamped = BogdanBossScaling.ClampPlayerHitOnBoss(damage, max);
         int hp = apocalypse.BossHP - clamped;
@@ -1427,43 +1433,49 @@ public class BogdanGifts : MonoBehaviour
     void SkillIcon(
         float x, float y,
         string key,
-        string title,
+        string shortTag,
         bool available,
         float cooldown,
         string color)
     {
-        BogdanUITheme.DrawBadge(new Rect(x, y, 75, 55));
+        const float sz = 44f;
+        BogdanUITheme.DrawBadge(new Rect(x, y, sz, sz));
 
         Color border = available
             ? C(color)
             : C("49454B");
 
-        Fill(x + 3, y + 3, 69, 2, border);
+        Fill(x + 3f, y + 3f, sz - 6f, 2f, border);
 
         if (!available)
         {
-            Text("?",
-                x, y + 4, 75, 24,
-                19, C("77717B"));
+            // Компактный пиксельный замок вместо громоздкой надписи «ЗАКРЫТО»
+            float lx = x + sz * 0.5f;
+            float ly = y + 17f;
+            Fill(lx - 4f, ly - 5f, 8f, 2f, C("6E6874"));
+            Fill(lx - 4f, ly - 3f, 2f, 4f, C("6E6874"));
+            Fill(lx + 2f, ly - 3f, 2f, 4f, C("6E6874"));
+            Fill(lx - 6f, ly + 1f, 12f, 9f, C("58525F"));
+            Fill(lx - 1f, ly + 4f, 2f, 3f, C("1A1722"));
+            Text(key, x, y + sz - 15f, sz, 13f, 9, C("6E6874"));
         }
         else if (cooldown > 0)
         {
             Text(
                 Mathf.CeilToInt(cooldown).ToString(),
-                x, y + 4, 75, 24,
-                19, C("C4B5A4"));
+                x, y + 6f, sz, 20f,
+                14, C("C4B5A4"));
+            Text(key, x, y + sz - 15f, sz, 13f, 9, C("9A9186"));
         }
         else
         {
             Text(key,
-                x, y + 4, 75, 24,
-                20, C(color));
+                x, y + 5f, sz, 20f,
+                15, C(color));
+            Text(shortTag,
+                x, y + sz - 15f, sz, 13f,
+                9, border);
         }
-
-        Text(
-            available ? title : "ЗАКРЫТО",
-            x, y + 28, 75, 22,
-            10, border);
     }
 
     void OnGUI()
@@ -1478,49 +1490,45 @@ public class BogdanGifts : MonoBehaviour
         float w = Screen.width;
         float h = Screen.height;
 
+        bool hideForUI = BogdanStoryAndZones.IsInDialogue
+            || BogdanCutscenes.IsPlaying
+            || BogdanForge.IsOpen
+            || (BogdanStoryAndZones.IsInShop && !BogdanShop.IsRomanDuelActive);
+
         if (state == 2 || state == 3)
         {
-            if (Zone() != -1 && !BogdanStoryAndZones.IsInDialogue && !BogdanCutscenes.IsPlaying)
+            if (Zone() != -1 && !hideForUI)
             {
-                bool hasAbyssBoss = BogdanAbyssBosses.Instance != null && BogdanAbyssBosses.Instance.HasActiveBoss;
-                float y = (state == 3 || hasAbyssBoss)
-                    ? h - 166f
-                    : h - 106f;
+                // Компактная вертикальная полоска 4 слотов (44x44 px) у правого края экрана по центру —
+                // никогда не перекрывает полоску ХП босса, диалоги, субтитры и нижнюю подсказку.
+                const float slotSize = 44f;
+                const float gap = 6f;
+                float x = w - slotSize - 12f;
+                float totalH = slotSize * 4f + gap * 3f;
+                float topY = Mathf.Clamp((h - totalH) * 0.5f, 128f, h - totalH - 130f);
 
-                float x = 18;
+                SkillIcon(x, topY + (slotSize + gap) * 0f, "Q", "КОП", count >= 1, spearCD, "ECCD84");
+                SkillIcon(x, topY + (slotSize + gap) * 1f, "Z", "РЕП", count >= 3, turnipCD, "ADDB72");
+                SkillIcon(x, topY + (slotSize + gap) * 2f, "X", "АУР", count >= 5, auraCD, "70D9F5");
+                SkillIcon(x, topY + (slotSize + gap) * 3f, "V", "ДОЖ", count >= 12, rainCD, "D499FF");
 
-                SkillIcon(
-                    x, y,
-                    "Q", "КОПЬЁ",
-                    count >= 1,
-                    spearCD, "ECCD84");
-
-                SkillIcon(
-                    x + 80, y,
-                    "Z", "РЕПА",
-                    count >= 3,
-                    turnipCD, "ADDB72");
-
-                SkillIcon(
-                    x + 160, y,
-                    "X", "АУРА",
-                    count >= 5,
-                    auraCD, "70D9F5");
-
-                SkillIcon(
-                    x + 240, y,
-                    "V", "ДОЖДЬ",
-                    count >= 12,
-                    rainCD, "D499FF");
+                BogdanUITheme.DrawOutlinedText(
+                    new Rect(x - 14f, topY + totalH + 4f, slotSize + 18f, 16f),
+                    "[K] ДАРЫ",
+                    9,
+                    C("CFB790"),
+                    TextAnchor.MiddleCenter,
+                    false,
+                    false
+                );
 
                 if (auraTime > 0)
                 {
                     Text(
-                        "АУРА: " +
-                        Mathf.CeilToInt(auraTime) + " сек.",
-                        x, y - 28,
-                        310, 25,
-                        12, C("79DDFA"));
+                        "АУРА " + Mathf.CeilToInt(auraTime) + "с",
+                        x - 36f, topY - 22f,
+                        slotSize + 40f, 18f,
+                        10, C("79DDFA"));
                 }
 
                 if (state == 2)
@@ -1536,16 +1544,6 @@ public class BogdanGifts : MonoBehaviour
                             158f
                         );
                     }
-
-                    BogdanUITheme.DrawOutlinedText(
-                        new Rect(18f, 156f, 220f, 20f),
-                        "[K] НАСЛЕДИЕ АПОСТОЛОВ",
-                        10,
-                        C("CFB790"),
-                        TextAnchor.MiddleLeft,
-                        false,
-                        false
-                    );
                 }
             }
         }

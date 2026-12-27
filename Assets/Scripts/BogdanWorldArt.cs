@@ -1054,52 +1054,7 @@ public class BogdanWorldArt : MonoBehaviour
 
     void OnGUI()
     {
-        if (!ready || texPortrait == null)
-            return;
-
-        int state = apocalypse != null ? apocalypse.State : 2;
-        if ((state != 2 && state != 3) || (save != null && save.Inside) || BogdanCutscenes.IsPlaying)
-            return;
-
-        int oldDepth = GUI.depth;
-        Color oldColor = GUI.color;
-        GUI.depth = -112;
-
-        float size = state == 3 ? 50f : 56f;
-        float x = 250f;
-        float y = 66f;
-
-        // Каменная рамка портрета из единой пиксельной темы
-        BogdanUITheme.DrawPanel(new Rect(x - 5f, y - 5f, size + 10f, size + 10f));
-
-        GUI.color = hurtBorderFlash > 0f
-            ? Color.Lerp(Color.white, new Color(1f, 0.42f, 0.42f), hurtBorderFlash * 0.85f)
-            : Color.white;
-        GUI.DrawTexture(new Rect(x, y, size, size), texPortrait, ScaleMode.ScaleToFit);
-
-        if (hurtBorderFlash > 0f)
-        {
-            Color flashCol = new Color(1f, 0.22f, 0.26f, hurtBorderFlash * 0.85f);
-            DrawRect(x - 2f, y - 2f, size + 4f, 2f, flashCol);
-            DrawRect(x - 2f, y + size, size + 4f, 2f, flashCol);
-            DrawRect(x - 2f, y - 2f, 2f, size + 4f, flashCol);
-            DrawRect(x + size, y - 2f, 2f, size + 4f, flashCol);
-        }
-
-        if (state == 2)
-        {
-            BogdanUITheme.DrawOutlinedText(
-                new Rect(x - 6f, y + size + 5f, size + 12f, 16f),
-                "БОГДАН",
-                10,
-                Hex("E8D0A0"),
-                TextAnchor.MiddleCenter,
-                true,
-                false
-            );
-        }
-
-        GUI.color = oldColor;
-        GUI.depth = oldDepth;
+        // Портрет Богдана отображается в диалогах (BogdanStoryAndZones) и катсценах (BogdanCutscenes),
+        // чтобы не загромождать центр/верх игрового HUD лишней рамкой.
     }
 }
