@@ -6,6 +6,8 @@ using System.Reflection;
 [DefaultExecutionOrder(1300)]
 public class BogdanDeadCellsArt : MonoBehaviour
 {
+    public static BogdanDeadCellsArt Instance { get; private set; }
+
     OstrieGenerator game;
     BogdanExpansion expansion;
     BogdanAdventure adventure;
@@ -21,6 +23,14 @@ public class BogdanDeadCellsArt : MonoBehaviour
 
     Sprite spBogdanIdle;
     Sprite spBogdanAttack;
+    Sprite spNewIdle;
+    Sprite spNewRun;
+    Sprite spNewJump;
+    Sprite spNewAttackForward;
+    Sprite spNewAttackUp;
+    Sprite spNewAttackDown;
+    bool usingNewBogdan;
+
     Sprite spVelvet;
     Sprite spSoldier;
     Sprite spBat;
@@ -34,6 +44,16 @@ public class BogdanDeadCellsArt : MonoBehaviour
     SpriteRenderer velvetSR;
     SpriteRenderer bossSR;
     SpriteRenderer bgVillageSR;
+
+    public bool UsingNewBogdan => usingNewBogdan;
+    public Sprite NewAttackUp => spNewAttackUp;
+    public Sprite NewAttackDown => spNewAttackDown;
+    public SpriteRenderer BogdanSR => bogdanSR;
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     Transform currentBoss;
     int currentBossID = -1;
@@ -157,8 +177,43 @@ public class BogdanDeadCellsArt : MonoBehaviour
         Debug.Log("DEAD CELLS PIXEL ART READY");
     }
 
+    Sprite LoadNewBogdanFrame(string name)
+    {
+        Texture2D tex = Resources.Load<Texture2D>("BogdanNew/" + name);
+        if (tex == null)
+        {
+            Sprite existing = Resources.Load<Sprite>("BogdanNew/" + name);
+            if (existing != null) tex = existing.texture;
+        }
+        if (tex == null)
+            return null;
+
+        tex.filterMode = FilterMode.Point;
+        tex.wrapMode = TextureWrapMode.Clamp;
+
+        // 420x420 холст с единым пивотом ног (0.4405, 0.0238); видимый рост в 01_idle = 275px -> 2.65 юнита при PPU 104
+        float ppu = Mathf.Max(16f, tex.height / 4.04f);
+        return Sprite.Create(
+            tex,
+            new Rect(0f, 0f, tex.width, tex.height),
+            new Vector2(0.4405f, 0.0238f),
+            ppu,
+            0,
+            SpriteMeshType.FullRect
+        );
+    }
+
     void LoadAllSprites()
     {
+        // Сначала грузим новые 6 выровненных кадров из Assets/Resources/BogdanNew/ (с fallback на DeadCellsArt)
+        spNewIdle = LoadNewBogdanFrame("01_idle");
+        spNewRun = LoadNewBogdanFrame("02_run");
+        spNewJump = LoadNewBogdanFrame("03_jump");
+        spNewAttackForward = LoadNewBogdanFrame("04_attack_forward");
+        spNewAttackUp = LoadNewBogdanFrame("05_attack_up");
+        spNewAttackDown = LoadNewBogdanFrame("06_attack_down");
+        usingNewBogdan = spNewIdle != null;
+
         spBogdanIdle = LoadArt("bogdan_idle", 2.95f, 0.08f);
         spBogdanAttack = LoadArt("bogdan_attack", 3.15f, 0.08f);
         spVelvet = LoadArt("sir_velvet", 4.35f, 0.07f);
@@ -276,17 +331,18 @@ public class BogdanDeadCellsArt : MonoBehaviour
 
     void SkinBogdan()
     {
-        if (body == null || spBogdanIdle == null)
+        Sprite initial = usingNewBogdan ? spNewIdle : spBogdanIdle;
+        if (body == null || initial == null)
             return;
 
         HidePrimitiveChildren(body, true);
 
         GameObject go = new GameObject("DeadCellsSprite");
         go.transform.SetParent(body, false);
-        go.transform.localPosition = new Vector3(0.28f, -0.04f, 0f);
+        go.transform.localPosition = usingNewBogdan ? Vector3.zero : new Vector3(0.28f, -0.04f, 0f);
 
         bogdanSR = go.AddComponent<SpriteRenderer>();
-        bogdanSR.sprite = spBogdanIdle;
+        bogdanSR.sprite = initial;
         bogdanSR.sortingOrder = 32;
     }
 
@@ -511,6 +567,48 @@ public class BogdanDeadCellsArt : MonoBehaviour
         float vx = game.VelocityX;
         float vy = game.VelocityY;
         bool grounded = game.Grounded;
+        bool underwater = game.IsUnderwater;
+
+        if (usingNewBogdan)
+        {
+            if (attackTimer > 0.01f)
+            {
+                bogdanSR.sprite = spNewAttackForward != null ? spNewAttackForward : spNewIdle;
+                bogdanSR.transform.localPosition = Vector3.zero;
+                bogdanSR.transform.localScale = new Vector3(1.03f, 0.98f, 1f);
+            }
+            else if (underwater && (game.SwimStrokeTimer > 0f || (!grounded && Mathf.Abs(vx) < 0.8f)))
+            {
+                bogdanSR.sprite = spNewJump != null ? spNewJump : spNewIdle;
+                bogdanSR.transform.localPosition = Vector3.zero;
+                float strokeScale = game.SwimStrokeTimer > 0f ? 1.04f : 1.0f;
+                bogdanSR.transform.localScale = new Vector3(1f / strokeScale, strokeScale, 1f);
+            }
+            else if (!grounded && !underwater)
+            {
+                bogdanSR.sprite = spNewJump != null ? spNewJump : spNewIdle;
+                bogdanSR.transform.localPosition = Vector3.zero;
+                float sx = vy > 0.5f ? 0.96f : 1.03f;
+                float sy = vy > 0.5f ? 1.05f : 0.96f;
+                bogdanSR.transform.localScale = new Vector3(sx, sy, 1f);
+            }
+            else if (Mathf.Abs(vx) > 0.45f)
+            {
+                bogdanSR.sprite = spNewRun != null ? spNewRun : spNewIdle;
+                float stride = Mathf.Sin(Time.time * 14f);
+                float bob = Mathf.Abs(stride) * 0.055f;
+                bogdanSR.transform.localPosition = new Vector3(0f, underwater ? 0f : bob, 0f);
+                bogdanSR.transform.localScale = new Vector3(1f + stride * 0.03f, 1f - stride * 0.03f, 1f);
+            }
+            else
+            {
+                bogdanSR.sprite = spNewIdle;
+                bogdanSR.transform.localPosition = Vector3.zero;
+                float breath = Mathf.Sin(Time.time * 3.0f) * 0.018f;
+                bogdanSR.transform.localScale = new Vector3(1f - breath * 0.4f, 1f + breath, 1f);
+            }
+            return;
+        }
 
         if (attackTimer > 0.01f && spBogdanAttack != null)
         {

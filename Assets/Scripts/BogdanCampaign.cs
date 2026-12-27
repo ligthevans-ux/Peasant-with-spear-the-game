@@ -1576,7 +1576,7 @@ public class BogdanCampaign : MonoBehaviour
             customInvulnerability = 1.4f;
         }
 
-        if (state != 2 || room < 0 || BogdanStoryAndZones.IsInCustomZone)
+        if (state != 2 || room < 0 || BogdanStoryAndZones.IsInCustomZone || BogdanCutscenes.IsPlaying)
             return;
 
         if (!BogdanStoryAndZones.IsInDialogue)
@@ -1609,7 +1609,7 @@ public class BogdanCampaign : MonoBehaviour
 
     void OnGUI()
     {
-        if (!ready || player == null || BogdanStoryAndZones.IsInCustomZone)
+        if (!ready || player == null || BogdanStoryAndZones.IsInCustomZone || BogdanCutscenes.IsPlaying)
             return;
 
         int state = State();

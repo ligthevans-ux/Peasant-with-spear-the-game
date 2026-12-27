@@ -108,7 +108,7 @@ public class BogdanHollowCombat : MonoBehaviour
     {
         if (!ready || dashTimer > 0f || slashTimer > 0f || slashCooldown > 0f)
             return false;
-        if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen)
+        if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanCutscenes.IsPlaying)
             return false;
         int state = apocalypse != null ? apocalypse.State : 0;
         if ((state != 2 && state != 3) || (save != null && save.Inside) || Time.timeScale <= 0f)
@@ -490,7 +490,7 @@ public class BogdanHollowCombat : MonoBehaviour
 
         healFlash = Mathf.MoveTowards(healFlash, 0f, Time.unscaledDeltaTime * 1.4f);
 
-        if ((state != 2 && state != 3) || inside || Time.timeScale <= 0f || BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen)
+        if ((state != 2 && state != 3) || inside || Time.timeScale <= 0f || BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanCutscenes.IsPlaying)
         {
             focusing = false;
             focusProgress = 0f;
@@ -766,6 +766,16 @@ public class BogdanHollowCombat : MonoBehaviour
                 {
                     slashHitBoss = true;
                     OnSuccessfulSlashHit(abyssHit, false); // Душу уже начисляет ApplyDamageToActiveBoss
+                }
+            }
+
+            // 2б. Секретная дуэль с Барыгой Романом в Лавке
+            if (BogdanStoryAndZones.IsInShop && !slashHitBoss && BogdanShop.Instance != null)
+            {
+                if (BogdanShop.Instance.TryDamageRomanFromPlayer(hitCenter, reachX, reachY, dmg, out Vector3 romanHit))
+                {
+                    slashHitBoss = true;
+                    OnSuccessfulSlashHit(romanHit, false);
                 }
             }
 
@@ -1214,7 +1224,7 @@ public class BogdanHollowCombat : MonoBehaviour
         if (!ready || apocalypse == null) return;
 
         int state = apocalypse.State;
-        if ((state != 2 && state != 3) || (save != null && save.Inside))
+        if ((state != 2 && state != 3) || (save != null && save.Inside) || BogdanCutscenes.IsPlaying)
             return;
 
         int oldDepth = GUI.depth;

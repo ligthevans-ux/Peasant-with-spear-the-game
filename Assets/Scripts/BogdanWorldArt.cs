@@ -36,7 +36,9 @@ public class BogdanWorldArt : MonoBehaviour
 
     Sprite spBogdanDown;
     Sprite spBogdanUp;
+    bool usingNewVerticalSprites;
     Texture2D texPortrait;
+    public Texture2D PortraitTexture => texPortrait;
 
     Sprite spSaveDoor;
     Sprite spGatePortal;
@@ -191,9 +193,31 @@ public class BogdanWorldArt : MonoBehaviour
 
     void LoadAssets()
     {
-        spBogdanDown = LoadSprite("bogdan_down", 3.3f, 0.14f, true);
-        spBogdanUp = LoadSprite("bogdan_up", 3.65f, 0.08f, true);
-        texPortrait = LoadTexture("bogdan_portrait");
+        // Сначала пробуем новые выровненные вертикальные кадры и портрет из BogdanNew/
+        if (deadCells != null && deadCells.UsingNewBogdan)
+        {
+            spBogdanUp = deadCells.NewAttackUp;
+            spBogdanDown = deadCells.NewAttackDown;
+            usingNewVerticalSprites = spBogdanUp != null || spBogdanDown != null;
+        }
+        if (spBogdanDown == null) spBogdanDown = LoadSprite("bogdan_down", 3.3f, 0.14f, true);
+        if (spBogdanUp == null) spBogdanUp = LoadSprite("bogdan_up", 3.65f, 0.08f, true);
+
+        texPortrait = Resources.Load<Texture2D>("BogdanNew/bogdan_portrait");
+        if (texPortrait == null)
+        {
+            Sprite ps = Resources.Load<Sprite>("BogdanNew/bogdan_portrait");
+            if (ps != null) texPortrait = ps.texture;
+        }
+        if (texPortrait != null)
+        {
+            texPortrait.filterMode = FilterMode.Point;
+            texPortrait.wrapMode = TextureWrapMode.Clamp;
+        }
+        else
+        {
+            texPortrait = LoadTexture("bogdan_portrait");
+        }
 
         spSaveDoor = LoadSprite("save_door", 3.85f, 0.03f, true);
         spGatePortal = LoadSprite("gate_portal", 4.7f, 0.03f, true);
@@ -851,9 +875,9 @@ public class BogdanWorldArt : MonoBehaviour
                 if (spBogdanDown != null)
                 {
                     bogdanSR.sprite = spBogdanDown;
-                    bogdanSR.transform.localPosition = new Vector3(0.06f, -0.42f, 0f);
+                    bogdanSR.transform.localPosition = usingNewVerticalSprites ? Vector3.zero : new Vector3(0.06f, -0.42f, 0f);
                     bogdanSR.transform.localRotation = Quaternion.identity;
-                    bogdanSR.transform.localScale = new Vector3(1.06f, 1.06f, 1f);
+                    bogdanSR.transform.localScale = usingNewVerticalSprites ? Vector3.one : new Vector3(1.06f, 1.06f, 1f);
                 }
                 else
                 {
@@ -866,9 +890,9 @@ public class BogdanWorldArt : MonoBehaviour
                 if (spBogdanUp != null)
                 {
                     bogdanSR.sprite = spBogdanUp;
-                    bogdanSR.transform.localPosition = new Vector3(0.06f, -0.02f, 0f);
+                    bogdanSR.transform.localPosition = usingNewVerticalSprites ? Vector3.zero : new Vector3(0.06f, -0.02f, 0f);
                     bogdanSR.transform.localRotation = Quaternion.identity;
-                    bogdanSR.transform.localScale = new Vector3(1.06f, 1.06f, 1f);
+                    bogdanSR.transform.localScale = usingNewVerticalSprites ? Vector3.one : new Vector3(1.06f, 1.06f, 1f);
                 }
                 else
                 {
@@ -1034,7 +1058,7 @@ public class BogdanWorldArt : MonoBehaviour
             return;
 
         int state = apocalypse != null ? apocalypse.State : 2;
-        if ((state != 2 && state != 3) || (save != null && save.Inside))
+        if ((state != 2 && state != 3) || (save != null && save.Inside) || BogdanCutscenes.IsPlaying)
             return;
 
         int oldDepth = GUI.depth;
@@ -1051,7 +1075,7 @@ public class BogdanWorldArt : MonoBehaviour
         GUI.color = hurtBorderFlash > 0f
             ? Color.Lerp(Color.white, new Color(1f, 0.42f, 0.42f), hurtBorderFlash * 0.85f)
             : Color.white;
-        GUI.DrawTexture(new Rect(x, y, size, size), texPortrait, ScaleMode.ScaleAndCrop);
+        GUI.DrawTexture(new Rect(x, y, size, size), texPortrait, ScaleMode.ScaleToFit);
 
         if (hurtBorderFlash > 0f)
         {

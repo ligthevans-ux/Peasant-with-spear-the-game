@@ -649,7 +649,7 @@ public class BogdanAdventure : MonoBehaviour
                 airJumpUsed = false;
 
             // В воде Space делает гребок вверх и не тратит наземный двойной прыжок
-            if (!underwater && doubleJump && jump && !grounded && !airJumpUsed &&
+            if (!BogdanCutscenes.IsPlaying && !BogdanForge.IsOpen && !underwater && doubleJump && jump && !grounded && !airJumpUsed &&
                 !game.JustJumpedFromGround && vy < 11.5f)
             {
                 game.VelocityY = 13.5f;
@@ -826,7 +826,7 @@ public class BogdanAdventure : MonoBehaviour
 
     void OnGUI()
     {
-        if (!ready)
+        if (!ready || BogdanCutscenes.IsPlaying)
             return;
 
         if (labelStyle == null)

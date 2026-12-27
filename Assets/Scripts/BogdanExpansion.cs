@@ -704,6 +704,9 @@ public class BogdanExpansion : MonoBehaviour
             return;
         }
 
+        if (BogdanCutscenes.IsPlaying)
+            return;
+
         float attack = game.AttackTimer;
 
         if (attack > previousAttack + 0.05f)
@@ -1170,7 +1173,7 @@ public class BogdanExpansion : MonoBehaviour
 
     void OnGUI()
     {
-        if (!ready || player == null)
+        if (!ready || player == null || BogdanCutscenes.IsPlaying)
             return;
 
         // Полоска здоровья и золото (единая пиксельная тема)

@@ -491,6 +491,11 @@ public class BogdanApocalypse : MonoBehaviour
             BogdanShop.Instance.ResetRunUpgrades(false);
         if (BogdanForge.Instance != null)
             BogdanForge.Instance.ResetForgeUpgrades(false);
+        if (BogdanCutscenes.Instance != null)
+        {
+            BogdanCutscenes.Instance.ResetRunCutscenes();
+            BogdanCutscenes.Instance.PlayIntroSlideshow(BeginPlaying);
+        }
         UpdateSecondSpear();
     }
 
@@ -760,6 +765,9 @@ public class BogdanApocalypse : MonoBehaviour
         noteIndex = 0;
 
         state = 3;
+
+        if (id == 12 && BogdanCutscenes.Instance != null && boss != null)
+            BogdanCutscenes.Instance.TryPlayGodCutscene(boss, activeScale.tier, null);
     }
 
     // -------------------------------
@@ -1235,6 +1243,8 @@ public class BogdanApocalypse : MonoBehaviour
             BogdanHollowCombat.Instance.ResetTransientCombatState();
         if (BogdanAbyssBosses.Instance != null)
             BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
+        if (BogdanCutscenes.Instance != null)
+            BogdanCutscenes.Instance.AbortCutsceneSilent();
 
         if (boss != null)
             Destroy(boss.gameObject);
@@ -1377,6 +1387,10 @@ public class BogdanApocalypse : MonoBehaviour
 
         if (state == 1 || state == 5)
         {
+            // Вступительную катсцену (state == 1) ведёт BogdanCutscenes (4 слайда с Ken Burns)
+            if (state == 1 && BogdanCutscenes.IsSlideshow)
+                return;
+
             sceneTime += Time.unscaledDeltaTime;
             if (next || sceneTime > 5.2f)
             {
@@ -1445,11 +1459,14 @@ public class BogdanApocalypse : MonoBehaviour
         if (state == 8)
             return;
 
-        if (escape && Time.timeScale > 0)
+        if (escape && Time.timeScale > 0 && !BogdanCutscenes.IsPlaying && !BogdanForge.IsOpen)
         {
             PauseGame();
             return;
         }
+
+        if (BogdanCutscenes.IsPlaying)
+            return;
 
         if (state == 2)
         {
@@ -1683,9 +1700,14 @@ public class BogdanApocalypse : MonoBehaviour
 
         if (state == 1 || state == 5)
         {
+            if (state == 1 && BogdanCutscenes.IsSlideshow)
+                return;
             Cutscene();
             return;
         }
+
+        if (BogdanCutscenes.IsPlaying)
+            return;
 
         if (state == 2 && (save == null || !save.Inside))
         {

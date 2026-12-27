@@ -43,6 +43,10 @@ public class BogdanStoryAndZones : MonoBehaviour
             BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
         if (BogdanShop.Instance != null)
             BogdanShop.Instance.OnExitShop();
+        if (BogdanForge.Instance != null)
+            BogdanForge.Instance.CloseMenu();
+        if (BogdanCutscenes.Instance != null)
+            BogdanCutscenes.Instance.AbortCutsceneSilent();
         if (BogdanGifts.Instance != null)
             BogdanGifts.Instance.ClearMissilesPublic();
         if (game != null)
@@ -168,6 +172,12 @@ public class BogdanStoryAndZones : MonoBehaviour
         ready = true;
     }
 
+    public void ExitShopForced()
+    {
+        if (customZone == 23)
+            ExitCustomZone();
+    }
+
     Texture2D LoadTex(string name)
     {
         Texture2D t = Resources.Load<Texture2D>("DeadCellsArt/" + name);
@@ -185,8 +195,27 @@ public class BogdanStoryAndZones : MonoBehaviour
 
     void LoadAssets()
     {
-        texBogdan = LoadTex("bogdan_portrait");
-        texOkun = LoadTex("port_okun");
+        // Новый портрет Богдана из BogdanNew/ с безопасным fallback на DeadCellsArt
+        texBogdan = Resources.Load<Texture2D>("BogdanNew/bogdan_portrait");
+        if (texBogdan == null)
+        {
+            Sprite bp = Resources.Load<Sprite>("BogdanNew/bogdan_portrait");
+            if (bp != null) texBogdan = bp.texture;
+        }
+        if (texBogdan != null)
+        {
+            texBogdan.filterMode = FilterMode.Point;
+            texBogdan.wrapMode = TextureWrapMode.Clamp;
+        }
+        else
+        {
+            texBogdan = LoadTex("bogdan_portrait");
+        }
+
+        texOkun = Resources.Load<Texture2D>("Forge/billy_blacksmith");
+        if (texOkun != null) texOkun.filterMode = FilterMode.Point;
+        if (texOkun == null) texOkun = LoadTex("port_okun");
+
         texBlind = LoadTex("port_blind");
         texHerald = LoadTex("port_herald");
 
@@ -390,17 +419,16 @@ public class BogdanStoryAndZones : MonoBehaviour
             }
         });
 
-        // NPC 2: Кузнец Окунь — в Проклятых Топях (room 20, x=20)
-        SpawnNPCSprite(spOkun, 20f, SwampY, "NPC Okun");
+        // NPC 2: Кузнец Билли — диалог у оружейной стойки в Проклятых Топях (room 20, x=19.2; сам Билли у наковальни на x=23.0 в BogdanForge)
         npcs.Add(new StoryNPC
         {
-            room = 20, x = 20f, y = SwampY, name = "КУЗНЕЦ ОКУНЬ",
+            room = 20, x = 19.2f, y = SwampY, name = "КУЗНЕЦ БИЛЛИ",
             rewardCoins = 30, rewardXP = 40,
             lines = new[]
             {
-                new DialogueLine { speaker = "КУЗНЕЦ ОКУНЬ", portraitKey = "okun", text = "Меня выгнали из столичной гильдии за отсутствие пафоса. Никаких рун, только сталь." },
-                new DialogueLine { speaker = "БОГДАН", portraitKey = "bogdan", text = "Мне и не нужен пафос. Лишь бы древко не сломалось об очередного рыцаря." },
-                new DialogueLine { speaker = "КУЗНЕЦ ОКУНЬ", portraitKey = "okun", text = "Запомни: у рыцаря две беды — вес и слепая зона. Держи немного золота и точи грань." }
+                new DialogueLine { speaker = "КУЗНЕЦ БИЛЛИ", portraitKey = "okun", text = "Добро пожаловать в мою кузню, усатый! Я Билли — лучший мастер стали по эту сторону болот." },
+                new DialogueLine { speaker = "БОГДАН", portraitKey = "bogdan", text = "Мне бы копьё поточить, да чтоб древко об очередного Апостола не треснуло." },
+                new DialogueLine { speaker = "КУЗНЕЦ БИЛЛИ", portraitKey = "okun", text = "Сделаем в лучшем виде! Подходи прямо к наковальне — бери стартовый задаток золота и зови, как будешь готов ковать легенду!" }
             }
         });
 
@@ -714,7 +742,7 @@ public class BogdanStoryAndZones : MonoBehaviour
             }
         }
 
-        if (BogdanForge.IsOpen)
+        if (BogdanForge.IsOpen || BogdanCutscenes.IsPlaying || BogdanShop.IsRomanDuelActive)
         {
             nearNPC = null;
             nearPortal = null;
@@ -725,7 +753,7 @@ public class BogdanStoryAndZones : MonoBehaviour
         nearNPC = null;
         foreach (StoryNPC npc in npcs)
         {
-            float npcRadius = (npc.room == 20 && Mathf.Abs(npc.x - 20f) < 0.5f) ? 1.45f : 1.8f;
+            float npcRadius = (npc.room == 20 && Mathf.Abs(npc.x - 19.2f) < 0.5f) ? 1.55f : 1.8f;
             if (npc.room == room && Mathf.Abs(player.position.x - npc.x) < npcRadius && Mathf.Abs(player.position.y - npc.y) < 1.8f)
             {
                 nearNPC = npc;
@@ -789,7 +817,7 @@ public class BogdanStoryAndZones : MonoBehaviour
 
     void OnGUI()
     {
-        if (!ready || (apocalypse != null && apocalypse.State != 2) || (save != null && save.Inside)) return;
+        if (!ready || (apocalypse != null && apocalypse.State != 2) || (save != null && save.Inside) || BogdanCutscenes.IsPlaying) return;
 
         int oldDepth = GUI.depth;
         GUI.depth = -250;
@@ -814,7 +842,7 @@ public class BogdanStoryAndZones : MonoBehaviour
         }
 
         // Подсказка [E]
-        if (!inDialogue && !BogdanForge.IsOpen && (nearNPC != null || nearPortal != null))
+        if (!inDialogue && !BogdanForge.IsOpen && !BogdanShop.IsRomanDuelActive && (nearNPC != null || nearPortal != null))
         {
             string txt = nearNPC != null ? "[E] ПОГОВОРИТЬ: " + nearNPC.name : "[E] " + nearPortal.label;
             BogdanUITheme.DrawPromptBanner(txt, 118f);
@@ -842,7 +870,7 @@ public class BogdanStoryAndZones : MonoBehaviour
             Color prev = GUI.color;
             GUI.color = Color.white;
             if (port != null)
-                GUI.DrawTexture(new Rect(px, py, pSize, pSize), port, ScaleMode.ScaleAndCrop);
+                GUI.DrawTexture(new Rect(px, py, pSize, pSize), port, ScaleMode.ScaleToFit);
             GUI.color = prev;
 
             // Имя и текст пиксельным шрифтом с тенью

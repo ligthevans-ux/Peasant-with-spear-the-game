@@ -535,6 +535,8 @@ public class BogdanSaveRoom : MonoBehaviour
         }
         if (BogdanForge.Instance != null)
             BogdanForge.Instance.LoadForgeState();
+        if (BogdanCutscenes.Instance != null)
+            BogdanCutscenes.Instance.AbortCutsceneSilent();
         if (BogdanGifts.Instance != null)
             BogdanGifts.Instance.ClearMissilesPublic();
         if (BogdanHollowCombat.Instance != null)
@@ -764,7 +766,7 @@ public class BogdanSaveRoom : MonoBehaviour
 
         if (!inside)
         {
-            if (!BogdanStoryAndZones.IsInDialogue && !BogdanStoryAndZones.IsInCustomZone && !BogdanForge.IsOpen)
+            if (!BogdanStoryAndZones.IsInDialogue && !BogdanStoryAndZones.IsInCustomZone && !BogdanForge.IsOpen && !BogdanCutscenes.IsPlaying)
             {
                 Entrance entrance = NearbyEntrance();
                 if (entrance != null && interact && cooldown <= 0)

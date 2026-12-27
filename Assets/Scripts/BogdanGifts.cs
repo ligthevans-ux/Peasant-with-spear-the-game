@@ -937,6 +937,11 @@ public class BogdanGifts : MonoBehaviour
             BogdanAbyssBosses.Instance.TryDamageFromPoint(position, radius, radius, damage);
         }
 
+        if (State() == 2 && BogdanStoryAndZones.IsInShop && BogdanShop.Instance != null)
+        {
+            BogdanShop.Instance.TryDamageRomanFromPoint(position, radius, radius, damage);
+        }
+
         if (enemies == null)
             return;
 
@@ -1083,6 +1088,24 @@ public class BogdanGifts : MonoBehaviour
                 if (BogdanStoryAndZones.IsInAbyss && !m.bossHit && BogdanAbyssBosses.Instance != null)
                 {
                     if (BogdanAbyssBosses.Instance.TryDamageFromPoint(pos, 0.55f, 0.65f, m.type == 1 ? 0 : m.damage))
+                    {
+                        if (m.type == 1)
+                        {
+                            collide = true;
+                        }
+                        else
+                        {
+                            m.bossHit = true;
+                            if (count < 4 || m.type == 2)
+                                m.life = 0;
+                        }
+                    }
+                }
+
+                // Проверка попадания по Барыге Роману во время дуэли в Лавке
+                if (!collide && m.life > 0 && BogdanStoryAndZones.IsInShop && !m.bossHit && BogdanShop.Instance != null)
+                {
+                    if (BogdanShop.Instance.TryDamageRomanFromPoint(pos, 0.55f, 0.65f, m.type == 1 ? 0 : m.damage))
                     {
                         if (m.type == 1)
                         {
@@ -1282,6 +1305,9 @@ public class BogdanGifts : MonoBehaviour
 
         AnimateAltars(dt);
 
+        if (BogdanCutscenes.IsPlaying)
+            return;
+
         if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen)
         {
             UpdateAura(dt);
@@ -1453,7 +1479,7 @@ public class BogdanGifts : MonoBehaviour
 
         if (state == 2 || state == 3)
         {
-            if (Zone() != -1 && !BogdanStoryAndZones.IsInDialogue)
+            if (Zone() != -1 && !BogdanStoryAndZones.IsInDialogue && !BogdanCutscenes.IsPlaying)
             {
                 bool hasAbyssBoss = BogdanAbyssBosses.Instance != null && BogdanAbyssBosses.Instance.HasActiveBoss;
                 float y = (state == 3 || hasAbyssBoss)
