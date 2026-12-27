@@ -499,7 +499,7 @@ public class BogdanAbyssBosses : MonoBehaviour
             return;
         }
 
-        if (BogdanStoryAndZones.IsInDialogue)
+        if (BogdanStoryAndZones.IsInDialogue || BogdanCutscenes.IsPlaying)
             return;
 
         float dt = Time.deltaTime;
@@ -528,16 +528,28 @@ public class BogdanAbyssBosses : MonoBehaviour
             }
         }
 
-        // Триггеры начала боёв по позиции в Пучине
+        // Триггеры начала боёв по позиции в Пучине (с кинематографическими катсценами 1 раз за забег)
         if (activeBoss == ActiveBoss.None)
         {
             if (!megalodonDefeated && player.position.x >= 20f)
             {
+                var sc = BogdanBossScaling.GetBossScale();
+                if (BogdanCutscenes.Instance != null &&
+                    BogdanCutscenes.Instance.TryPlayMegalodonCutscene(
+                        new Vector3(38f, AbyssY + 5.2f, 0f),
+                        sc.tier,
+                        StartMegalodon,
+                        null))
+                {
+                    return;
+                }
                 StartMegalodon();
             }
             else if (megalodonDefeated && !poseidonDefeated && player.position.x >= 59f)
             {
                 StartPoseidon();
+                if (BogdanCutscenes.Instance != null && bossRoot != null)
+                    BogdanCutscenes.Instance.TryPlayPoseidonCutscene(bossRoot.position, activeScale.tier, null);
             }
             return;
         }
@@ -1539,7 +1551,7 @@ public class BogdanAbyssBosses : MonoBehaviour
         if (bannerTimer > 0f && !string.IsNullOrEmpty(bannerText))
             BogdanUITheme.DrawNoticeBanner(bannerText, 0.16f, new Color(0.74f, 0.96f, 1f));
 
-        if (activeBoss != ActiveBoss.None && !BogdanStoryAndZones.IsInDialogue && bossMaxHP > 0)
+        if (activeBoss != ActiveBoss.None && !BogdanStoryAndZones.IsInDialogue && !BogdanCutscenes.IsPlaying && bossMaxHP > 0)
         {
             string key = activeBoss == ActiveBoss.Megalodon ? "abyss_megalodon" : "abyss_poseidon";
             string title = activeBoss == ActiveBoss.Megalodon

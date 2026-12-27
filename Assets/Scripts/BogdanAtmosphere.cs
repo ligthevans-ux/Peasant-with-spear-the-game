@@ -10,6 +10,8 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(500)]
 public class BogdanAtmosphere : MonoBehaviour
 {
+    public static bool ExternalMusicDucking;
+
     OstrieGenerator game;
     BogdanExpansion expansion;
     BogdanAdventure adventure;
@@ -561,8 +563,16 @@ public class BogdanAtmosphere : MonoBehaviour
             drums.Stop();
         }
 
-        if (!musicEnabled)
+        if (!musicEnabled || ExternalMusicDucking)
+        {
+            if (ExternalMusicDucking)
+            {
+                if (music != null && music.isPlaying) music.Stop();
+                if (bass != null && bass.isPlaying) bass.Stop();
+                if (drums != null && drums.isPlaying) drums.Stop();
+            }
             return;
+        }
 
         beatTimer -= dt;
 

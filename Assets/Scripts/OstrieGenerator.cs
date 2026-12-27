@@ -1024,7 +1024,7 @@ void AnimateBogdan(float dt, float thrust)
         float dt = Time.deltaTime;
         justJumpedFromGround = false;
 
-        if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen)
+        if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanCutscenes.IsPlaying)
         {
             velocityX = 0f;
             attackTimer = Mathf.Max(0f, attackTimer - dt);
@@ -1275,6 +1275,14 @@ void AnimateBogdan(float dt, float thrust)
             return;
         }
 
+        if (!velvetEngaged && Mathf.Abs(distance) <= 7.5f && dy <= 4f &&
+            BogdanCutscenes.Instance != null &&
+            BogdanCutscenes.Instance.TryPlayVelvetCutscene(knight, null))
+        {
+            knightTimer = 0;
+            return;
+        }
+
         if (!velvetEngaged)
         {
             var sc = BogdanBossScaling.GetBossScale();
@@ -1422,14 +1430,15 @@ void AnimateBogdan(float dt, float thrust)
         bool inBoss = BogdanApocalypse.Instance != null && BogdanApocalypse.Instance.State == 3;
         bool inSaveRoom = BogdanSaveRoom.Instance != null && BogdanSaveRoom.Instance.Inside;
         bool inAbyssBoss = BogdanAbyssBosses.Instance != null && BogdanAbyssBosses.Instance.HasActiveBoss;
+        bool inCutscene = BogdanCutscenes.IsPlaying;
 
-        if (messageTimer > 0 && !string.IsNullOrEmpty(message))
+        if (messageTimer > 0 && !string.IsNullOrEmpty(message) && !inCutscene)
             BogdanUITheme.DrawNoticeBanner(message, 0.08f, C("F2DFB4"));
 
-        if (!inBoss && !inSaveRoom && IsUnderwater)
+        if (!inBoss && !inSaveRoom && !inCutscene && IsUnderwater)
             BogdanUITheme.DrawWaterBadge(18f, 126f, true);
 
-        if (!knightDead && !inBoss && !inSaveRoom && knight != null &&
+        if (!knightDead && !inBoss && !inSaveRoom && !inCutscene && knight != null &&
             Mathf.Abs(player.position.x - knight.position.x) < 8f &&
             Mathf.Abs(player.position.y - knight.position.y) < 5f)
         {
@@ -1446,7 +1455,7 @@ void AnimateBogdan(float dt, float thrust)
             );
         }
 
-        if (!inBoss && !inSaveRoom && !inAbyssBoss && !BogdanStoryAndZones.IsInDialogue)
+        if (!inBoss && !inSaveRoom && !inAbyssBoss && !inCutscene && !BogdanStoryAndZones.IsInDialogue && !BogdanForge.IsOpen && !BogdanShop.IsRomanDuelActive)
         {
             string hint = IsUnderwater
                 ? "A/D — плавание   SPACE — гребок вверх   ЛКМ/W/S — копьё"
