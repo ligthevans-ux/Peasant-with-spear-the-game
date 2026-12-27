@@ -1,0 +1,783 @@
+fileFormatVersion: 2
+guid: 3916b1e5de4eb6c4a901d6844f6583b0
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8532124026761325587
+    second: megalodon_dondon_0
+  - first:
+      213: 3852488078905687409
+    second: megalodon_dondon_1
+  - first:
+      213: -9177849761335142475
+    second: megalodon_dondon_2
+  - first:
+      213: 7147281903524209542
+    second: megalodon_dondon_3
+  - first:
+      213: 1393990735313618338
+    second: megalodon_dondon_4
+  - first:
+      213: -6462541809496724303
+    second: megalodon_dondon_5
+  - first:
+      213: -5049312842005294229
+    second: megalodon_dondon_6
+  - first:
+      213: -2699499137718019242
+    second: megalodon_dondon_7
+  - first:
+      213: 5771201701161644111
+    second: megalodon_dondon_8
+  - first:
+      213: 2202260617068057513
+    second: megalodon_dondon_9
+  - first:
+      213: -8860352555750284897
+    second: megalodon_dondon_10
+  - first:
+      213: 7679585743879005835
+    second: megalodon_dondon_11
+  - first:
+      213: 3296563236400719439
+    second: megalodon_dondon_12
+  - first:
+      213: 9023524190212415690
+    second: megalodon_dondon_13
+  - first:
+      213: 4076822557124484905
+    second: megalodon_dondon_14
+  - first:
+      213: -2045613190609695183
+    second: megalodon_dondon_15
+  - first:
+      213: 2917560752018992991
+    second: megalodon_dondon_16
+  - first:
+      213: 1067236432333974411
+    second: megalodon_dondon_17
+  - first:
+      213: 990333676349917379
+    second: megalodon_dondon_18
+  - first:
+      213: 9063144534416867203
+    second: megalodon_dondon_19
+  - first:
+      213: 8765498126672997207
+    second: megalodon_dondon_20
+  - first:
+      213: -1674256783026352714
+    second: megalodon_dondon_21
+  - first:
+      213: 6959971767477855282
+    second: megalodon_dondon_22
+  - first:
+      213: -2690183469044605713
+    second: megalodon_dondon_23
+  - first:
+      213: 2525751211411125572
+    second: megalodon_dondon_24
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: megalodon_dondon_0
+      rect:
+        serializedVersion: 2
+        x: 2523
+        y: 1437
+        width: 83
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de3d05d176ec79980800000000000000
+      internalID: -8532124026761325587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_1
+      rect:
+        serializedVersion: 2
+        x: 2608
+        y: 1497
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17db9941f79c67530800000000000000
+      internalID: 3852488078905687409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_2
+      rect:
+        serializedVersion: 2
+        x: 2629
+        y: 1507
+        width: 20
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b717b5b44ab1a080800000000000000
+      internalID: -9177849761335142475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_3
+      rect:
+        serializedVersion: 2
+        x: 2642
+        y: 1494
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6836329f50f303360800000000000000
+      internalID: 7147281903524209542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_4
+      rect:
+        serializedVersion: 2
+        x: 2669
+        y: 1409
+        width: 19
+        height: 103
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a5cd862033785310800000000000000
+      internalID: 1393990735313618338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_5
+      rect:
+        serializedVersion: 2
+        x: 2605
+        y: 1481
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bc66dad6707056a0800000000000000
+      internalID: -6462541809496724303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_6
+      rect:
+        serializedVersion: 2
+        x: 2620
+        y: 1487
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b63d47cf8bc3de9b0800000000000000
+      internalID: -5049312842005294229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_7
+      rect:
+        serializedVersion: 2
+        x: 2632
+        y: 1485
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65b18d836d3798ad0800000000000000
+      internalID: -2699499137718019242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_8
+      rect:
+        serializedVersion: 2
+        x: 2656
+        y: 1481
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f40bedcbe5d671050800000000000000
+      internalID: 5771201701161644111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_9
+      rect:
+        serializedVersion: 2
+        x: 2658
+        y: 1496
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a39c27fc50009e10800000000000000
+      internalID: 2202260617068057513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_10
+      rect:
+        serializedVersion: 2
+        x: 2626
+        y: 1482
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f91a7c17b44b90580800000000000000
+      internalID: -8860352555750284897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_11
+      rect:
+        serializedVersion: 2
+        x: 2648
+        y: 1488
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b86ef0ebb8e539a60800000000000000
+      internalID: 7679585743879005835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_12
+      rect:
+        serializedVersion: 2
+        x: 2606
+        y: 1462
+        width: 24
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f46e64d2ccebfbd20800000000000000
+      internalID: 3296563236400719439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_13
+      rect:
+        serializedVersion: 2
+        x: 2626
+        y: 1474
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac061cb317ff93d70800000000000000
+      internalID: 9023524190212415690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_14
+      rect:
+        serializedVersion: 2
+        x: 2628
+        y: 1429
+        width: 24
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92f54b90488c39830800000000000000
+      internalID: 4076822557124484905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_15
+      rect:
+        serializedVersion: 2
+        x: 2634
+        y: 1470
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13e0bd924a58c93e0800000000000000
+      internalID: -2045613190609695183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_16
+      rect:
+        serializedVersion: 2
+        x: 2638
+        y: 1475
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5fa6bacb024d7820800000000000000
+      internalID: 2917560752018992991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_17
+      rect:
+        serializedVersion: 2
+        x: 2646
+        y: 1473
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8b2f9871e59fce00800000000000000
+      internalID: 1067236432333974411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_18
+      rect:
+        serializedVersion: 2
+        x: 2660
+        y: 1469
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c881fb4b3f5ebd00800000000000000
+      internalID: 990333676349917379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_19
+      rect:
+        serializedVersion: 2
+        x: 2606
+        y: 1441
+        width: 20
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38fb0f97fe1c6cd70800000000000000
+      internalID: 9063144534416867203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_20
+      rect:
+        serializedVersion: 2
+        x: 2642
+        y: 1461
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75b22b7ca1e45a970800000000000000
+      internalID: 8765498126672997207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_21
+      rect:
+        serializedVersion: 2
+        x: 2602
+        y: 1429
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bd0de09358d3c8e0800000000000000
+      internalID: -1674256783026352714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_22
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 185
+        width: 2546
+        height: 1243
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 234e34f6279c69060800000000000000
+      internalID: 6959971767477855282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_23
+      rect:
+        serializedVersion: 2
+        x: 2618
+        y: 1401
+        width: 35
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fecd7fa536c8aaad0800000000000000
+      internalID: -2690183469044605713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: megalodon_dondon_24
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 933
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4453c2348554d0320800000000000000
+      internalID: 2525751211411125572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      megalodon_dondon_0: -8532124026761325587
+      megalodon_dondon_1: 3852488078905687409
+      megalodon_dondon_10: -8860352555750284897
+      megalodon_dondon_11: 7679585743879005835
+      megalodon_dondon_12: 3296563236400719439
+      megalodon_dondon_13: 9023524190212415690
+      megalodon_dondon_14: 4076822557124484905
+      megalodon_dondon_15: -2045613190609695183
+      megalodon_dondon_16: 2917560752018992991
+      megalodon_dondon_17: 1067236432333974411
+      megalodon_dondon_18: 990333676349917379
+      megalodon_dondon_19: 9063144534416867203
+      megalodon_dondon_2: -9177849761335142475
+      megalodon_dondon_20: 8765498126672997207
+      megalodon_dondon_21: -1674256783026352714
+      megalodon_dondon_22: 6959971767477855282
+      megalodon_dondon_23: -2690183469044605713
+      megalodon_dondon_24: 2525751211411125572
+      megalodon_dondon_3: 7147281903524209542
+      megalodon_dondon_4: 1393990735313618338
+      megalodon_dondon_5: -6462541809496724303
+      megalodon_dondon_6: -5049312842005294229
+      megalodon_dondon_7: -2699499137718019242
+      megalodon_dondon_8: 5771201701161644111
+      megalodon_dondon_9: 2202260617068057513
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
