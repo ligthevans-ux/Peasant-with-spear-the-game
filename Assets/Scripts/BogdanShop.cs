@@ -194,10 +194,11 @@ public class BogdanShop : MonoBehaviour
     const float MerchantX = -4.2f;
     const float RerollX = 11.4f;
 
-    // Секретная дуэль с Барыгой Романом Кривая Лапка (1 раз за забег)
+    // Секретная дуэль с Барыгой Ромчиком (самый сложный босс)
     bool romanDuelDone;
     bool romanDuelActive;
     bool shopDiscountActive;
+    bool shopIntroSeen;
     int romanProvokeHits;
     float prevPlayerAtkTimer;
     float prevPlayerSlashTimer;
@@ -226,8 +227,27 @@ public class BogdanShop : MonoBehaviour
         public GameObject go;
         public Vector3 vel;
         public float life;
+        public bool isShockwave;
     }
+
+    class RomanLaser
+    {
+        public GameObject go;
+        public SpriteRenderer sr;
+        public float x;
+        public float telegraphTimer;
+        public float activeTimer;
+        public bool active;
+    }
+
+    bool romanSecondPhase;
+    int romanComboTaken;
+    int romanDashChargesLeft;
+    bool romanSecondFanQueued;
+    float romanSecondFanTimer;
+
     readonly List<CoinProj> romanCoins = new List<CoinProj>();
+    readonly List<RomanLaser> romanLasers = new List<RomanLaser>();
     readonly List<GameObject> romanTelegraphs = new List<GameObject>();
 
     // Взаимодействие внутри лавки
@@ -239,8 +259,8 @@ public class BogdanShop : MonoBehaviour
     string shopNotice = "";
     float shopNoticeTimer;
 
-    // Реплики NPC «Барыга Роман Кривая Лапка»
-    const string MerchantDisplayName = "БАРЫГА РОМАН КРИВАЯ ЛАПКА";
+    // Реплики NPC «Барыга Ромчик»
+    const string MerchantDisplayName = "БАРЫГА РОМЧИК";
     string activeMerchantSpeech = "";
     float merchantSpeechTimer;
     int lastGreetingIdx = -1;
@@ -250,16 +270,16 @@ public class BogdanShop : MonoBehaviour
 
     readonly string[] greetingLines =
     {
-        "О, живой ещё! Заходи к Роману Кривой Лапке — на площади одна шляпа за оверпрайс, а у меня свежий стаф.",
+        "О, живой ещё! Заходи к Ромчику — на площади одна шляпа за оверпрайс, а у меня свежий стаф.",
         "Тормози, усатый! Видишь, какая витрина? Бери пока портал не схлопнулся — товар рабочий, без подкрутки.",
-        "Залетай, не стесняйся. Только копьём у прилавка не маши — я человек мирный, но кривой лапкой приложить умею.",
+        "Залетай, не стесняйся. Только копьём у прилавка не маши — я человек мирный, но приложить умею лучше любого Апостола.",
         "А, старый знакомый! Есть редкий стаф с самого дна бездны, а для своих найдётся и кое-что в свёртке...",
-        "Стой, куда мимо прёшь? Загляни к Кривой Лапке — после следующего босса спасибо скажешь!"
+        "Стой, куда мимо прёшь? Загляни к Ромчику — после следующего босса спасибо скажешь!"
     };
 
     readonly string[] noGoldLines =
     {
-        "А ты забавный... С пустыми карманами пришёл к Кривой Лапке за лучшим стафом?",
+        "А ты забавный... С пустыми карманами пришёл к Ромчику за лучшим стафом?",
         "Нищеброд... Иди ещё пару боссов потряси, потом заходи.",
         "В долг не даю, в рассрочку не верю — приноси звонкую монету!",
         "За такие гроши можешь на площади воздухом подышать. Золото давай!",
@@ -269,7 +289,7 @@ public class BogdanShop : MonoBehaviour
     readonly string[] purchaseLines =
     {
         "Вот это по-нашему! Держи, только при небесной страже не свети.",
-        "Забирай! Вещь проверенная лично Кривой Лапкой — главное не профукай на первом же боссе.",
+        "Забирай! Вещь проверенная лично Ромчиком — главное не профукай на первом же боссе.",
         "Красава! Приятно иметь дело с человеком при золоте. Докину тебе ещё мелкий свёрток на удачу.",
         "Сделка есть сделка! Зайдёшь ещё, если выживешь.",
         "Отличный выбор, усатый! Теперь Апостолам точно мало не покажется."
@@ -278,7 +298,7 @@ public class BogdanShop : MonoBehaviour
     readonly string[] rerollLines =
     {
         "Ладно, щас из закромов другое достану. Держи свежий завоз!",
-        "Не зашло? Ну на, перетряхнул мешок Кривой Лапки — смотри, чё выпало.",
+        "Не зашло? Ну на, перетряхнул мешок Ромчика — смотри, чё выпало.",
         "Капризный пошёл крестьянин! На, перетасовал витрину специально для тебя.",
         "Понял-принял, меняем ассортимент! Только монеты вперёд."
     };
@@ -307,6 +327,7 @@ public class BogdanShop : MonoBehaviour
         public bool wardShieldReady;
         public bool romanDuelDone;
         public bool shopDiscountActive;
+        public bool shopIntroSeen;
     }
 
     int GetEffectivePrice(int basePrice)
@@ -331,7 +352,7 @@ public class BogdanShop : MonoBehaviour
     public float SpearReachMult => 1f + 0.20f * owned[4];
     public bool HasWaterGills => owned[6] > 0;
     public float SwimImpulseMult => 1f + 0.25f * owned[6];
-    public int FocusHealAmount => 1 + 15 * owned[7];
+    public int FocusHealAmount => 2 + 6 * owned[7];
     public float GoldGainMult => 1f + 0.35f * owned[8];
 
     public Texture2D GetItemIcon(int id)
@@ -619,7 +640,7 @@ public class BogdanShop : MonoBehaviour
         spPedestal = LoadShopSprite("pedestal", 1.45f, new Vector2(0.5f, 0.0f));
         spRerollTotem = LoadShopSprite("reroll_totem", 1.85f, new Vector2(0.5f, 0.0f));
 
-        // Новый NPC «Барыга Роман Кривая Лапка» (Shop/merchant_roman.png) с безопасным fallback на Shop/merchant
+        // NPC «Барыга Ромчик» (Shop/merchant_roman.png) с безопасным fallback на Shop/merchant
         Texture2D romanTex = LoadShopTex("merchant_roman");
         if (romanTex != null)
         {
@@ -731,7 +752,8 @@ public class BogdanShop : MonoBehaviour
             owned = (int[])owned.Clone(),
             wardShieldReady = wardShieldReady,
             romanDuelDone = romanDuelDone,
-            shopDiscountActive = shopDiscountActive
+            shopDiscountActive = shopDiscountActive,
+            shopIntroSeen = shopIntroSeen
         };
         PlayerPrefs.SetString(ShopSaveKey, JsonUtility.ToJson(data));
         PlayerPrefs.Save();
@@ -755,6 +777,7 @@ public class BogdanShop : MonoBehaviour
                 wardShieldReady = data.wardShieldReady && owned[9] > 0;
                 romanDuelDone = data.romanDuelDone;
                 shopDiscountActive = data.shopDiscountActive;
+                shopIntroSeen = data.shopIntroSeen;
             }
         }
         catch (System.Exception ex)
@@ -773,6 +796,7 @@ public class BogdanShop : MonoBehaviour
         wardShieldReady = false;
         romanDuelDone = false;
         shopDiscountActive = false;
+        shopIntroSeen = false;
         romanProvokeHits = 0;
         fangCooldown = 0f;
         spearDamageAccum = 0f;
@@ -856,6 +880,22 @@ public class BogdanShop : MonoBehaviour
         }
         prevNearMerchant = true;
         RebuildShopInterior();
+
+        // Полноэкранная катсцена знакомства с Барыгой Ромчиком (intro04.png) при первом входе в Лавку за забег
+        if (!shopIntroSeen && BogdanCutscenes.Instance != null)
+        {
+            shopIntroSeen = true;
+            SaveShopState();
+            if (BogdanCutscenes.Instance.PlayShopIntroArtCutscene(() =>
+            {
+                if (BogdanStoryAndZones.IsInShop)
+                    ShowShopNotice(shopDiscountActive ? "ЛАВКА МЕЖДУ МИРАМИ (СКИДКА 50%!)" : "ЛАВКА МЕЖДУ МИРАМИ", 2.0f);
+            }))
+            {
+                return;
+            }
+        }
+
         ShowShopNotice(shopDiscountActive ? "ЛАВКА МЕЖДУ МИРАМИ (СКИДКА 50%!)" : "ЛАВКА МЕЖДУ МИРАМИ", 2.2f);
         SpeakMerchant(greetingLines, ref lastGreetingIdx, true, 6.0f);
     }
@@ -907,7 +947,7 @@ public class BogdanShop : MonoBehaviour
         DestroyShopInterior();
         shopInteriorRoot = new GameObject("Shop Interior Objects").transform;
 
-        // Торговец «Барыга Роман Кривая Лапка» и прилавок слева
+        // Торговец «Барыга Ромчик» и прилавок слева
         GameObject merc = new GameObject("Shop Merchant");
         merc.transform.SetParent(shopInteriorRoot, false);
         merc.transform.position = new Vector3(MerchantX, ShopY + 0.06f, 0f);
@@ -1048,12 +1088,19 @@ public class BogdanShop : MonoBehaviour
     }
 
     // ---------------------------------------------------------
-    // СЕКРЕТНАЯ ДУЭЛЬ С БАРЫГОЙ РОМАНОМ КРИВАЯ ЛАПКА
+    // СЕКРЕТНЫЙ СУПЕРБОСС: БАРЫГА РОМЧИК (САМЫЙ СЛОЖНЫЙ БОСС ИГРЫ)
+    // 2 фазы, 5 атак (двойной рывок 2 ХП, веер 5 монет 2 ХП, прыжок-облава + волны 3/2 ХП,
+    // золотые лазеры «Небесный аудит» 5 ХП, телепорт из-за спины 3 ХП) + контр-отскок.
     // ---------------------------------------------------------
 
     void CleanupRomanDuel()
     {
         romanDuelActive = false;
+        romanSecondPhase = false;
+        romanComboTaken = 0;
+        romanDashChargesLeft = 0;
+        romanSecondFanQueued = false;
+        romanSecondFanTimer = 0f;
         romanCurrentAttack = -1;
         romanAttackStage = 0;
         romanStageTimer = 0f;
@@ -1065,6 +1112,7 @@ public class BogdanShop : MonoBehaviour
             body.gameObject.SetActive(true);
 
         ClearRomanCoins();
+        ClearRomanLasers();
         ClearRomanTelegraphs();
 
         if (merchantTransform != null && merchantSR != null)
@@ -1076,6 +1124,7 @@ public class BogdanShop : MonoBehaviour
             merchantSR.flipX = false;
             merchantSR.color = Color.white;
             merchantSR.sortingOrder = 10;
+            merchantSR.enabled = true;
         }
     }
 
@@ -1087,6 +1136,16 @@ public class BogdanShop : MonoBehaviour
                 Destroy(romanCoins[i].go);
         }
         romanCoins.Clear();
+    }
+
+    void ClearRomanLasers()
+    {
+        for (int i = 0; i < romanLasers.Count; i++)
+        {
+            if (romanLasers[i] != null && romanLasers[i].go != null)
+                Destroy(romanLasers[i].go);
+        }
+        romanLasers.Clear();
     }
 
     void ClearRomanTelegraphs()
@@ -1116,8 +1175,8 @@ public class BogdanShop : MonoBehaviour
 
         float dx = MerchantX - player.position.x;
         float facing = body != null ? Mathf.Sign(body.localScale.x) : 1f;
-        bool nearCounter = Mathf.Abs(dx) < 3.65f && Mathf.Abs(player.position.y - ShopY) < 2.2f;
-        bool aimedOrClose = (dx * facing >= -0.35f) || Mathf.Abs(dx) < 1.85f || slash > 0.05f;
+        bool nearCounter = Mathf.Abs(dx) < 4.5f && Mathf.Abs(player.position.y - ShopY) < 2.6f;
+        bool aimedOrClose = (dx * facing >= -0.55f) || Mathf.Abs(dx) < 2.4f || slash > 0.05f;
 
         if (!nearCounter || !aimedOrClose)
             return;
@@ -1129,12 +1188,14 @@ public class BogdanShop : MonoBehaviour
 
         if (romanProvokeHits == 1)
         {
+            ShowShopNotice("БАРЫГА РОМЧИК НЕДОВОЛЕН (1/3)", 1.6f);
             activeMerchantSpeech = "Эй, аккуратнее с палкой у прилавка! Товар поцарапаешь — двойной счёт выкачу.";
             merchantSpeechTimer = 4.2f;
         }
         else if (romanProvokeHits == 2)
         {
-            activeMerchantSpeech = "Последнее предупреждение, усатый! Ещё один тычок — и скидку будешь выбивать в честной драке!";
+            ShowShopNotice("БАРЫГА РОМЧИК НА ПРЕДЕЛЕ (2/3)", 1.6f);
+            activeMerchantSpeech = "Последнее предупреждение, усатый! Ещё один тычок — и узнаешь, почему меня боятся даже Апостолы!";
             merchantSpeechTimer = 4.2f;
         }
         else if (romanProvokeHits >= 3)
@@ -1182,24 +1243,31 @@ public class BogdanShop : MonoBehaviour
             return;
 
         romanScale = BogdanBossScaling.GetBossScale();
-        romanMaxHP = BogdanBossScaling.ScaleHP(24, romanScale);
+        // Самый высокий базовый пул ХП в игре (56 — выше Посейдона 42 и Бога 36!)
+        romanMaxHP = BogdanBossScaling.ScaleHP(56, romanScale);
         romanHP = romanMaxHP;
+        romanSecondPhase = false;
+        romanComboTaken = 0;
+        romanDashChargesLeft = 0;
+        romanSecondFanQueued = false;
+        romanSecondFanTimer = 0f;
         romanDuelActive = true;
         romanAttackIndex = 0;
         romanCurrentAttack = -1;
         romanAttackStage = 0;
-        romanCooldown = 0.75f * romanScale.cooldownMult;
+        romanCooldown = 0.65f * romanScale.cooldownMult;
         romanPlayerIFrames = 0.6f;
         duelHurtFlash = 0f;
         hitRomanThisSwing = false;
 
         merchantSR.sprite = spRomanBattle != null ? spRomanBattle : spMerchant;
+        merchantSR.enabled = true;
         merchantSR.sortingOrder = 24;
         merchantTransform.position = new Vector3(2.8f, ShopY, 0f);
         romanFacingRight = player.position.x >= merchantTransform.position.x;
         merchantSR.flipX = !romanFacingRight;
 
-        ShowShopNotice("ДУЭЛЬ С БАРЫГОЙ РОМАНОМ!", 2.2f);
+        ShowShopNotice("СЕКРЕТНЫЙ БОСС: БАРЫГА РОМЧИК!", 2.5f);
     }
 
     void UpdateRomanDuel(float dt)
@@ -1225,20 +1293,32 @@ public class BogdanShop : MonoBehaviour
                 body.gameObject.SetActive(showBody);
         }
 
-        float phaseMult = romanHP <= romanMaxHP / 2 ? 1.18f : 1.0f;
+        // Отложенный второй веер монет во 2-й фазе
+        if (romanSecondFanQueued)
+        {
+            romanSecondFanTimer -= dt;
+            if (romanSecondFanTimer <= 0f)
+            {
+                romanSecondFanQueued = false;
+                FireRomanCoinFan(true);
+            }
+        }
+
+        float phaseMult = romanSecondPhase ? 1.22f : 1.0f;
 
         if (romanCurrentAttack == -1)
         {
+            merchantSR.enabled = true;
             float dx = player.position.x - merchantTransform.position.x;
             romanFacingRight = dx >= 0f;
             merchantSR.flipX = !romanFacingRight;
 
             Vector3 p = merchantTransform.position;
-            float desiredDist = 4.6f;
+            float desiredDist = romanSecondPhase ? 4.8f : 5.2f;
             if (Mathf.Abs(dx) > desiredDist)
-                p.x += Mathf.Sign(dx) * 4.4f * phaseMult * dt;
-            else if (Mathf.Abs(dx) < 2.2f)
-                p.x -= Mathf.Sign(dx) * 3.5f * dt;
+                p.x += Mathf.Sign(dx) * 5.2f * phaseMult * dt;
+            else if (Mathf.Abs(dx) < 2.4f)
+                p.x -= Mathf.Sign(dx) * 4.4f * dt;
 
             p.x = Mathf.Clamp(p.x, -8.2f, 12.2f);
             p.y = ShopY;
@@ -1248,20 +1328,21 @@ public class BogdanShop : MonoBehaviour
             romanCooldown -= dt;
             if (romanCooldown <= 0f)
             {
-                StartRomanAttack(romanAttackIndex % 3);
+                int attackCount = romanSecondPhase ? 5 : 4;
+                StartRomanAttack(romanAttackIndex % attackCount);
                 romanAttackIndex++;
             }
         }
         else if (romanCurrentAttack == 0)
         {
-            // АТАКА 1: Рывок с уколом копьём (телеграф >= 0.45 с)
+            // АТАКА 1: Двойной рывок с копьём (2 ХП; во 2-й фазе сразу 2-й обратный рывок!)
             if (romanAttackStage == 1)
             {
                 romanFacingRight = player.position.x >= merchantTransform.position.x;
                 merchantSR.flipX = !romanFacingRight;
-                merchantTransform.rotation = Quaternion.Euler(0f, 0f, romanFacingRight ? 10f : -10f);
+                merchantTransform.rotation = Quaternion.Euler(0f, 0f, romanFacingRight ? 12f : -12f);
                 romanStageTimer -= dt;
-                PulseRomanTelegraphs(new Color(1f, 0.24f, 0.24f, 0.72f));
+                PulseRomanTelegraphs(new Color(1f, 0.22f, 0.22f, 0.76f));
 
                 if (romanStageTimer <= 0f)
                 {
@@ -1269,8 +1350,8 @@ public class BogdanShop : MonoBehaviour
                     romanAttackStage = 2;
                     romanStageTimer = 0.36f;
                     float dir = romanFacingRight ? 1f : -1f;
-                    romanVel = new Vector3(dir * 18.5f * phaseMult, 0f, 0f);
-                    merchantTransform.rotation = Quaternion.Euler(0f, 0f, romanFacingRight ? -10f : 10f);
+                    romanVel = new Vector3(dir * 21.5f * phaseMult, 0f, 0f);
+                    merchantTransform.rotation = Quaternion.Euler(0f, 0f, romanFacingRight ? -12f : 12f);
                 }
             }
             else if (romanAttackStage == 2)
@@ -1284,86 +1365,97 @@ public class BogdanShop : MonoBehaviour
                 if (romanStageTimer <= 0f)
                 {
                     merchantTransform.rotation = Quaternion.identity;
-                    romanCurrentAttack = -1;
-                    romanAttackStage = 0;
-                    romanCooldown = 0.85f * romanScale.cooldownMult;
+                    if (romanDashChargesLeft > 0)
+                    {
+                        romanDashChargesLeft--;
+                        romanAttackStage = 1;
+                        romanFacingRight = player.position.x >= merchantTransform.position.x;
+                        merchantSR.flipX = !romanFacingRight;
+                        romanStageTimer = Mathf.Max(0.46f, BogdanBossScaling.ScaleTelegraph(0.48f, romanScale));
+                        float dir = romanFacingRight ? 1f : -1f;
+                        Vector3 from = merchantTransform.position + Vector3.up * 1.3f;
+                        SpawnRomanTelegraphLine(from, from + new Vector3(dir * 8.5f, 0f, 0f), 0.32f, new Color(1f, 0.22f, 0.22f, 0.72f));
+                    }
+                    else
+                    {
+                        romanCurrentAttack = -1;
+                        romanAttackStage = 0;
+                        romanCooldown = (romanSecondPhase ? 0.55f : 0.75f) * romanScale.cooldownMult;
+                    }
                 }
             }
         }
         else if (romanCurrentAttack == 1)
         {
-            // АТАКА 2: Веерный бросок 3 золотых монет-снарядов (телеграф >= 0.45 с)
+            // АТАКА 2: Веер из 5 золотых монет (2 ХП; во 2-й фазе двойной залп!)
             if (romanAttackStage == 1)
             {
                 romanFacingRight = player.position.x >= merchantTransform.position.x;
                 merchantSR.flipX = !romanFacingRight;
                 romanStageTimer -= dt;
-                PulseRomanTelegraphs(new Color(1f, 0.82f, 0.28f, 0.70f));
+                PulseRomanTelegraphs(new Color(1f, 0.84f, 0.26f, 0.72f));
 
                 if (romanStageTimer <= 0f)
                 {
                     ClearRomanTelegraphs();
-                    Vector3 origin = merchantTransform.position + new Vector3(romanFacingRight ? 0.7f : -0.7f, 1.55f, 0f);
-                    Vector3 toPlayer = ((player.position + Vector3.up * 0.95f) - origin).normalized;
-                    if (toPlayer.sqrMagnitude < 0.01f)
-                        toPlayer = romanFacingRight ? Vector3.right : Vector3.left;
-
-                    float spd = 11.2f * phaseMult;
-                    float[] angles = { -18f, 0f, 18f };
-                    for (int i = 0; i < angles.Length; i++)
+                    FireRomanCoinFan(false);
+                    if (romanSecondPhase)
                     {
-                        Vector3 dir = Quaternion.Euler(0f, 0f, angles[i]) * toPlayer;
-                        SpawnRomanCoin(origin, dir * spd);
+                        romanSecondFanQueued = true;
+                        romanSecondFanTimer = 0.36f;
                     }
-                    if (fx != null && buyClip != null) fx.PlayOneShot(buyClip, 0.45f);
-
                     romanCurrentAttack = -1;
                     romanAttackStage = 0;
-                    romanCooldown = 1.05f * romanScale.cooldownMult;
+                    romanCooldown = (romanSecondPhase ? 0.68f : 0.90f) * romanScale.cooldownMult;
                 }
             }
         }
         else if (romanCurrentAttack == 2)
         {
-            // АТАКА 3: Прыжок с ударом вниз (телеграф зоны приземления >= 0.45 с)
+            // АТАКА 3: Прыжок-облава (3 ХП) + 2 золотые ударные волны по полу (2 ХП)
             if (romanAttackStage == 1)
             {
                 romanFacingRight = romanTargetPos.x >= merchantTransform.position.x;
                 merchantSR.flipX = !romanFacingRight;
                 romanStageTimer -= dt;
-                PulseRomanTelegraphs(new Color(1f, 0.35f, 0.22f, 0.48f));
+                PulseRomanTelegraphs(new Color(1f, 0.32f, 0.20f, 0.52f));
 
                 if (romanStageTimer <= 0f)
                 {
                     ClearRomanTelegraphs();
                     romanAttackStage = 2;
-                    romanStageTimer = 0.56f;
+                    romanStageTimer = 0.52f;
                     romanStartPos = merchantTransform.position;
                 }
             }
             else if (romanAttackStage == 2)
             {
                 romanStageTimer -= dt;
-                float u = Mathf.Clamp01(1f - romanStageTimer / 0.56f);
+                float u = Mathf.Clamp01(1f - romanStageTimer / 0.52f);
                 float x = Mathf.Lerp(romanStartPos.x, romanTargetPos.x, u);
-                float y = ShopY + Mathf.Sin(u * Mathf.PI) * 4.8f;
+                float y = ShopY + Mathf.Sin(u * Mathf.PI) * 5.2f;
                 merchantTransform.position = new Vector3(x, y, 0f);
-                merchantTransform.rotation = Quaternion.Euler(0f, 0f, (u > 0.5f ? -18f : 14f) * (romanFacingRight ? 1f : -1f));
+                merchantTransform.rotation = Quaternion.Euler(0f, 0f, (u > 0.5f ? -20f : 15f) * (romanFacingRight ? 1f : -1f));
 
                 if (romanStageTimer <= 0f)
                 {
                     merchantTransform.position = new Vector3(romanTargetPos.x, ShopY, 0f);
                     merchantTransform.rotation = Quaternion.identity;
-                    StartCoroutine(SpawnPurchaseBurst(new Vector3(romanTargetPos.x, ShopY + 0.3f, 0f)));
-                    if (hollow != null) hollow.PublicStartShake(0.14f, 0.14f);
+                    StartCoroutine(SpawnPurchaseBurst(new Vector3(romanTargetPos.x, ShopY + 0.35f, 0f)));
+                    if (hollow != null) hollow.PublicStartShake(0.18f, 0.16f);
 
-                    // Ударная волна при приземлении в 2D (X и Y)
+                    // Прямое приземление (Heavy = 3 ХП)
                     Vector3 pCenter = player.position + Vector3.up * 0.9f;
                     if (Mathf.Abs(pCenter.x - romanTargetPos.x) < 2.25f && Mathf.Abs(pCenter.y - (ShopY + 0.9f)) < 1.35f)
-                        HurtPlayerInShopDuel(new Vector3(romanTargetPos.x, ShopY + 0.8f, 0f));
+                        HurtPlayerInShopDuel(new Vector3(romanTargetPos.x, ShopY + 0.8f, 0f), BogdanBossScaling.AttackTier.Heavy);
+
+                    // Две бегущие ударные волны влево и вправо по полу (Direct = 2 ХП — нужно перепрыгнуть!)
+                    float waveSpd = romanSecondPhase ? 13.5f : 11.2f;
+                    SpawnRomanShockwave(new Vector3(romanTargetPos.x - 0.8f, ShopY + 0.45f, 0f), -waveSpd);
+                    SpawnRomanShockwave(new Vector3(romanTargetPos.x + 0.8f, ShopY + 0.45f, 0f), waveSpd);
 
                     romanAttackStage = 3;
-                    romanStageTimer = 0.35f;
+                    romanStageTimer = 0.30f;
                 }
             }
             else if (romanAttackStage == 3)
@@ -1373,15 +1465,99 @@ public class BogdanShop : MonoBehaviour
                 {
                     romanCurrentAttack = -1;
                     romanAttackStage = 0;
-                    romanCooldown = 0.95f * romanScale.cooldownMult;
+                    romanCooldown = (romanSecondPhase ? 0.65f : 0.85f) * romanScale.cooldownMult;
+                }
+            }
+        }
+        else if (romanCurrentAttack == 3)
+        {
+            // АТАКА 4: «НЕБЕСНЫЙ АУДИТ» — золотые лазеры сверху (Beam = 5 ХП!! Телеграф 0.78 с)
+            if (romanAttackStage == 1)
+            {
+                romanStageTimer -= dt;
+                if (romanStageTimer <= 0f)
+                {
+                    SpawnRomanLaserVolley(romanSecondPhase ? 4 : 3);
+                    romanCurrentAttack = -1;
+                    romanAttackStage = 0;
+                    romanCooldown = (romanSecondPhase ? 0.95f : 1.15f) * romanScale.cooldownMult;
+                }
+            }
+        }
+        else if (romanCurrentAttack == 4)
+        {
+            // АТАКА 5 (2-я фаза): Блиц-телепорт из-за спины (Heavy = 3 ХП + фонтан из 3 монет)
+            if (romanAttackStage == 1)
+            {
+                romanStageTimer -= dt;
+                PulseRomanTelegraphs(new Color(1f, 0.20f, 0.28f, 0.78f));
+
+                if (romanStageTimer <= 0f)
+                {
+                    ClearRomanTelegraphs();
+                    merchantSR.enabled = true;
+                    merchantTransform.position = romanTargetPos;
+                    romanFacingRight = player.position.x >= romanTargetPos.x;
+                    merchantSR.flipX = !romanFacingRight;
+                    StartCoroutine(SpawnPurchaseBurst(romanTargetPos + Vector3.up * 1.2f));
+                    if (hollow != null) hollow.PublicStartShake(0.16f, 0.14f);
+
+                    // Широкий внезапный выпад копьём на месте появления
+                    romanAttackStage = 2;
+                    romanStageTimer = 0.24f;
+                    float dir = romanFacingRight ? 1f : -1f;
+                    romanVel = new Vector3(dir * 16.5f, 0f, 0f);
+
+                    // И 3 золотые монеты веером вверх-вперёд
+                    Vector3 orig = romanTargetPos + Vector3.up * 1.6f;
+                    SpawnRomanCoin(orig, new Vector3(dir * 7.5f, 5.5f, 0f));
+                    SpawnRomanCoin(orig, new Vector3(dir * 10.5f, 2.2f, 0f));
+                    SpawnRomanCoin(orig, new Vector3(-dir * 7.0f, 5.0f, 0f));
+                }
+            }
+            else if (romanAttackStage == 2)
+            {
+                Vector3 p = merchantTransform.position + romanVel * dt;
+                p.x = Mathf.Clamp(p.x, -8.4f, 12.4f);
+                p.y = ShopY;
+                merchantTransform.position = p;
+                romanStageTimer -= dt;
+
+                if (romanStageTimer <= 0f)
+                {
+                    romanCurrentAttack = -1;
+                    romanAttackStage = 0;
+                    romanCooldown = 0.72f * romanScale.cooldownMult;
                 }
             }
         }
 
         UpdateRomanCoins(dt);
+        UpdateRomanLasers(dt);
         CheckPlayerHitRoman();
         CheckRomanContactDamage();
         UpdateRomanVisualTint();
+    }
+
+    void FireRomanCoinFan(bool offsetAngles)
+    {
+        if (merchantTransform == null) return;
+        Vector3 origin = merchantTransform.position + new Vector3(romanFacingRight ? 0.7f : -0.7f, 1.55f, 0f);
+        Vector3 toPlayer = ((player.position + Vector3.up * 0.95f) - origin).normalized;
+        if (toPlayer.sqrMagnitude < 0.01f)
+            toPlayer = romanFacingRight ? Vector3.right : Vector3.left;
+
+        float spd = romanSecondPhase ? 13.0f : 11.4f;
+        float[] angles = offsetAngles
+            ? new[] { -24f, -8f, 8f, 24f }
+            : new[] { -30f, -15f, 0f, 15f, 30f };
+
+        for (int i = 0; i < angles.Length; i++)
+        {
+            Vector3 dir = Quaternion.Euler(0f, 0f, angles[i]) * toPlayer;
+            SpawnRomanCoin(origin, dir * spd);
+        }
+        if (fx != null && buyClip != null) fx.PlayOneShot(buyClip, 0.5f);
     }
 
     void StartRomanAttack(int type)
@@ -1392,36 +1568,153 @@ public class BogdanShop : MonoBehaviour
 
         if (type == 0)
         {
+            romanDashChargesLeft = romanSecondPhase ? 1 : 0;
             romanFacingRight = player.position.x >= merchantTransform.position.x;
             merchantSR.flipX = !romanFacingRight;
-            romanStageTimer = Mathf.Max(0.45f, BogdanBossScaling.ScaleTelegraph(0.50f, romanScale));
+            romanStageTimer = Mathf.Max(0.46f, BogdanBossScaling.ScaleTelegraph(0.50f, romanScale));
             float dir = romanFacingRight ? 1f : -1f;
             Vector3 from = merchantTransform.position + Vector3.up * 1.3f;
-            Vector3 to = from + new Vector3(dir * 7.5f, 0f, 0f);
-            SpawnRomanTelegraphLine(from, to, 0.30f, new Color(1f, 0.24f, 0.24f, 0.65f));
+            SpawnRomanTelegraphLine(from, from + new Vector3(dir * 8.5f, 0f, 0f), 0.32f, new Color(1f, 0.22f, 0.22f, 0.70f));
         }
         else if (type == 1)
         {
             romanFacingRight = player.position.x >= merchantTransform.position.x;
             merchantSR.flipX = !romanFacingRight;
-            romanStageTimer = Mathf.Max(0.45f, BogdanBossScaling.ScaleTelegraph(0.48f, romanScale));
+            romanStageTimer = Mathf.Max(0.46f, BogdanBossScaling.ScaleTelegraph(0.48f, romanScale));
             Vector3 origin = merchantTransform.position + new Vector3(romanFacingRight ? 0.7f : -0.7f, 1.55f, 0f);
             Vector3 toPlayer = ((player.position + Vector3.up * 0.95f) - origin).normalized;
             if (toPlayer.sqrMagnitude < 0.01f) toPlayer = romanFacingRight ? Vector3.right : Vector3.left;
-            float[] angles = { -18f, 0f, 18f };
+            float[] angles = { -30f, -15f, 0f, 15f, 30f };
             for (int i = 0; i < angles.Length; i++)
             {
                 Vector3 dir = Quaternion.Euler(0f, 0f, angles[i]) * toPlayer;
-                SpawnRomanTelegraphLine(origin, origin + dir * 4.0f, 0.14f, new Color(1f, 0.84f, 0.28f, 0.58f));
+                SpawnRomanTelegraphLine(origin, origin + dir * 4.2f, 0.12f, new Color(1f, 0.84f, 0.28f, 0.56f));
             }
         }
-        else
+        else if (type == 2)
         {
             float tx = Mathf.Clamp(player.position.x, -7.8f, 11.8f);
             romanTargetPos = new Vector3(tx, ShopY, 0f);
-            romanStageTimer = Mathf.Max(0.45f, BogdanBossScaling.ScaleTelegraph(0.52f, romanScale));
-            SpawnRomanTelegraphRect(new Vector3(tx, ShopY + 0.55f, 0f), new Vector2(3.6f, 1.1f), new Color(1f, 0.32f, 0.22f, 0.42f));
+            romanStageTimer = Mathf.Max(0.46f, BogdanBossScaling.ScaleTelegraph(0.52f, romanScale));
+            SpawnRomanTelegraphRect(new Vector3(tx, ShopY + 0.55f, 0f), new Vector2(3.8f, 1.1f), new Color(1f, 0.32f, 0.22f, 0.45f));
         }
+        else if (type == 3)
+        {
+            // Лазеры имеют собственный длинный телеграф 0.78 с
+            romanStageTimer = 0.14f;
+        }
+        else
+        {
+            // Атака 4 (2-я фаза): телепорт за спину игрока (телеграф 0.55 с)
+            StartCoroutine(SpawnPurchaseBurst(merchantTransform.position + Vector3.up * 1.2f));
+            merchantSR.enabled = false;
+            float pFacing = body != null ? Mathf.Sign(body.localScale.x) : 1f;
+            float behindX = Mathf.Clamp(player.position.x - pFacing * 3.1f, -7.8f, 11.8f);
+            romanTargetPos = new Vector3(behindX, ShopY, 0f);
+            romanStageTimer = Mathf.Max(0.50f, BogdanBossScaling.ScaleTelegraph(0.55f, romanScale));
+            SpawnRomanTelegraphRect(new Vector3(behindX, ShopY + 1.4f, 0f), new Vector2(1.8f, 2.8f), new Color(1f, 0.20f, 0.30f, 0.45f));
+            SpawnRomanTelegraphLine(new Vector3(behindX - 1.1f, ShopY + 0.4f, 0f), new Vector3(behindX + 1.1f, ShopY + 2.4f, 0f), 0.16f, new Color(1f, 0.88f, 0.32f, 0.85f));
+            SpawnRomanTelegraphLine(new Vector3(behindX - 1.1f, ShopY + 2.4f, 0f), new Vector3(behindX + 1.1f, ShopY + 0.4f, 0f), 0.16f, new Color(1f, 0.88f, 0.32f, 0.85f));
+        }
+    }
+
+    void SpawnRomanLaserVolley(int count)
+    {
+        List<float> xs = new List<float>();
+        float px = Mathf.Clamp(player.position.x, -7.8f, 11.8f);
+        xs.Add(px);
+
+        float span = 19.0f; // -7.5 .. +11.5
+        for (int i = 0; i < count - 1; i++)
+        {
+            float cand = -7.5f + span * ((i + 0.5f) / Mathf.Max(1, count - 1)) + Random.Range(-0.7f, 0.7f);
+            cand = Mathf.Clamp(cand, -7.8f, 11.8f);
+            bool close = false;
+            foreach (float ex in xs)
+                if (Mathf.Abs(ex - cand) < 2.8f) { close = true; break; }
+            if (close)
+                cand = Mathf.Clamp(cand + 3.4f, -7.8f, 11.8f);
+            xs.Add(cand);
+        }
+
+        foreach (float lx in xs)
+        {
+            GameObject go = new GameObject("Roman Audit Laser");
+            go.transform.position = new Vector3(lx, ShopY + 5.2f, 0f);
+            go.transform.localScale = new Vector3(0.22f, 10.6f, 1f);
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = pixel;
+            sr.color = new Color(1f, 0.28f, 0.20f, 0.55f);
+            sr.sortingOrder = 64;
+
+            romanLasers.Add(new RomanLaser
+            {
+                go = go,
+                sr = sr,
+                x = lx,
+                telegraphTimer = 0.78f,
+                activeTimer = 0.55f,
+                active = false
+            });
+        }
+        if (fx != null && shieldClip != null) fx.PlayOneShot(shieldClip, 0.65f);
+    }
+
+    void UpdateRomanLasers(float dt)
+    {
+        Vector3 pCenter = player.position + Vector3.up * 0.95f;
+        for (int i = romanLasers.Count - 1; i >= 0; i--)
+        {
+            RomanLaser l = romanLasers[i];
+            if (l == null || l.go == null) { romanLasers.RemoveAt(i); continue; }
+
+            if (!l.active)
+            {
+                l.telegraphTimer -= dt;
+                float pulse = 0.35f + 0.45f * Mathf.Abs(Mathf.Sin(Time.time * 22f));
+                if (l.sr != null)
+                    l.sr.color = new Color(1f, 0.30f, 0.22f, pulse);
+
+                if (l.telegraphTimer <= 0f)
+                {
+                    l.active = true;
+                    l.go.transform.localScale = new Vector3(1.18f, 10.6f, 1f);
+                    if (l.sr != null)
+                        l.sr.color = new Color(1f, 0.88f, 0.44f, 0.96f);
+                    if (hollow != null) hollow.PublicStartShake(0.18f, 0.16f);
+                    if (fx != null && duelHurtClip != null) fx.PlayOneShot(duelHurtClip, 0.55f);
+                }
+            }
+            else
+            {
+                l.activeTimer -= dt;
+                float fade = Mathf.Clamp01(l.activeTimer / 0.20f);
+                if (l.sr != null)
+                    l.sr.color = new Color(1f, 0.90f, 0.48f, fade);
+
+                // Прямое попадание золотым лазером «Небесный аудит» — 5 ХП!
+                if (fade > 0.3f && Mathf.Abs(pCenter.x - l.x) < 0.74f)
+                    HurtPlayerInShopDuel(new Vector3(l.x, pCenter.y, 0f), BogdanBossScaling.AttackTier.Beam);
+
+                if (l.activeTimer <= 0f)
+                {
+                    Destroy(l.go);
+                    romanLasers.RemoveAt(i);
+                }
+            }
+        }
+    }
+
+    void SpawnRomanShockwave(Vector3 origin, float speedX)
+    {
+        GameObject go = new GameObject("Roman Shockwave");
+        go.transform.position = origin;
+        go.transform.localScale = new Vector3(0.75f, 0.95f, 1f);
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = pixel;
+        sr.color = new Color(1f, 0.74f, 0.22f, 0.92f);
+        sr.sortingOrder = 65;
+        romanCoins.Add(new CoinProj { go = go, vel = new Vector3(speedX, 0f, 0f), life = 2.2f, isShockwave = true });
     }
 
     void SpawnRomanCoin(Vector3 origin, Vector3 velocity)
@@ -1436,7 +1729,7 @@ public class BogdanShop : MonoBehaviour
             go.transform.localScale = new Vector3(0.4f, 0.4f, 1f);
             sr.color = new Color(1f, 0.86f, 0.28f, 1f);
         }
-        romanCoins.Add(new CoinProj { go = go, vel = velocity, life = 3.6f });
+        romanCoins.Add(new CoinProj { go = go, vel = velocity, life = 3.6f, isShockwave = false });
     }
 
     void UpdateRomanCoins(float dt)
@@ -1449,12 +1742,15 @@ public class BogdanShop : MonoBehaviour
 
             c.life -= dt;
             c.go.transform.position += c.vel * dt;
-            c.go.transform.Rotate(0f, 0f, 480f * dt);
+            if (!c.isShockwave)
+                c.go.transform.Rotate(0f, 0f, 480f * dt);
 
             Vector3 pos = c.go.transform.position;
-            if (Mathf.Abs(pos.x - pCenter.x) < 0.58f && Mathf.Abs(pos.y - pCenter.y) < 0.72f)
+            float hitX = c.isShockwave ? 0.65f : 0.58f;
+            float hitY = c.isShockwave ? 0.85f : 0.72f;
+            if (Mathf.Abs(pos.x - pCenter.x) < hitX && Mathf.Abs(pos.y - pCenter.y) < hitY)
             {
-                HurtPlayerInShopDuel(pos);
+                HurtPlayerInShopDuel(pos, BogdanBossScaling.AttackTier.Direct);
                 c.life = 0f;
             }
 
@@ -1468,7 +1764,7 @@ public class BogdanShop : MonoBehaviour
 
     void CheckPlayerHitRoman()
     {
-        if (!romanDuelActive || merchantTransform == null || spear == null || body == null)
+        if (!romanDuelActive || merchantTransform == null || !merchantSR.enabled || spear == null || body == null)
             return;
 
         float atk = game.AttackTimer;
@@ -1501,7 +1797,7 @@ public class BogdanShop : MonoBehaviour
     public bool TryDamageRomanFromPlayer(Vector3 hitCenter, float reachX, float reachY, int damage, out Vector3 hitPoint)
     {
         hitPoint = Vector3.zero;
-        if (!romanDuelActive || merchantTransform == null || romanHP <= 0)
+        if (!romanDuelActive || merchantTransform == null || !merchantSR.enabled || romanHP <= 0)
             return false;
 
         Vector3 rCenter = merchantTransform.position + Vector3.up * 1.35f;
@@ -1517,7 +1813,7 @@ public class BogdanShop : MonoBehaviour
 
     public bool TryDamageRomanFromPoint(Vector3 pos, float radiusX, float radiusY, int damage)
     {
-        if (!romanDuelActive || merchantTransform == null || romanHP <= 0)
+        if (!romanDuelActive || merchantTransform == null || !merchantSR.enabled || romanHP <= 0)
             return false;
 
         Vector3 rCenter = merchantTransform.position + Vector3.up * 1.35f;
@@ -1534,7 +1830,8 @@ public class BogdanShop : MonoBehaviour
     {
         if (!romanDuelActive || romanHP <= 0) return;
 
-        romanHP -= Mathf.Max(1, damage);
+        int clamped = BogdanBossScaling.ClampPlayerHitOnBoss(damage, romanMaxHP);
+        romanHP -= clamped;
         romanFlashTimer = 0.12f;
 
         if (merchantTransform != null)
@@ -1543,27 +1840,57 @@ public class BogdanShop : MonoBehaviour
         if (hollow != null)
             hollow.AddSoul(fromMelee ? 14f : 5f);
 
+        // Включение 2-й фазы на <= 50% ХП
+        if (!romanSecondPhase && romanHP > 0 && romanHP <= romanMaxHP / 2)
+        {
+            romanSecondPhase = true;
+            if (apocalypse != null)
+                apocalypse.PublicNotice("ВТОРАЯ ФАЗА: ТАРИФ БЕЗ СКИДОК!");
+            ShowShopNotice("БАРЫГА РОМЧИК — НЕЛЕГАЛЬНАЯ ФАЗА II!", 2.5f);
+            if (hollow != null) hollow.PublicStartShake(0.22f, 0.28f);
+        }
+
+        // Контр-отскок (не даёт зажать супербосса в углу)
+        if (fromMelee && romanHP > 0 && romanCurrentAttack == -1)
+        {
+            romanComboTaken++;
+            if (romanComboTaken >= 3 && merchantTransform != null)
+            {
+                romanComboTaken = 0;
+                StartCoroutine(SpawnPurchaseBurst(merchantTransform.position + Vector3.up * 1.2f));
+                float escapeX = player.position.x < 2.0f ? 10.6f : -7.2f;
+                merchantTransform.position = new Vector3(escapeX, ShopY, 0f);
+                StartCoroutine(SpawnPurchaseBurst(merchantTransform.position + Vector3.up * 1.2f));
+                romanCooldown = 0.15f;
+            }
+        }
+
         if (romanHP <= 0)
             OnRomanDefeated();
     }
 
     void CheckRomanContactDamage()
     {
-        if (!romanDuelActive || merchantTransform == null) return;
+        if (!romanDuelActive || merchantTransform == null || !merchantSR.enabled) return;
 
-        float lungeOffset = (romanCurrentAttack == 0 && romanAttackStage == 2) ? (romanFacingRight ? 0.9f : -0.9f) : 0f;
-        float halfW = (romanCurrentAttack == 0 && romanAttackStage == 2) ? 1.45f : 0.78f;
+        bool isLunge = (romanCurrentAttack == 0 && romanAttackStage == 2);
+        bool isBlitz = (romanCurrentAttack == 4 && romanAttackStage == 2);
+        float lungeOffset = (isLunge || isBlitz) ? (romanFacingRight ? 0.95f : -0.95f) : 0f;
+        float halfW = (isLunge || isBlitz) ? 1.55f : 0.78f;
         Vector3 rCenter = merchantTransform.position + new Vector3(lungeOffset, 1.3f, 0f);
         Vector3 pCenter = player.position + Vector3.up * 0.95f;
 
         if (Mathf.Abs(pCenter.x - rCenter.x) < halfW + 0.36f &&
             Mathf.Abs(pCenter.y - rCenter.y) < 1.25f + 0.62f)
         {
-            HurtPlayerInShopDuel(rCenter);
+            BogdanBossScaling.AttackTier tier = isBlitz
+                ? BogdanBossScaling.AttackTier.Heavy
+                : (isLunge ? BogdanBossScaling.AttackTier.Direct : BogdanBossScaling.AttackTier.Light);
+            HurtPlayerInShopDuel(rCenter, tier);
         }
     }
 
-    void HurtPlayerInShopDuel(Vector3 hazardPos)
+    void HurtPlayerInShopDuel(Vector3 hazardPos, BogdanBossScaling.AttackTier tier = BogdanBossScaling.AttackTier.Direct)
     {
         if (!romanDuelActive || expansion == null || romanPlayerIFrames > 0f)
             return;
@@ -1577,23 +1904,21 @@ public class BogdanShop : MonoBehaviour
             return;
         }
 
-        romanPlayerIFrames = 0.90f;
-        duelHurtFlash = 0.36f;
-        int dmg = Mathf.Clamp(romanScale.bossDamage, 1, BogdanBossScaling.MaxBossDamage);
+        romanPlayerIFrames = tier == BogdanBossScaling.AttackTier.Beam ? 1.15f : 0.90f;
+        duelHurtFlash = tier == BogdanBossScaling.AttackTier.Beam ? 0.54f : 0.36f;
+        int dmg = BogdanBossScaling.GetAttackDamage(tier, romanScale);
         expansion.HP -= dmg;
 
         if (fx != null && duelHurtClip != null) fx.PlayOneShot(duelHurtClip, 0.85f);
-        if (hollow != null) hollow.PublicStartShake(0.14f, 0.15f);
+        if (hollow != null) hollow.PublicStartShake(tier == BogdanBossScaling.AttackTier.Beam ? 0.25f : 0.14f, 0.18f);
 
         if (expansion.HP <= 0)
         {
-            // Поражение от Романа: не убиваем окончательно, выкидываем с 1 ХП через портал с ироничной репликой
+            // Поражение от Барыги Ромчика: не убиваем окончательно, выкидываем с 1 ХП (можно вернуться на реванш!)
             expansion.HP = 1;
-            romanDuelDone = true;
             CleanupRomanDuel();
-            SaveShopState();
 
-            postKickNotice = "РОМАН КРИВАЯ ЛАПКА: «Слабовато, усатый! Выметайся — вернёшься, когда подрастёшь и принесёшь золото!»";
+            postKickNotice = "БАРЫГА РОМЧИК: «Слабовато, усатый! Выметайся — подрастёшь, приходи на реванш!»";
             postKickNoticeTimer = 4.5f;
 
             if (BogdanStoryAndZones.Instance != null)
@@ -1616,15 +1941,24 @@ public class BogdanShop : MonoBehaviour
         if (owned[9] > 0 && !wardShieldReady)
             wardShieldReady = true;
 
-        int xp = BogdanBossScaling.ScaleReward(55, romanScale);
+        int maxHP = hollow != null ? hollow.GetMaxPlayerHP() : BogdanBossScaling.BasePlayerMaxHP;
+        int baseGold = BogdanBossScaling.ScaleReward(150, romanScale);
+        int gold = ScaleGold(baseGold);
+        int xp = BogdanBossScaling.ScaleReward(180, romanScale);
+
+        if (expansion != null)
+        {
+            expansion.Coins += gold;
+            expansion.HP = maxHP;
+        }
         if (adventure != null) adventure.PublicAddXP(xp);
 
         SaveShopState();
 
-        if (fx != null && buyClip != null) fx.PlayOneShot(buyClip, 0.9f);
-        activeMerchantSpeech = "Ладно, мужик, признаю — ты зверь. Держи пожизненную скидку 50% на всё!";
-        merchantSpeechTimer = 6.5f;
-        ShowShopNotice("ПОБЕДА НАД РОМАНОМ! ВСЕ ЦЕНЫ И РЕРОЛЛ СНИЖЕНЫ НА 50%!", 4.2f);
+        if (fx != null && buyClip != null) fx.PlayOneShot(buyClip, 0.95f);
+        activeMerchantSpeech = "Охренеть, мужик... Ты реально зверь! Больше не спорю — держи скидку 50% на всё и премию из моей заначки!";
+        merchantSpeechTimer = 6.8f;
+        ShowShopNotice("БАРЫГА РОМЧИК ПОВЕРЖЕН! +" + gold + " ЗОЛ., +" + xp + " ОПЫТА, СКИДКА 50% НА ВСЁ!", 4.5f);
     }
 
     void SpawnRomanTelegraphLine(Vector3 a, Vector3 b, float thickness, Color color)
@@ -1715,7 +2049,7 @@ public class BogdanShop : MonoBehaviour
 
         if (!BogdanStoryAndZones.IsInShop || state != 2 || (save != null && save.Inside))
         {
-            if (romanDuelActive || romanCoins.Count > 0 || romanTelegraphs.Count > 0)
+            if (romanDuelActive || romanCoins.Count > 0 || romanLasers.Count > 0 || romanTelegraphs.Count > 0)
                 CleanupRomanDuel();
             return;
         }
@@ -1920,17 +2254,20 @@ public class BogdanShop : MonoBehaviour
         if (shopNoticeTimer > 0f && !string.IsNullOrEmpty(shopNotice))
             BogdanUITheme.DrawNoticeBanner(shopNotice, 0.14f, new Color(1f, 0.88f, 0.52f));
 
-        // Полоска ХП Барыги Романа во время секретной дуэли
+        // Полоска ХП Барыги Ромчика во время секретной дуэли
         if (romanDuelActive && romanMaxHP > 0)
         {
+            string bossTitle = romanSecondPhase
+                ? "БАРЫГА РОМЧИК — ФАЗА II"
+                : "БАРЫГА РОМЧИК";
             BogdanUITheme.DrawBossHPBar(
                 "shop_roman",
-                BogdanBossScaling.FormatBossName("БАРЫГА РОМАН", romanScale.tier),
+                BogdanBossScaling.FormatBossName(bossTitle, romanScale.tier),
                 romanHP,
                 romanMaxHP,
-                romanHP <= romanMaxHP / 2,
-                romanAttackStage == 1,
-                new Color(0.86f, 0.54f, 0.16f, 1f),
+                romanSecondPhase,
+                romanAttackStage == 1 || romanLasers.Count > 0,
+                romanSecondPhase ? new Color(0.86f, 0.16f, 0.24f, 1f) : new Color(0.86f, 0.54f, 0.16f, 1f),
                 true
             );
             GUI.depth = oldDepth;

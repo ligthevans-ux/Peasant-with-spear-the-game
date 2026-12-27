@@ -29,7 +29,7 @@ public class BogdanExpansion : MonoBehaviour
 
     List<Rect> platforms;
 
-    int hp = 5;
+    int hp = 10;
     int coins = 15;
     int zone = 0;
 
@@ -677,7 +677,7 @@ public class BogdanExpansion : MonoBehaviour
 
         if (!BogdanCampaign.Active && !BogdanStoryAndZones.IsInDialogue && PressR())
         {
-            hp = 5;
+            hp = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : BogdanBossScaling.BasePlayerMaxHP;
             zone = 0;
             coins = 15;
             spinning = false;

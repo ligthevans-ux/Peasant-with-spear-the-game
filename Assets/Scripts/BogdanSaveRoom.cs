@@ -69,7 +69,7 @@ public class BogdanSaveRoom : MonoBehaviour
     float checkpointX;
     float checkpointY;
 
-    int lastHP = 5;
+    int lastHP = 10;
     int lastRoom;
     Vector3 lastPosition;
 
@@ -490,6 +490,8 @@ public class BogdanSaveRoom : MonoBehaviour
             BogdanShop.Instance.SaveShopState();
         if (BogdanForge.Instance != null)
             BogdanForge.Instance.SaveForgeState();
+        if (BogdanLabyrinth.Instance != null)
+            BogdanLabyrinth.Instance.SaveLabyrinthState();
         Debug.Log("GAME SAVED");
     }
 
@@ -535,6 +537,8 @@ public class BogdanSaveRoom : MonoBehaviour
         }
         if (BogdanForge.Instance != null)
             BogdanForge.Instance.LoadForgeState();
+        if (BogdanLabyrinth.Instance != null)
+            BogdanLabyrinth.Instance.LoadLabyrinthState();
         if (BogdanCutscenes.Instance != null)
             BogdanCutscenes.Instance.AbortCutsceneSilent();
         if (BogdanGifts.Instance != null)
@@ -683,9 +687,9 @@ public class BogdanSaveRoom : MonoBehaviour
             return;
         }
 
-        int maxHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
+        int maxHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : BogdanBossScaling.BasePlayerMaxHP;
         bool atSpawn = Mathf.Abs(player.position.x) < 0.15f;
-        bool enemyDeath = lastHP == 1 && hp >= maxHP && atSpawn && current == lastRoom;
+        bool enemyDeath = lastHP > 0 && lastHP <= 6 && hp >= maxHP && atSpawn && current == lastRoom;
         bool villageDeath = current == 0 && lastRoom == 0 && atSpawn &&
                             Mathf.Abs(lastPosition.x) > 5f && player.position.y < 0.3f;
 

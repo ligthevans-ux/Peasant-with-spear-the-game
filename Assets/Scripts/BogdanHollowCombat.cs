@@ -411,7 +411,7 @@ public class BogdanHollowCombat : MonoBehaviour
 
     public int GetMaxPlayerHP()
     {
-        return 5 + BonusMaxHP;
+        return BogdanBossScaling.BasePlayerMaxHP + BonusMaxHP;
     }
 
     int CurrentRoom()
@@ -932,7 +932,7 @@ public class BogdanHollowCombat : MonoBehaviour
         if (focusProgress >= 1f)
         {
             focusProgress = 0f;
-            int baseHeal = BogdanShop.Instance != null ? BogdanShop.Instance.FocusHealAmount : 1;
+            int baseHeal = BogdanShop.Instance != null ? BogdanShop.Instance.FocusHealAmount : 2;
             float forgeHealMult = BogdanForge.Instance != null ? BogdanForge.Instance.HealPowerMult : 1f;
             int healAmt = Mathf.Max(baseHeal, Mathf.RoundToInt(baseHeal * forgeHealMult));
             int newHP = Mathf.Min(maxHP, currentHP + healAmt);

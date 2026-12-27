@@ -201,11 +201,42 @@ public class BogdanApocalypse : MonoBehaviour
         public bool homing;
         public float delay;
         public bool beam;
+        public bool destructible; // духи-миньоны и самонаводящиеся сферы — сбиваются ударом копья!
+        public bool isMinion;
+        public bool isPoisonPool;
+        public float poolHalfW;
     }
 
     List<Projectile> bullets = new List<Projectile>();
+    List<GameObject> bossTelegraphs = new List<GameObject>();
     List<SpriteRenderer> bossParts = new List<SpriteRenderer>();
     List<Color> originalColors = new List<Color>();
+
+    // Архетипы и состояния расширенных атак 12 Апостолов
+    int apostleMoveIndex;
+    int queuedMove;
+    int dashComboLeft;
+    float jumpSlamTimer;
+    float jumpSlamDuration;
+    Vector3 jumpSlamStart;
+    Vector3 jumpSlamTarget;
+    float counterStanceTimer;
+    GameObject counterShieldVisual;
+
+    public bool CounterStanceActive => counterStanceTimer > 0f;
+    public void TriggerCounterRetaliation()
+    {
+        if (counterStanceTimer <= 0f || boss == null) return;
+        counterStanceTimer = 0f;
+        DestroyCounterVisual();
+        Notice("КОНТРАТАКА!");
+        if (fx != null && punch != null) fx.PlayOneShot(punch, 0.95f);
+        if (BogdanHollowCombat.Instance != null) BogdanHollowCombat.Instance.PublicStartShake(0.18f, 0.16f);
+        Shoot(boss.position + Vector3.up * 1.1f, Vector3.left * 11.5f, 0.65f, "FFE37A", 2.2f);
+        Shoot(boss.position + Vector3.up * 1.1f, Vector3.right * 11.5f, 0.65f, "FFE37A", 2.2f);
+        if (player != null && Mathf.Abs(player.position.x - boss.position.x) < 3.4f && Mathf.Abs(player.position.y - boss.position.y) < 2.2f)
+            DamagePlayer(BogdanBossScaling.AttackTier.Heavy);
+    }
 
     BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
 
@@ -491,6 +522,8 @@ public class BogdanApocalypse : MonoBehaviour
             BogdanShop.Instance.ResetRunUpgrades(false);
         if (BogdanForge.Instance != null)
             BogdanForge.Instance.ResetForgeUpgrades(false);
+        if (BogdanLabyrinth.Instance != null)
+            BogdanLabyrinth.Instance.ResetLabyrinthState(false);
         if (BogdanCutscenes.Instance != null)
         {
             BogdanCutscenes.Instance.ResetRunCutscenes();
@@ -750,6 +783,13 @@ public class BogdanApocalypse : MonoBehaviour
         warningTimer = 0;
         phase = 0;
         dashTimer = 0;
+        dashComboLeft = 0;
+        jumpSlamTimer = 0;
+        counterStanceTimer = 0;
+        apostleMoveIndex = 0;
+        queuedMove = 0;
+        ClearTelegraphs();
+        DestroyCounterVisual();
         invulnerability = 1.4f;
         flashTimer = 0;
         hurtTimer = 0;
@@ -771,128 +811,394 @@ public class BogdanApocalypse : MonoBehaviour
     }
 
     // -------------------------------
-    // СНАРЯДЫ И АТАКИ
+    // СНАРЯДЫ, ТЕЛЕГРАФЫ И 4 БОЕВЫХ АРХЕТИПА 12 АПОСТОЛОВ
     // -------------------------------
 
-    void Shoot(Vector3 position, Vector3 velocity, float size, string color, float life = 5, bool homing = false)
+    // 0: Тяжёлый рыцарь/страж (0, 4, 8)
+    // 1: Стрелок/маг света    (2, 6, 10)
+    // 2: Быстрый дуэлянт      (1, 5, 11)
+    // 3: Призыватель/чумной   (3, 7, 9)
+    // 4: Бог-Архитектор       (12)
+    int GetBossArchetype(int id)
+    {
+        if (id == 12) return 4;
+        if (id == 0 || id == 4 || id == 8) return 0;
+        if (id == 2 || id == 6 || id == 10) return 1;
+        if (id == 1 || id == 5 || id == 11) return 2;
+        return 3;
+    }
+
+    void ClearTelegraphs()
+    {
+        for (int i = 0; i < bossTelegraphs.Count; i++)
+        {
+            if (bossTelegraphs[i] != null)
+                Destroy(bossTelegraphs[i]);
+        }
+        bossTelegraphs.Clear();
+    }
+
+    void DestroyCounterVisual()
+    {
+        if (counterShieldVisual != null)
+            Destroy(counterShieldVisual);
+        counterShieldVisual = null;
+    }
+
+    void SpawnTelegraphLine(Vector3 a, Vector3 b, float thickness, Color color)
+    {
+        Vector3 mid = (a + b) * 0.5f;
+        Vector3 diff = b - a;
+        float len = Mathf.Max(0.25f, diff.magnitude);
+        float angle = Mathf.Atan2(diff.y, diff.x) * Mathf.Rad2Deg;
+        Transform t = Box("Boss Telegraph Line", mid.x, mid.y, len, thickness, "FFFFFF", 60, null);
+        t.rotation = Quaternion.Euler(0f, 0f, angle);
+        t.GetComponent<SpriteRenderer>().color = color;
+        bossTelegraphs.Add(t.gameObject);
+    }
+
+    void SpawnTelegraphRect(Vector3 pos, Vector2 size, Color color)
+    {
+        Transform t = Box("Boss Telegraph Zone", pos.x, pos.y, size.x, size.y, "FFFFFF", 60, null);
+        t.GetComponent<SpriteRenderer>().color = color;
+        bossTelegraphs.Add(t.gameObject);
+    }
+
+    void Shoot(Vector3 position, Vector3 velocity, float size, string color, float life = 5, bool homing = false, bool destructible = false, bool isMinion = false)
     {
         Projectile p = new Projectile
         {
-            root = Box("Divine projectile", position.x, position.y, size, size, color, 65, null),
+            root = Box(isMinion ? "Spirit Minion" : "Divine projectile", position.x, position.y, size, size, color, 65, null),
             velocity = velocity,
             radius = size * 0.5f,
             life = life,
-            homing = homing
+            homing = homing,
+            destructible = destructible,
+            isMinion = isMinion
         };
         bullets.Add(p);
     }
 
     void Beam(float x)
     {
+        // Столб света с яркой подсветкой пола и длинным честным телеграфом 0.78 с (5 ХП!)
+        SpawnTelegraphRect(new Vector3(x, floor + 0.12f, 0f), new Vector2(1.4f, 0.24f), new Color(1f, 0.88f, 0.35f, 0.75f));
         Projectile p = new Projectile
         {
-            root = Box("Judgement", x, floor + 4, 0.12f, 8, "FFE6A277", 62, null),
+            root = Box("Judgement", x, floor + 4, 0.14f, 8, "FFE6A277", 62, null),
             velocity = Vector3.zero,
-            life = 1.15f,
-            delay = 0.72f,
+            life = 1.28f,
+            delay = 0.78f,
             beam = true,
             radius = 0.47f
         };
         bullets.Add(p);
     }
 
+    void SpawnPoisonPool(float x, float width)
+    {
+        Projectile p = new Projectile
+        {
+            root = Box("Poison Pool", x, floor + 0.14f, width, 0.24f, "55D65A66", 61, null),
+            velocity = Vector3.zero,
+            life = 5.15f,
+            delay = 0.65f,
+            isPoisonPool = true,
+            poolHalfW = width * 0.5f,
+            radius = width * 0.5f
+        };
+        bullets.Add(p);
+    }
+
+    void PrepareNextAttackTelegraph()
+    {
+        ClearTelegraphs();
+        if (boss == null || player == null) return;
+
+        int arch = GetBossArchetype(bossID);
+        queuedMove = apostleMoveIndex % 3;
+        if (arch == 4) queuedMove = apostleMoveIndex % 4;
+        apostleMoveIndex++;
+
+        float dir = Mathf.Sign(player.position.x - boss.position.x);
+        if (dir == 0f) dir = 1f;
+        Vector3 origin = boss.position + Vector3.up * 1.9f;
+        Vector3 target = player.position + Vector3.up;
+        Vector3 aim = (target - origin).normalized;
+
+        float baseWarn = secondPhase ? 0.48f : 0.60f;
+        warningTimer = BogdanBossScaling.ScaleTelegraph(baseWarn, activeScale);
+        attackDelay = warningTimer;
+        attackTimer = (secondPhase ? 1.55f : 2.15f) * activeScale.cooldownMult;
+
+        if (arch == 0) // Тяжёлые стражи / рыцари
+        {
+            if (queuedMove == 0) // Удар с ударными волнами по полу
+            {
+                SpawnTelegraphRect(new Vector3(boss.position.x, floor + 0.25f, 0f), new Vector2(10.5f, 0.35f), new Color(1f, 0.36f, 0.20f, 0.55f));
+            }
+            else if (queuedMove == 1) // Рывок со щитом
+            {
+                Vector3 from = boss.position + Vector3.up * 1.1f;
+                SpawnTelegraphLine(from, from + new Vector3(dir * 8.5f, 0f, 0f), 0.36f, new Color(1f, 0.22f, 0.22f, 0.72f));
+            }
+            else // Прыжок с обрушением сверху + падающие камни
+            {
+                float tx = Mathf.Clamp(player.position.x, center - 6.6f, center + 6.6f);
+                jumpSlamTarget = new Vector3(tx, floor + 0.1f, 0f);
+                SpawnTelegraphRect(new Vector3(tx, floor + 0.45f, 0f), new Vector2(3.6f, 0.9f), new Color(1f, 0.26f, 0.20f, 0.52f));
+            }
+        }
+        else if (arch == 1) // Стрелки / маги света
+        {
+            if (queuedMove == 0) // Веер копий света
+            {
+                int half = secondPhase ? 2 : 1;
+                for (int i = -half; i <= half; i++)
+                {
+                    Vector3 d = Quaternion.Euler(0f, 0f, i * 14f) * aim;
+                    SpawnTelegraphLine(origin, origin + d * 4.2f, 0.12f, new Color(1f, 0.90f, 0.45f, 0.65f));
+                }
+            }
+            else if (queuedMove == 1) // Вертикальные столбы света
+            {
+                SpawnTelegraphRect(new Vector3(player.position.x, floor + 0.2f, 0f), new Vector2(1.5f, 0.35f), new Color(1f, 0.92f, 0.42f, 0.75f));
+            }
+            else // Телепортация в противоположный край
+            {
+                float destX = boss.position.x < center ? (center + 5.8f) : (center - 5.8f);
+                SpawnTelegraphRect(new Vector3(destX, floor + 1.8f, 0f), new Vector2(1.5f, 3.4f), new Color(0.75f, 0.92f, 1f, 0.45f));
+            }
+        }
+        else if (arch == 2) // Быстрые дуэлянты / ассасины
+        {
+            if (queuedMove == 0) // Серия из 2-3 быстрых рывков
+            {
+                Vector3 from = boss.position + Vector3.up * 1.15f;
+                SpawnTelegraphLine(from, from + new Vector3(dir * 7.8f, 0f, 0f), 0.28f, new Color(1f, 0.18f, 0.30f, 0.78f));
+            }
+            else if (queuedMove == 1) // Отскок с броском кинжалов
+            {
+                SpawnTelegraphLine(origin, origin - new Vector3(dir * 3.5f, 0f, 0f), 0.18f, new Color(0.95f, 0.80f, 0.35f, 0.65f));
+            }
+            else // Золотая стойка-контратака (сразу даёт заметное золотое предупреждение)
+            {
+                SpawnTelegraphRect(boss.position + Vector3.up * 1.9f, new Vector2(2.0f, 3.2f), new Color(1f, 0.86f, 0.25f, 0.45f));
+            }
+        }
+        else if (arch == 3) // Призыватели / чумные
+        {
+            if (queuedMove == 0) // Призыв 2 духов
+            {
+                SpawnTelegraphRect(boss.position + new Vector3(-1.8f, 2.5f, 0f), new Vector2(0.9f, 0.9f), new Color(0.72f, 0.45f, 1f, 0.6f));
+                SpawnTelegraphRect(boss.position + new Vector3(1.8f, 2.5f, 0f), new Vector2(0.9f, 0.9f), new Color(0.72f, 0.45f, 1f, 0.6f));
+            }
+            else if (queuedMove == 1) // Самонаводящиеся сферы
+            {
+                SpawnTelegraphRect(origin, new Vector2(1.4f, 1.4f), new Color(0.85f, 0.45f, 1f, 0.55f));
+            }
+            else // Ядовитые лужи на полу
+            {
+                float px = Mathf.Clamp(player.position.x, center - 5.5f, center + 5.5f);
+                SpawnTelegraphRect(new Vector3(px, floor + 0.16f, 0f), new Vector2(3.6f, 0.32f), new Color(0.32f, 0.92f, 0.38f, 0.62f));
+            }
+        }
+        else // Бог-Архитектор (комбинирует лучшие приёмы)
+        {
+            if (queuedMove == 0)
+                SpawnTelegraphRect(new Vector3(player.position.x, floor + 0.2f, 0f), new Vector2(1.6f, 0.35f), new Color(1f, 0.92f, 0.45f, 0.8f));
+            else if (queuedMove == 1)
+            {
+                float tx = Mathf.Clamp(player.position.x, center - 6.0f, center + 6.0f);
+                jumpSlamTarget = new Vector3(tx, floor + 0.1f, 0f);
+                SpawnTelegraphRect(new Vector3(tx, floor + 0.45f, 0f), new Vector2(3.8f, 0.9f), new Color(1f, 0.42f, 0.24f, 0.58f));
+            }
+            else if (queuedMove == 2)
+                SpawnTelegraphLine(origin, origin + aim * 5.0f, 0.20f, new Color(1f, 0.88f, 0.42f, 0.70f));
+            else
+                SpawnTelegraphRect(new Vector3(player.position.x, floor + 0.16f, 0f), new Vector2(4.0f, 0.34f), new Color(0.45f, 0.95f, 0.52f, 0.62f));
+        }
+    }
+
     void Attack()
     {
+        ClearTelegraphs();
         if (boss == null)
             return;
 
-        int pattern = (bossID == 11 || bossID == 12) ? Random.Range(0, 11) : bossID;
-
-        Vector3 origin = boss.position + Vector3.up * 2;
+        int arch = GetBossArchetype(bossID);
+        Vector3 origin = boss.position + Vector3.up * 2f;
         Vector3 target = player.position + Vector3.up;
         Vector3 aim = (target - origin).normalized;
 
         float dir = Mathf.Sign(player.position.x - boss.position.x);
-        if (dir == 0) dir = 1;
+        if (dir == 0f) dir = 1f;
 
-        float power = secondPhase ? 1.3f : 1f;
+        float power = secondPhase ? 1.28f : 1f;
         string col = colors[bossID];
 
-        fx.PlayOneShot(punch, 0.65f);
+        if (fx != null && punch != null)
+            fx.PlayOneShot(punch, 0.65f);
 
-        switch (pattern)
+        if (arch == 0) // ТЯЖЁЛЫЕ РЫЦАРИ / СТРАЖИ (0: Пётр, 4: Филипп, 8: Иаков Подземный)
         {
-            case 0:
-                Shoot(new Vector3(boss.position.x, floor + 0.38f, 0), Vector3.right * dir * 6.2f * power, 0.7f, col);
+            if (queuedMove == 0)
+            {
+                // Ударная волна по полу влево и вправо (перепрыгнуть!)
+                Shoot(new Vector3(boss.position.x, floor + 0.36f, 0), Vector3.right * 7.8f * power, 0.72f, col, 3.2f);
+                Shoot(new Vector3(boss.position.x, floor + 0.36f, 0), Vector3.left * 7.8f * power, 0.72f, col, 3.2f);
                 if (secondPhase)
-                    Shoot(new Vector3(boss.position.x, floor + 0.38f, 0), Vector3.left * dir * 6.2f, 0.7f, col);
-                break;
-
-            case 1:
+                {
+                    Shoot(new Vector3(center - 4f, floor + 8f, 0), Vector3.down * 6.2f, 0.5f, "B59B78", 2.5f);
+                    Shoot(new Vector3(center + 4f, floor + 8f, 0), Vector3.down * 6.2f, 0.5f, "B59B78", 2.5f);
+                }
+            }
+            else if (queuedMove == 1)
+            {
+                // Мощный рывок со щитом
                 dashDirection = dir;
-                dashTimer = 0.52f;
-                break;
-
-            case 2:
-                for (int i = -2; i <= 2; i++)
-                    Shoot(origin, Quaternion.Euler(0, 0, i * 14f) * aim * 4.5f * power, 0.28f, col);
-                break;
-
-            case 3:
-                Shoot(origin, aim * 5.1f, 0.4f, col);
-                if (hp < maxHP && Random.value < 0.35f)
-                    hp = Mathf.Min(maxHP, hp + 1);
-                break;
-
-            case 4:
-                for (int i = 0; i < 10; i++)
-                {
-                    float a = i * Mathf.PI * 2 / 10;
-                    Shoot(origin, new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * 4 * power, 0.36f, col);
-                }
-                break;
-
-            case 5:
-                for (int i = 0; i < 3; i++)
-                    Shoot(new Vector3(boss.position.x - dir * i * 1.5f, floor + 0.35f, 0), Vector3.right * dir * 5.5f, 0.55f, col);
-                break;
-
-            case 6:
-                for (int i = 0; i < 6; i++)
-                    Shoot(new Vector3(center + Random.Range(-7f, 7f), floor + Random.Range(6f, 9f), 0), Vector3.down * 4.8f, 0.4f, "FFD573");
-                break;
-
-            case 7:
-                boss.position = new Vector3(Mathf.Clamp(player.position.x - dir * 4, center - 6.5f, center + 6.5f), floor, 0);
-                Shoot(boss.position + Vector3.up * 1.5f, (target - (boss.position + Vector3.up * 1.5f)).normalized * 4, 0.38f, col);
-                break;
-
-            case 8:
-                for (int i = 0; i < 5; i++)
-                    Shoot(new Vector3(player.position.x + Random.Range(-3.5f, 3.5f), floor + 7 + i * 0.5f, 0), Vector3.down * 5.4f, 0.55f, col);
-                break;
-
-            case 9:
-                Shoot(origin, aim * 2.7f, 0.42f, col, 3.5f, true);
-                break;
-
-            case 10:
-                Beam(player.position.x);
-                if (secondPhase)
-                {
-                    Beam(player.position.x - 2.8f);
-                    Beam(player.position.x + 2.8f);
-                }
-                break;
+                dashTimer = secondPhase ? 0.58f : 0.48f;
+            }
+            else
+            {
+                // Прыжок с обрушением сверху + падающие камни
+                jumpSlamStart = boss.position;
+                jumpSlamDuration = secondPhase ? 0.54f : 0.62f;
+                jumpSlamTimer = jumpSlamDuration;
+            }
         }
-
-        if (bossID == 12 && secondPhase)
-            Beam(center + Random.Range(-6f, 6f));
+        else if (arch == 1) // СТРЕЛКИ / МАГИ СВЕТА (2: Иаков Лесной, 6: Матфей, 10: Симон)
+        {
+            if (queuedMove == 0)
+            {
+                int half = secondPhase ? 2 : 1; // 3 копий в 1-й фазе, 5 во 2-й
+                for (int i = -half; i <= half; i++)
+                    Shoot(origin, Quaternion.Euler(0, 0, i * 14f) * aim * 6.4f * power, 0.34f, "FFF0A6", 3.6f);
+            }
+            else if (queuedMove == 1)
+            {
+                // Прицельные столбы света (5 ХП)
+                Beam(player.position.x);
+                Beam(Mathf.Clamp(player.position.x + (player.position.x < center ? 3.2f : -3.2f), center - 6.8f, center + 6.8f));
+                if (secondPhase)
+                    Beam(Mathf.Clamp(player.position.x + (player.position.x < center ? 6.0f : -6.0f), center - 6.8f, center + 6.8f));
+            }
+            else
+            {
+                // Телепортация в противоположный край арены + залп света
+                float destX = boss.position.x < center ? (center + 5.8f) : (center - 5.8f);
+                boss.position = new Vector3(destX, floor + 0.1f, 0f);
+                Vector3 newOrigin = boss.position + Vector3.up * 1.9f;
+                Vector3 newAim = (target - newOrigin).normalized;
+                for (int i = -1; i <= 1; i++)
+                    Shoot(newOrigin, Quaternion.Euler(0, 0, i * 11f) * newAim * 6.8f * power, 0.34f, col, 3.5f);
+            }
+        }
+        else if (arch == 2) // БЫСТРЫЕ ДУЭЛЯНТЫ / АССАСИНЫ (1: Андрей, 5: Варфоломей, 11: Иуда)
+        {
+            if (queuedMove == 0)
+            {
+                // Серия из 2 (во 2-й фазе 3) быстрых рывков-выпадов
+                dashDirection = dir;
+                dashTimer = 0.34f;
+                dashComboLeft = secondPhase ? 2 : 1;
+            }
+            else if (queuedMove == 1)
+            {
+                // Резкий отскок назад + веер кинжалов
+                Vector3 backPos = boss.position;
+                backPos.x = Mathf.Clamp(backPos.x - dir * 3.6f, center - 6.8f, center + 6.8f);
+                boss.position = backPos;
+                Vector3 dOrigin = boss.position + Vector3.up * 1.6f;
+                Vector3 dAim = (target - dOrigin).normalized;
+                int count = secondPhase ? 5 : 4;
+                for (int i = 0; i < count; i++)
+                {
+                    float ang = Mathf.Lerp(-22f, 22f, count > 1 ? (float)i / (count - 1) : 0.5f);
+                    Shoot(dOrigin, Quaternion.Euler(0, 0, ang) * dAim * 7.4f * power, 0.26f, "F2D49B", 3.0f);
+                }
+            }
+            else
+            {
+                // Золотая стойка-контратака (если ударить — контратака-волна на 3 ХП!)
+                counterStanceTimer = secondPhase ? 1.05f : 0.85f;
+                DestroyCounterVisual();
+                Transform sh = Box("Counter Gold Stance", boss.position.x, boss.position.y + 3.9f, 0.65f, 0.65f, "FFE164", 72, boss);
+                sh.localPosition = new Vector3(0f, 4.1f, 0f);
+                sh.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                counterShieldVisual = sh.gameObject;
+                Notice("ЗОЛОТАЯ СТОЙКА — НЕ БЕЙ!");
+            }
+        }
+        else if (arch == 3) // ПРИЗЫВАТЕЛИ / ЧУМНЫЕ (3: Иоанн, 7: Фома, 9: Фаддей)
+        {
+            if (queuedMove == 0)
+            {
+                // Призыв 2 духов-миньонов (сбиваются копьём!)
+                int n = secondPhase ? 3 : 2;
+                for (int i = 0; i < n; i++)
+                {
+                    float ox = boss.position.x + (i - (n - 1) * 0.5f) * 2.2f;
+                    Shoot(new Vector3(ox, floor + 2.7f, 0f), aim * 2.6f, 0.54f, "9EF5D8", 5.5f, true, true, true);
+                }
+            }
+            else if (queuedMove == 1)
+            {
+                // Медленные самонаводящиеся сферы (можно сбить копьём!)
+                int n = secondPhase ? 3 : 2;
+                for (int i = 0; i < n; i++)
+                {
+                    float ang = (i - (n - 1) * 0.5f) * 24f;
+                    Shoot(origin, Quaternion.Euler(0, 0, ang) * aim * 3.0f, 0.48f, "C97EFF", 4.6f, true, true, false);
+                }
+            }
+            else
+            {
+                // Ядовитые лужи на части пола (заставляют использовать платформы и пого)
+                float px = Mathf.Clamp(player.position.x, center - 5.2f, center + 5.2f);
+                SpawnPoisonPool(px, 3.6f);
+                if (secondPhase)
+                    SpawnPoisonPool(Mathf.Clamp(px + (px < center ? 4.4f : -4.4f), center - 5.2f, center + 5.2f), 3.2f);
+            }
+        }
+        else // БОГ-АРХИТЕКТОР (12) — финал со всеми лучшими атаками
+        {
+            if (queuedMove == 0)
+            {
+                Beam(player.position.x);
+                Beam(center - 4.2f);
+                Beam(center + 4.2f);
+                if (secondPhase) Beam(center);
+            }
+            else if (queuedMove == 1)
+            {
+                jumpSlamStart = boss.position;
+                jumpSlamDuration = 0.55f;
+                jumpSlamTimer = jumpSlamDuration;
+            }
+            else if (queuedMove == 2)
+            {
+                for (int i = -2; i <= 2; i++)
+                    Shoot(origin, Quaternion.Euler(0, 0, i * 14f) * aim * 6.8f * power, 0.36f, "FFE39A", 3.5f);
+                if (secondPhase)
+                    Shoot(origin + Vector3.up, aim * 3.0f, 0.52f, "C8F8FF", 4.8f, true, true, true);
+            }
+            else
+            {
+                SpawnPoisonPool(Mathf.Clamp(player.position.x, center - 5f, center + 5f), 3.8f);
+                Shoot(new Vector3(boss.position.x, floor + 0.36f, 0), Vector3.left * 8.2f, 0.72f, "FFE39A", 3f);
+                Shoot(new Vector3(boss.position.x, floor + 0.36f, 0), Vector3.right * 8.2f, 0.72f, "FFE39A", 3f);
+            }
+        }
     }
 
     void UpdateProjectiles(float dt)
     {
         Vector3 target = player.position + Vector3.up;
+        bool playerSwinging = game != null && (game.AttackTimer > 0f && spear != null && spear.localPosition.x > 0.45f);
+        bool playerVertical = BogdanHollowCombat.Instance != null && BogdanHollowCombat.Instance.SlashTimer > 0f;
+        float facing = body != null ? Mathf.Sign(body.localScale.x) : 1f;
+        Vector3 strikeCenter = player.position + new Vector3(playerVertical ? 0f : facing * 1.45f, playerVertical ? (BogdanHollowCombat.Instance.SlashMode == 1 ? -0.3f : 2.3f) : 1.05f, 0f);
 
         for (int i = bullets.Count - 1; i >= 0; i--)
         {
@@ -913,7 +1219,27 @@ public class BogdanApocalypse : MonoBehaviour
                     p.root.GetComponent<SpriteRenderer>().color = C("FFE7A2");
 
                     if (Mathf.Abs(target.x - p.root.position.x) < 0.75f)
-                        DamagePlayer();
+                        DamagePlayer(BogdanBossScaling.AttackTier.Beam);
+                }
+            }
+            else if (p.isPoisonPool)
+            {
+                p.delay -= dt;
+                SpriteRenderer psr = p.root.GetComponent<SpriteRenderer>();
+                if (p.delay > 0f)
+                {
+                    if (psr != null)
+                        psr.color = new Color(0.32f, 0.90f, 0.38f, 0.25f + 0.30f * Mathf.Abs(Mathf.Sin(Time.time * 16f)));
+                }
+                else
+                {
+                    if (psr != null)
+                        psr.color = new Color(0.28f, 0.92f, 0.34f, Mathf.Clamp01(p.life / 0.5f) * 0.88f);
+                    if (Mathf.Abs(player.position.x - p.root.position.x) < p.poolHalfW &&
+                        player.position.y < floor + 0.65f)
+                    {
+                        DamagePlayer(BogdanBossScaling.AttackTier.Direct);
+                    }
                 }
             }
             else
@@ -921,19 +1247,40 @@ public class BogdanApocalypse : MonoBehaviour
                 if (p.homing)
                 {
                     Vector3 direction = (target - p.root.position).normalized;
-                    p.velocity = Vector3.Lerp(p.velocity, direction * 3.3f, dt * 2);
+                    float spd = p.isMinion ? 3.2f : 3.5f;
+                    p.velocity = Vector3.Lerp(p.velocity, direction * spd, dt * 2.4f);
                 }
 
                 p.root.position += p.velocity * dt;
-                p.root.Rotate(0, 0, 240 * dt);
+                p.root.Rotate(0, 0, (p.isMinion ? 120f : 240f) * dt);
 
-                float dx = Mathf.Abs(target.x - p.root.position.x);
-                float dy = Mathf.Abs(target.y - p.root.position.y);
-
-                if (dx < p.radius + 0.32f && dy < p.radius + 0.78f)
+                // Сбивание духов-миньонов и самонаводящихся сфер ударом копья!
+                if (p.destructible && (playerSwinging || playerVertical))
                 {
-                    DamagePlayer();
-                    p.life = 0;
+                    if (Mathf.Abs(p.root.position.x - strikeCenter.x) < p.radius + 1.25f &&
+                        Mathf.Abs(p.root.position.y - strikeCenter.y) < p.radius + 1.05f)
+                    {
+                        if (BogdanHollowCombat.Instance != null)
+                            BogdanHollowCombat.Instance.AddSoul(6f);
+                        if (fx != null && punch != null)
+                            fx.PlayOneShot(punch, 0.35f);
+                        p.life = 0f;
+                    }
+                }
+
+                if (p.life > 0f)
+                {
+                    float dx = Mathf.Abs(target.x - p.root.position.x);
+                    float dy = Mathf.Abs(target.y - p.root.position.y);
+
+                    if (dx < p.radius + 0.32f && dy < p.radius + 0.78f)
+                    {
+                        BogdanBossScaling.AttackTier tier = p.isMinion
+                            ? BogdanBossScaling.AttackTier.Light
+                            : (p.homing ? BogdanBossScaling.AttackTier.Heavy : BogdanBossScaling.AttackTier.Direct);
+                        DamagePlayer(tier);
+                        p.life = 0;
+                    }
                 }
             }
 
@@ -948,7 +1295,7 @@ public class BogdanApocalypse : MonoBehaviour
         }
     }
 
-    void DamagePlayer()
+    void DamagePlayer(BogdanBossScaling.AttackTier tier = BogdanBossScaling.AttackTier.Direct)
     {
         if (invulnerability > 0 || state != 3)
             return;
@@ -959,16 +1306,16 @@ public class BogdanApocalypse : MonoBehaviour
             return;
         }
 
-        int dmg = Mathf.Clamp(activeScale.bossDamage, 1, BogdanBossScaling.MaxBossDamage);
+        int dmg = BogdanBossScaling.GetAttackDamage(tier, activeScale);
         playerHP -= dmg;
-        invulnerability = 1.05f;
-        hurtTimer = 0.24f;
+        invulnerability = tier == BogdanBossScaling.AttackTier.Beam ? 1.25f : 1.05f;
+        hurtTimer = tier == BogdanBossScaling.AttackTier.Beam ? 0.38f : 0.24f;
 
         if (fx != null && punch != null)
-            fx.PlayOneShot(punch, 0.95f);
+            fx.PlayOneShot(punch, tier == BogdanBossScaling.AttackTier.Beam ? 1.0f : 0.9f);
 
         if (BogdanHollowCombat.Instance != null)
-            BogdanHollowCombat.Instance.PublicStartShake(0.13f, 0.15f);
+            BogdanHollowCombat.Instance.PublicStartShake(tier == BogdanBossScaling.AttackTier.Beam ? 0.24f : 0.13f, 0.18f);
 
         if (playerHP <= 0)
         {
@@ -1066,24 +1413,70 @@ public class BogdanApocalypse : MonoBehaviour
         float pTop = player.position.y + 1.85f;
         bool isFloating = bossID == 2 || bossID == 9 || bossID == 10;
 
-        if (dashTimer > 0)
+        if (counterStanceTimer > 0f)
+        {
+            counterStanceTimer -= dt;
+            if (counterShieldVisual != null)
+                counterShieldVisual.transform.Rotate(0f, 0f, 140f * dt);
+            if (counterStanceTimer <= 0f)
+                DestroyCounterVisual();
+        }
+
+        if (jumpSlamTimer > 0f)
+        {
+            jumpSlamTimer -= dt;
+            float u = Mathf.Clamp01(1f - jumpSlamTimer / Mathf.Max(0.1f, jumpSlamDuration));
+            b.x = Mathf.Lerp(jumpSlamStart.x, jumpSlamTarget.x, u);
+            b.y = floor + 0.1f + Mathf.Sin(u * Mathf.PI) * 5.6f;
+
+            if (jumpSlamTimer <= 0f)
+            {
+                b = new Vector3(jumpSlamTarget.x, floor + 0.1f, 0f);
+                if (fx != null && punch != null) fx.PlayOneShot(punch, 0.95f);
+                if (BogdanHollowCombat.Instance != null) BogdanHollowCombat.Instance.PublicStartShake(0.22f, 0.18f);
+
+                // Ударная зона приземления (Heavy = 3 ХП)
+                if (Mathf.Abs(player.position.x - b.x) < 2.3f && player.position.y < floor + 1.5f)
+                    DamagePlayer(BogdanBossScaling.AttackTier.Heavy);
+
+                // Падающие камни + ударные волны
+                int rocks = secondPhase ? 6 : 4;
+                for (int r = 0; r < rocks; r++)
+                    Shoot(new Vector3(center + Random.Range(-6.6f, 6.6f), floor + 8.5f + r * 0.45f, 0f), Vector3.down * 6.4f, 0.52f, "A9947A", 2.6f);
+                Shoot(new Vector3(b.x, floor + 0.35f, 0f), Vector3.left * 7.5f, 0.65f, colors[bossID], 2.5f);
+                Shoot(new Vector3(b.x, floor + 0.35f, 0f), Vector3.right * 7.5f, 0.65f, colors[bossID], 2.5f);
+            }
+        }
+        else if (dashTimer > 0)
         {
             dashTimer -= dt;
-            b.x += dashDirection * 13f * dt;
+            float dashSpd = GetBossArchetype(bossID) == 2 ? 16.5f : 13.5f;
+            b.x += dashDirection * dashSpd * dt;
+            b.y = floor + 0.1f;
+
+            if (dashTimer <= 0f && dashComboLeft > 0)
+            {
+                dashComboLeft--;
+                float nextDir = Mathf.Sign(player.position.x - b.x);
+                if (nextDir == 0f) nextDir = 1f;
+                dashDirection = nextDir;
+                queuedMove = 0;
+                warningTimer = BogdanBossScaling.ScaleTelegraph(0.45f, activeScale);
+                SpawnTelegraphLine(b + Vector3.up * 1.15f, b + new Vector3(nextDir * 7.8f, 1.15f, 0f), 0.28f, new Color(1f, 0.18f, 0.30f, 0.78f));
+            }
         }
         else
         {
             float moveSpeed = secondPhase ? 2.7f : 1.55f;
-            if (Mathf.Abs(dx) > 2.3f && warningTimer <= 0)
+            if (Mathf.Abs(dx) > 2.3f && warningTimer <= 0 && counterStanceTimer <= 0f)
                 b.x += Mathf.Sign(dx) * moveSpeed * dt;
+
+            b.y = floor + 0.1f + Mathf.Sin(phase * 2) * 0.09f;
+            if (isFloating)
+                b.y += 0.16f + Mathf.Sin(phase * 1.5f) * 0.1f;
         }
 
         b.x = Mathf.Clamp(b.x, center - 6.8f, center + 6.8f);
-        b.y = floor + 0.1f + Mathf.Sin(phase * 2) * 0.09f;
-
-        if (isFloating)
-            b.y += 0.16f + Mathf.Sin(phase * 1.5f) * 0.1f;
-
         boss.position = b;
 
         // Честный хитбокс: на нижних платформах (>= 1.4) босс не задевает игрока снизу
@@ -1092,29 +1485,36 @@ public class BogdanApocalypse : MonoBehaviour
         if (dashTimer > 0)
         {
             if (Mathf.Abs(dx) < 0.95f * bossScale && pBottom < contactTop && pTop > b.y + 0.1f)
-                DamagePlayer();
+                DamagePlayer(GetBossArchetype(bossID) == 0 ? BogdanBossScaling.AttackTier.Heavy : BogdanBossScaling.AttackTier.Direct);
         }
-        else if (Mathf.Abs(dx) < 0.72f * bossScale && pBottom < contactTop && pTop > b.y + 0.1f)
+        else if (jumpSlamTimer <= 0f && Mathf.Abs(dx) < 0.72f * bossScale && pBottom < contactTop && pTop > b.y + 0.1f)
         {
-            DamagePlayer();
+            DamagePlayer(BogdanBossScaling.AttackTier.Light);
         }
 
         if (state != 3)
             return;
 
-        if (attackTimer <= 0 && warningTimer <= 0)
+        if (attackTimer <= 0 && warningTimer <= 0 && jumpSlamTimer <= 0f && dashTimer <= 0f && counterStanceTimer <= 0f)
         {
-            float baseWarn = secondPhase ? 0.45f : 0.58f;
-            warningTimer = BogdanBossScaling.ScaleTelegraph(baseWarn, activeScale);
-            attackDelay = warningTimer;
-            attackTimer = (secondPhase ? 1.45f : 2.15f) * activeScale.cooldownMult;
+            PrepareNextAttackTelegraph();
         }
 
         if (warningTimer > 0)
         {
             warningTimer -= dt;
             if (warningTimer <= 0)
-                Attack();
+            {
+                if (dashComboLeft > 0 && GetBossArchetype(bossID) == 2 && queuedMove == 0)
+                {
+                    ClearTelegraphs();
+                    dashTimer = 0.32f;
+                }
+                else
+                {
+                    Attack();
+                }
+            }
         }
 
         float attack = game.AttackTimer;
@@ -1134,26 +1534,34 @@ public class BogdanApocalypse : MonoBehaviour
             height > -1.5f && height < 3.2f)
         {
             hit = true;
-            int baseDmg = CountDefeated() >= 12 ? 2 : 1;
-            int damage = BogdanShop.Instance != null ? BogdanShop.Instance.ComputeSpearDamage(baseDmg) : baseDmg;
-            hp -= damage;
-            flashTimer = 0.105f;
-            fx.PlayOneShot(punch, 0.9f);
-
-            if (BogdanShop.Instance != null)
-                BogdanShop.Instance.OnSpearHitEnemyOrBoss();
-
-            if (hp <= maxHP / 2 && !secondPhase)
+            if (counterStanceTimer > 0f)
             {
-                secondPhase = true;
-                Notice("ВТОРАЯ ФАЗА");
-                fx.PlayOneShot(victory, 0.45f);
+                TriggerCounterRetaliation();
             }
-
-            if (hp <= 0)
+            else
             {
-                WinBoss();
-                return;
+                int baseDmg = CountDefeated() >= 12 ? 2 : 1;
+                int rawDmg = BogdanShop.Instance != null ? BogdanShop.Instance.ComputeSpearDamage(baseDmg) : baseDmg;
+                int damage = BogdanBossScaling.ClampPlayerHitOnBoss(rawDmg, maxHP);
+                hp -= damage;
+                flashTimer = 0.105f;
+                fx.PlayOneShot(punch, 0.9f);
+
+                if (BogdanShop.Instance != null)
+                    BogdanShop.Instance.OnSpearHitEnemyOrBoss();
+
+                if (hp <= maxHP / 2 && !secondPhase)
+                {
+                    secondPhase = true;
+                    Notice("ВТОРАЯ ФАЗА");
+                    fx.PlayOneShot(victory, 0.45f);
+                }
+
+                if (hp <= 0)
+                {
+                    WinBoss();
+                    return;
+                }
             }
         }
 
@@ -1164,6 +1572,8 @@ public class BogdanApocalypse : MonoBehaviour
 
             if (flashTimer > 0)
                 bossParts[i].color = Color.white;
+            else if (counterStanceTimer > 0f)
+                bossParts[i].color = Color.Lerp(originalColors[i], new Color(1f, 0.88f, 0.25f), 0.72f);
             else if (warningTimer > 0)
                 bossParts[i].color = Color.Lerp(originalColors[i], Color.red, 0.55f);
             else
@@ -1181,6 +1591,11 @@ public class BogdanApocalypse : MonoBehaviour
                 Destroy(p.root.gameObject);
         }
         bullets.Clear();
+        ClearTelegraphs();
+        DestroyCounterVisual();
+        jumpSlamTimer = 0f;
+        dashComboLeft = 0;
+        counterStanceTimer = 0f;
     }
 
     void WinBoss()
