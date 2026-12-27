@@ -791,10 +791,10 @@ public class BogdanApocalypse : MonoBehaviour
     {
         Projectile p = new Projectile
         {
-            root = Box("Judgement", x, floor + 4, 0.12f, 8, "FFE6A277", 62, null),
+            root = Box("Judgement", x, floor + 4, 0.14f, 8, "FFE6A277", 62, null),
             velocity = Vector3.zero,
-            life = 1.15f,
-            delay = 0.72f,
+            life = 1.25f,
+            delay = 0.78f,
             beam = true,
             radius = 0.47f
         };
@@ -913,7 +913,7 @@ public class BogdanApocalypse : MonoBehaviour
                     p.root.GetComponent<SpriteRenderer>().color = C("FFE7A2");
 
                     if (Mathf.Abs(target.x - p.root.position.x) < 0.75f)
-                        DamagePlayer();
+                        DamagePlayer(BogdanBossScaling.AttackTier.Beam);
                 }
             }
             else
@@ -932,7 +932,7 @@ public class BogdanApocalypse : MonoBehaviour
 
                 if (dx < p.radius + 0.32f && dy < p.radius + 0.78f)
                 {
-                    DamagePlayer();
+                    DamagePlayer(p.homing ? BogdanBossScaling.AttackTier.Heavy : BogdanBossScaling.AttackTier.Direct);
                     p.life = 0;
                 }
             }
@@ -948,7 +948,7 @@ public class BogdanApocalypse : MonoBehaviour
         }
     }
 
-    void DamagePlayer()
+    void DamagePlayer(BogdanBossScaling.AttackTier tier = BogdanBossScaling.AttackTier.Direct)
     {
         if (invulnerability > 0 || state != 3)
             return;
@@ -959,16 +959,16 @@ public class BogdanApocalypse : MonoBehaviour
             return;
         }
 
-        int dmg = Mathf.Clamp(activeScale.bossDamage, 1, BogdanBossScaling.MaxBossDamage);
+        int dmg = BogdanBossScaling.GetAttackDamage(tier, activeScale);
         playerHP -= dmg;
-        invulnerability = 1.05f;
-        hurtTimer = 0.24f;
+        invulnerability = tier == BogdanBossScaling.AttackTier.Beam ? 1.25f : 1.05f;
+        hurtTimer = tier == BogdanBossScaling.AttackTier.Beam ? 0.38f : 0.24f;
 
         if (fx != null && punch != null)
-            fx.PlayOneShot(punch, 0.95f);
+            fx.PlayOneShot(punch, tier == BogdanBossScaling.AttackTier.Beam ? 1.0f : 0.9f);
 
         if (BogdanHollowCombat.Instance != null)
-            BogdanHollowCombat.Instance.PublicStartShake(0.13f, 0.15f);
+            BogdanHollowCombat.Instance.PublicStartShake(tier == BogdanBossScaling.AttackTier.Beam ? 0.24f : 0.13f, 0.18f);
 
         if (playerHP <= 0)
         {
@@ -1092,11 +1092,11 @@ public class BogdanApocalypse : MonoBehaviour
         if (dashTimer > 0)
         {
             if (Mathf.Abs(dx) < 0.95f * bossScale && pBottom < contactTop && pTop > b.y + 0.1f)
-                DamagePlayer();
+                DamagePlayer(BogdanBossScaling.AttackTier.Heavy);
         }
         else if (Mathf.Abs(dx) < 0.72f * bossScale && pBottom < contactTop && pTop > b.y + 0.1f)
         {
-            DamagePlayer();
+            DamagePlayer(BogdanBossScaling.AttackTier.Light);
         }
 
         if (state != 3)
@@ -1135,7 +1135,8 @@ public class BogdanApocalypse : MonoBehaviour
         {
             hit = true;
             int baseDmg = CountDefeated() >= 12 ? 2 : 1;
-            int damage = BogdanShop.Instance != null ? BogdanShop.Instance.ComputeSpearDamage(baseDmg) : baseDmg;
+            int rawDmg = BogdanShop.Instance != null ? BogdanShop.Instance.ComputeSpearDamage(baseDmg) : baseDmg;
+            int damage = BogdanBossScaling.ClampPlayerHitOnBoss(rawDmg, maxHP);
             hp -= damage;
             flashTimer = 0.105f;
             fx.PlayOneShot(punch, 0.9f);

@@ -881,8 +881,9 @@ public class BogdanGifts : MonoBehaviour
         if (apocalypse == null || State() != 3)
             return;
 
-        int hp = apocalypse.BossHP - damage;
         int max = apocalypse.BossMaxHP;
+        int clamped = BogdanBossScaling.ClampPlayerHitOnBoss(damage, max);
+        int hp = apocalypse.BossHP - clamped;
 
         apocalypse.BossHP = hp;
         apocalypse.FlashTimer = 0.11f;

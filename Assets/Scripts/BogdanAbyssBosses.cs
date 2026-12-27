@@ -1062,7 +1062,7 @@ public class BogdanAbyssBosses : MonoBehaviour
 
             if (Mathf.Abs(pos.x - pCenter.x) < 0.68f && Mathf.Abs(pos.y - pCenter.y) < 0.76f)
             {
-                HurtPlayerInAbyss(pos);
+                HurtPlayerInAbyss(pos, BogdanBossScaling.AttackTier.Direct);
                 t.life = 0f;
             }
 
@@ -1178,13 +1178,13 @@ public class BogdanAbyssBosses : MonoBehaviour
                 if (g.geyserSR != null)
                     g.geyserSR.color = new Color(1f, 1f, 1f, fade);
 
-                // Честный 2D-хитбокс (только X и Y) по центральному столбу гейзера
+                // Честный 2D-хитбокс (только X и Y) по центральному столбу гейзера (урон как у луча: 5 ХП)
                 if (fade > 0.35f &&
                     Mathf.Abs(pCenter.x - g.x) < 0.76f &&
                     pCenter.y >= AbyssY &&
                     pCenter.y <= AbyssY + 7.5f * rise)
                 {
-                    HurtPlayerInAbyss(new Vector3(g.x, pCenter.y, 0f));
+                    HurtPlayerInAbyss(new Vector3(g.x, pCenter.y, 0f), BogdanBossScaling.AttackTier.Beam);
                 }
 
                 if (g.activeTimer <= 0f)
@@ -1251,7 +1251,8 @@ public class BogdanAbyssBosses : MonoBehaviour
         if (activeBoss == ActiveBoss.None || bossHP <= 0)
             return;
 
-        bossHP -= Mathf.Max(1, damage);
+        int clamped = BogdanBossScaling.ClampPlayerHitOnBoss(damage, bossMaxHP);
+        bossHP -= clamped;
         bossFlashTimer = 0.12f;
 
         if (bossRoot != null)
@@ -1343,11 +1344,26 @@ public class BogdanAbyssBosses : MonoBehaviour
         if (Mathf.Abs(pCenter.x - bCenter.x) < halfW + 0.38f &&
             Mathf.Abs(pCenter.y - bCenter.y) < halfH + 0.68f)
         {
-            HurtPlayerInAbyss(bCenter);
+            BogdanBossScaling.AttackTier tier = BogdanBossScaling.AttackTier.Light;
+            if (activeBoss == ActiveBoss.Megalodon)
+            {
+                if (currentAttack == 1 && attackStage == 2)
+                    tier = BogdanBossScaling.AttackTier.Heavy; // Бросок снизу с укусом: 3 ХП
+                else if ((currentAttack == 0 || currentAttack == 2) && attackStage == 2)
+                    tier = BogdanBossScaling.AttackTier.Direct; // Таран / проход: 2 ХП
+            }
+            else if (activeBoss == ActiveBoss.Poseidon)
+            {
+                if (currentAttack == 3 && attackStage == 2)
+                    tier = BogdanBossScaling.AttackTier.Heavy; // Рывок-водоворот: 3 ХП
+                else if (currentAttack == 0 && attackStage == 2)
+                    tier = BogdanBossScaling.AttackTier.Direct; // Выпад трезубцем: 2 ХП
+            }
+            HurtPlayerInAbyss(bCenter, tier);
         }
     }
 
-    void HurtPlayerInAbyss(Vector3 hazardPos)
+    void HurtPlayerInAbyss(Vector3 hazardPos, BogdanBossScaling.AttackTier tier = BogdanBossScaling.AttackTier.Direct)
     {
         if (expansion == null || abyssInvulnerable > 0f)
             return;
@@ -1363,16 +1379,16 @@ public class BogdanAbyssBosses : MonoBehaviour
             return;
         }
 
-        abyssInvulnerable = 0.92f;
-        abyssHurtFlash = 0.36f;
-        int dmg = Mathf.Clamp(activeScale.bossDamage, 1, BogdanBossScaling.MaxBossDamage);
+        abyssInvulnerable = tier == BogdanBossScaling.AttackTier.Beam ? 1.15f : 0.92f;
+        abyssHurtFlash = tier == BogdanBossScaling.AttackTier.Beam ? 0.52f : 0.36f;
+        int dmg = BogdanBossScaling.GetAttackDamage(tier, activeScale);
         expansion.HP -= dmg;
 
         if (fxSource != null && hurtClip != null)
             fxSource.PlayOneShot(hurtClip, 0.85f);
 
         if (hollow != null)
-            hollow.PublicStartShake(0.14f, 0.16f);
+            hollow.PublicStartShake(tier == BogdanBossScaling.AttackTier.Beam ? 0.24f : 0.14f, 0.18f);
 
         if (expansion.HP <= 0)
         {

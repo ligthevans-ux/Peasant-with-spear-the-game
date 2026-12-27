@@ -122,7 +122,7 @@ public class BogdanForge : MonoBehaviour
     readonly BranchDef[] branches =
     {
         new BranchDef { iconFile = "icon_edge",     name = "Заточка острия", perLevelDesc = "+12% к базовому урону копьём за ур." },
-        new BranchDef { iconFile = "icon_temper",   name = "Закалка тела",   perLevelDesc = "+1 макс. ХП и +10% к силе лечения за ур." },
+        new BranchDef { iconFile = "icon_temper",   name = "Закалка тела",   perLevelDesc = "+2 макс. ХП и +10% к силе лечения за ур." },
         new BranchDef { iconFile = "icon_step",     name = "Лёгкий шаг",     perLevelDesc = "+5% скорости и -7% КД рывка за ур." },
         new BranchDef { iconFile = "icon_soulvein", name = "Жила Души",      perLevelDesc = "+15% набора Души и +10% урона даров за ур." }
     };
@@ -135,7 +135,7 @@ public class BogdanForge : MonoBehaviour
 
     // --- ПУБЛИЧНЫЕ МОДИФИКАТОРЫ ДЛЯ ВСЕХ СИСТЕМ ---
     public float SpearDamageMult => 1f + 0.12f * levels[0];
-    public int BonusMaxHP => levels[1];
+    public int BonusMaxHP => levels[1] * 2;
     public float HealPowerMult => 1f + 0.10f * levels[1];
     public float MoveSpeedMult => 1f + 0.05f * levels[2];
     public float DashCooldownMult => Mathf.Pow(0.93f, levels[2]);
@@ -497,11 +497,11 @@ public class BogdanForge : MonoBehaviour
         levels[idx]++;
         RecomputeSharedModifiers();
 
-        // Закалка тела: сразу долечивает +1 ХП (и поднимает к новому макс. ХП)
+        // Закалка тела: сразу долечивает +2 ХП (и поднимает к новому макс. ХП)
         if (idx == 1)
         {
-            int maxHP = hollow != null ? hollow.GetMaxPlayerHP() : (5 + BogdanHollowCombat.BonusMaxHP);
-            expansion.HP = Mathf.Min(maxHP, expansion.HP + 1);
+            int maxHP = hollow != null ? hollow.GetMaxPlayerHP() : (BogdanBossScaling.BasePlayerMaxHP + BogdanHollowCombat.BonusMaxHP);
+            expansion.HP = Mathf.Min(maxHP, expansion.HP + 2);
         }
 
         SaveForgeState();

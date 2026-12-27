@@ -473,29 +473,58 @@ public class BogdanCutscenes : MonoBehaviour
         return PlayInGameCutscene("boss_god", beats, onFinished, true);
     }
 
+    public bool TryPlayShopIntroCutscene(Vector3 merchantPos, Action onFinished)
+    {
+        Transform player = OstrieGenerator.Instance != null ? OstrieGenerator.Instance.Player : null;
+        var beats = new List<CutsceneBeat>
+        {
+            new CutsceneBeat
+            {
+                speaker = "БАРЫГА РОМЧИК",
+                portraitKey = "roman",
+                text = "О, какие люди! Не сдох на боссе — уже уважуха. Залетай, у Ромчика лучший стаф между мирами... Только копьём у прилавка не маши — я предупредил.",
+                bannerTitle = "ЛАВКА МЕЖДУ МИРАМИ",
+                focusPos = merchantPos + Vector3.up * 1.45f,
+                zoomSize = 4.25f
+            },
+            new CutsceneBeat
+            {
+                speaker = "БОГДАН",
+                portraitKey = "bogdan",
+                text = "Показывай, что есть. Мне нужно чем Апостолов приложить, и без твоей подкрутки.",
+                focusTarget = player,
+                focusPos = player != null ? player.position + Vector3.up * 1.3f : merchantPos,
+                zoomSize = 4.35f
+            }
+        };
+
+        return PlayInGameCutscene("shop_intro", beats, onFinished, true);
+    }
+
     public bool PlayRomanDuelCutscene(Vector3 romanPos, Action onSwapToBattle, Action onFinished)
     {
         var beats = new List<CutsceneBeat>
         {
             new CutsceneBeat
             {
-                speaker = "БАРЫГА РОМАН КРИВАЯ ЛАПКА",
+                speaker = "БАРЫГА РОМЧИК",
                 portraitKey = "roman",
-                text = "Ах ты жмот, бесплатно захотел?! По прилавку моему палкой машешь?! Ща я тебя проучу!",
-                bannerTitle = "СЕКРЕТНАЯ ДУЭЛЬ",
+                text = "Ах ты жмот, бесплатно захотел?! По прилавку моему палкой машешь?! Зря ты это, усатый — щас узнаешь, кто тут настоящий босс!",
+                bannerTitle = "СЕКРЕТНЫЙ БОСС: БАРЫГА РОМЧИК",
                 focusPos = romanPos + Vector3.up * 1.5f,
                 zoomSize = 4.15f,
-                minHoldAfterType = 1.6f,
+                minHoldAfterType = 1.7f,
                 onBeatStart = () =>
                 {
                     if (onSwapToBattle != null) onSwapToBattle();
                     if (BogdanHollowCombat.Instance != null)
-                        BogdanHollowCombat.Instance.PublicStartShake(0.14f, 0.22f);
+                        BogdanHollowCombat.Instance.PublicStartShake(0.18f, 0.28f);
                 }
             }
         };
 
-        return PlayInGameCutscene("secret_roman_duel", beats, onFinished, true);
+        // oncePerRun = false: если игрок проиграл и пришёл на реванш, сцена снова сработает!
+        return PlayInGameCutscene("secret_roman_duel", beats, onFinished, false);
     }
 
     // ---------------------------------------------------------
