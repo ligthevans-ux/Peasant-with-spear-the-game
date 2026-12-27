@@ -155,7 +155,9 @@ public class BogdanForge : MonoBehaviour
         float forgeDash = Instance != null ? Instance.DashCooldownMult : 1f;
         BogdanHollowCombat.DashCooldownMult = shopDash * forgeDash;
 
-        BogdanHollowCombat.SoulGainMult = Instance != null ? Instance.SoulGainMult : 1f;
+        float forgeSoul = Instance != null ? Instance.SoulGainMult : 1f;
+        float shopSoul = BogdanShop.Instance != null ? BogdanShop.Instance.SoulGainMult : 1f;
+        BogdanHollowCombat.SoulGainMult = forgeSoul * shopSoul;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -694,7 +696,7 @@ public class BogdanForge : MonoBehaviour
         int state = apocalypse != null ? apocalypse.State : 2;
         bool inSwamp = BogdanStoryAndZones.Instance != null && BogdanStoryAndZones.Instance.CustomZone == 20;
 
-        if (!inSwamp || state != 2 || (save != null && save.Inside) || BogdanStoryAndZones.IsInDialogue || BogdanCutscenes.IsPlaying)
+        if (!inSwamp || state != 2 || (save != null && save.Inside) || BogdanStoryAndZones.IsInDialogue || BogdanCutscenes.IsPlaying || BogdanAbyssBosses.IsCodePanelOpen)
         {
             if (menuOpen || forgingCutscene)
             {
@@ -949,7 +951,7 @@ public class BogdanForge : MonoBehaviour
 
         int state = apocalypse != null ? apocalypse.State : 2;
         bool inSwamp = BogdanStoryAndZones.Instance != null && BogdanStoryAndZones.Instance.CustomZone == 20;
-        if (!inSwamp || state != 2 || (save != null && save.Inside) || BogdanStoryAndZones.IsInDialogue || BogdanCutscenes.IsPlaying)
+        if (!inSwamp || state != 2 || (save != null && save.Inside) || BogdanStoryAndZones.IsInDialogue || BogdanCutscenes.IsPlaying || BogdanAbyssBosses.IsCodePanelOpen)
             return;
 
         int oldDepth = GUI.depth;

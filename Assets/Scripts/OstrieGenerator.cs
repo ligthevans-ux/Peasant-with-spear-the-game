@@ -106,6 +106,9 @@ public class OstrieGenerator : MonoBehaviour
 
     float minWorldX = -8f;
     float maxWorldX = 44f;
+    float roomFloorY = 0f;
+    float roomCeilingY = 14.5f;
+    bool roomBoundsActive;
 
     string message = "";
     GUIStyle guiStyle;
@@ -138,6 +141,9 @@ public class OstrieGenerator : MonoBehaviour
     public float SwimStrokeTimer => swimStrokeTimer;
     public float MinWorldX { get => minWorldX; set => minWorldX = value; }
     public float MaxWorldX { get => maxWorldX; set => maxWorldX = value; }
+    public float RoomFloorY { get => roomFloorY; set => roomFloorY = value; }
+    public float RoomCeilingY { get => roomCeilingY; set => roomCeilingY = value; }
+    public bool RoomBoundsActive { get => roomBoundsActive; set => roomBoundsActive = value; }
     public void PublicShowMessage(string text, float duration) => ShowMessage(text, duration);
 
     public bool DamageKnight(int damage)
@@ -1024,7 +1030,7 @@ void AnimateBogdan(float dt, float thrust)
         float dt = Time.deltaTime;
         justJumpedFromGround = false;
 
-        if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanCutscenes.IsPlaying)
+        if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanCutscenes.IsPlaying || BogdanAbyssBosses.IsCodePanelOpen)
         {
             velocityX = 0f;
             attackTimer = Mathf.Max(0f, attackTimer - dt);
@@ -1135,7 +1141,8 @@ void AnimateBogdan(float dt, float thrust)
 
             if (jumpBuffer > 0 && coyote > 0)
             {
-                velocityY = jumpPower;
+                float jumpMult = BogdanShop.Instance != null ? BogdanShop.Instance.JumpPowerMult : 1f;
+                velocityY = jumpPower * jumpMult;
                 grounded = false;
                 coyote = 0;
                 jumpBuffer = 0;
@@ -1183,6 +1190,25 @@ void AnimateBogdan(float dt, float thrust)
             }
         }
 
+        // Изоляция этажей лабиринта: потолок и страховка по полу (safety clamp),
+        // чтобы нельзя было упасть на нижний этаж или выпрыгнуть в чужую комнату сверху!
+        bool inBossArena = BogdanApocalypse.Instance != null && BogdanApocalypse.Instance.State == 3;
+        bool inSaveRoom = BogdanSaveRoom.Instance != null && BogdanSaveRoom.Instance.Inside;
+        if (roomBoundsActive && !inBossArena && !inSaveRoom)
+        {
+            if (pos.y + 2.25f > roomCeilingY)
+            {
+                pos.y = roomCeilingY - 2.25f;
+                if (velocityY > 0f) velocityY = 0f;
+            }
+            if (pos.y < roomFloorY - 2.0f)
+            {
+                pos.y = roomFloorY + 0.12f;
+                velocityY = 0f;
+                grounded = true;
+            }
+        }
+
         player.position = pos;
 
         // Проверяем выход через верхнюю границу воды — даём лёгкий буст выныривания
@@ -1198,7 +1224,7 @@ void AnimateBogdan(float dt, float thrust)
         }
         wasUnderwater = nowUnderwater;
 
-        if (pos.y < -5)
+        if (!roomBoundsActive && pos.y < -5)
         {
             Respawn();
             ShowMessage("Прыгнул туда, куда не видел.", 2);
@@ -1405,9 +1431,22 @@ void AnimateBogdan(float dt, float thrust)
         if (player == null || cam == null)
             return;
 
+        float desiredY = Mathf.Max(3f, player.position.y + 1.5f);
+        bool inBossArena = BogdanApocalypse.Instance != null && BogdanApocalypse.Instance.State == 3;
+        bool inSaveRoom = BogdanSaveRoom.Instance != null && BogdanSaveRoom.Instance.Inside;
+
+        // Зажимаем камеру по вертикали в границах текущей комнаты, чтобы соседние этажи не попадали в кадр
+        if (roomBoundsActive && !inBossArena && !inSaveRoom)
+        {
+            float halfH = cam.orthographicSize;
+            float minCamY = roomFloorY + halfH - 1.55f;
+            float maxCamY = Mathf.Max(minCamY, roomCeilingY - halfH + 0.35f);
+            desiredY = Mathf.Clamp(player.position.y + 1.5f, minCamY, maxCamY);
+        }
+
         Vector3 target = new Vector3(
             player.position.x + facing * 1.3f,
-            Mathf.Max(3f, player.position.y + 1.5f),
+            desiredY,
             -10);
 
         cam.transform.position = Vector3.Lerp(

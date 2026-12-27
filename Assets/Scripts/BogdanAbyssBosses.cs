@@ -2,14 +2,19 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
 /// <summary>
-/// Боссы локации «Затопленная Пучина»: Мегалодон и Посейдон.
-/// Загружает спрайты через Resources.Load("DeadCellsArt/...") — тем же механизмом, что и остальные модули.
+/// Боссы локации «Затопленная Пучина»: Мегалодон, Посейдон и секретный босс «Мегалодон Дон-Дон».
+/// Также управляет Табличкой древней легенды Дон-Дона и окном ввода секретного кода.
 /// </summary>
 [DefaultExecutionOrder(1460)]
 public class BogdanAbyssBosses : MonoBehaviour
 {
     public static BogdanAbyssBosses Instance { get; private set; }
+    public static bool IsCodePanelOpen => Instance != null && Instance.codePanelOpen;
 
     public const float AbyssY = 520f;
     public const float AbyssWaterTopY = 532.5f;
@@ -17,6 +22,7 @@ public class BogdanAbyssBosses : MonoBehaviour
     public const float MegalodonMaxX = 46f;
     public const float PoseidonMinX = 56f;
     public const float PoseidonMaxX = 86f;
+    public const float TabletX = 16.5f;
 
     OstrieGenerator game;
     BogdanExpansion expansion;
@@ -32,22 +38,41 @@ public class BogdanAbyssBosses : MonoBehaviour
 
     Sprite pixel;
     Sprite spMegalodon;
+    Sprite spDonDon;
     Sprite spPoseidon;
     Sprite spTrident;
     Sprite spGeyser;
+    Sprite spTablet;
+    Sprite spGoldOrb;
 
-    GUIStyle uiStyle;
+    GUIStyle codeFieldStyle;
+    Texture2D codeFieldBgTex;
     bool ready;
 
     // Прогресс в Пучине
     bool megalodonDefeated;
     bool poseidonDefeated;
+    bool donDonDefeated;
 
     public bool MegalodonDefeated => megalodonDefeated;
     public bool PoseidonDefeated => poseidonDefeated;
+    public bool DonDonDefeated => donDonDefeated;
 
-    enum ActiveBoss { None, Megalodon, Poseidon }
+    enum ActiveBoss { None, Megalodon, Poseidon, DonDon }
     ActiveBoss activeBoss = ActiveBoss.None;
+
+    // Табличка древней легенды Дон-Дона и окно ввода кода
+    GameObject tabletRoot;
+    SpriteRenderer tabletGlowSR;
+    bool nearTablet;
+    bool codePanelOpen;
+    bool focusCodeField;
+    string codeInput = "";
+    string codeFeedback = "";
+    float tabletInteractCooldown;
+    bool donDonAtmosphereActive;
+    int donDonDashesLeft;
+    bool donDonChargeAfterGeysers;
 
     // Барьер за ареной Мегалодона (открывается после победы)
     GameObject passageBarrier;
@@ -76,12 +101,32 @@ public class BogdanAbyssBosses : MonoBehaviour
     public bool HasActiveBoss => activeBoss != ActiveBoss.None;
     public string ActiveBossName => activeBoss == ActiveBoss.Megalodon
         ? "МЕГАЛОДОН"
-        : (bossSecondPhase ? "ПОСЕЙДОН — II" : "ПОСЕЙДОН");
+        : (activeBoss == ActiveBoss.DonDon
+            ? (bossSecondPhase ? "МЕГАЛОДОН ДОН-ДОН — ЯРОСТЬ" : "МЕГАЛОДОН ДОН-ДОН")
+            : (bossSecondPhase ? "ПОСЕЙДОН — II" : "ПОСЕЙДОН"));
     public int ActiveBossHP => bossHP;
     public int ActiveBossMaxHP => bossMaxHP;
     public bool ActiveBossSecondPhase => bossSecondPhase;
     public bool ActiveBossWarning => attackStage == 1;
-    public bool ActiveBossIsMegalodon => activeBoss == ActiveBoss.Megalodon;
+    public bool ActiveBossIsMegalodon => activeBoss == ActiveBoss.Megalodon || activeBoss == ActiveBoss.DonDon;
+
+    public void CloseCodePanel()
+    {
+        codePanelOpen = false;
+        focusCodeField = false;
+        codeInput = "";
+        codeFeedback = "";
+    }
+
+    public void ResetRunProgress()
+    {
+        CloseCodePanel();
+        CleanupActiveEncounter(true);
+        megalodonDefeated = false;
+        poseidonDefeated = false;
+        donDonDefeated = false;
+        donDonAtmosphereActive = false;
+    }
 
     // Конечный автомат атак
     // Megalodon: 0=HorizontalCharge, 1=AmbushBite, 2=DiagonalSweep
@@ -166,6 +211,7 @@ public class BogdanAbyssBosses : MonoBehaviour
         CreateAudio();
         LoadSprites();
         BuildPassageBarrier();
+        BuildDonDonTablet();
 
         ready = true;
     }
@@ -211,6 +257,22 @@ public class BogdanAbyssBosses : MonoBehaviour
         return sp != null ? sp.texture : null;
     }
 
+    Texture2D LoadResourceTexPoint(string path)
+    {
+        Texture2D tex = Resources.Load<Texture2D>(path);
+        if (tex == null)
+        {
+            Sprite sp = Resources.Load<Sprite>(path);
+            if (sp != null) tex = sp.texture;
+        }
+        if (tex != null)
+        {
+            tex.filterMode = FilterMode.Point;
+            tex.wrapMode = TextureWrapMode.Clamp;
+        }
+        return tex;
+    }
+
     Sprite LoadArt(string name, float targetWorldHeight, Vector2 pivot)
     {
         Texture2D tex = LoadTex(name);
@@ -233,11 +295,83 @@ public class BogdanAbyssBosses : MonoBehaviour
 
     void LoadSprites()
     {
-        // Все 4 боевых спрайта грузятся из Assets/Scripts/Resources/DeadCellsArt/
+        // Основные боевые спрайты Пучины из Assets/Scripts/Resources/DeadCellsArt/
         spMegalodon = LoadArt("megalodon", 3.4f, new Vector2(0.5f, 0.5f));
         spPoseidon = LoadArt("poseidon", 4.6f, new Vector2(0.5f, 0.05f));
         spTrident = LoadArt("proj_trident", 1.35f, new Vector2(0.5f, 0.5f));
         spGeyser = LoadArt("proj_geyser", 8.2f, new Vector2(0.5f, 0.03f));
+
+        // Секретный босс «Мегалодон Дон-Дон» (Assets/Resources/Abyss/megalodon_dondon.png — исходник смотрит ВЛЕВО!)
+        Texture2D ddTex = LoadResourceTexPoint("Abyss/megalodon_dondon");
+        if (ddTex != null)
+        {
+            float ppu = Mathf.Max(16f, ddTex.height / 4.35f);
+            spDonDon = Sprite.Create(ddTex, new Rect(0f, 0f, ddTex.width, ddTex.height), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect);
+        }
+        else
+        {
+            spDonDon = spMegalodon;
+        }
+
+        // Табличка древней легенды Дон-Дона (Assets/Resources/Abyss/dondon_tablet.png)
+        Texture2D tabTex = LoadResourceTexPoint("Abyss/dondon_tablet");
+        if (tabTex != null)
+        {
+            float ppu = Mathf.Max(8f, tabTex.height / 2.4f);
+            spTablet = Sprite.Create(tabTex, new Rect(0f, 0f, tabTex.width, tabTex.height), new Vector2(0.5f, 0.04f), ppu, 0, SpriteMeshType.FullRect);
+        }
+        else
+        {
+            spTablet = pixel;
+        }
+
+        // Пиксельный золотой водяной снаряд для веера Дон-Дона
+        const int os = 14;
+        Texture2D orbTex = new Texture2D(os, os, TextureFormat.RGBA32, false);
+        orbTex.filterMode = FilterMode.Point;
+        for (int y = 0; y < os; y++)
+        {
+            for (int x = 0; x < os; x++)
+            {
+                float dx = (x - 6.5f) / 6.5f;
+                float dy = (y - 6.5f) / 6.5f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                if (d < 0.42f) orbTex.SetPixel(x, y, new Color(1f, 0.96f, 0.72f, 1f));
+                else if (d < 0.74f) orbTex.SetPixel(x, y, new Color(1f, 0.72f, 0.18f, 0.96f));
+                else if (d < 0.96f) orbTex.SetPixel(x, y, new Color(0.82f, 0.18f, 0.16f, 0.85f));
+                else orbTex.SetPixel(x, y, Color.clear);
+            }
+        }
+        orbTex.Apply();
+        spGoldOrb = Sprite.Create(orbTex, new Rect(0f, 0f, os, os), new Vector2(0.5f, 0.5f), os / 0.78f);
+    }
+
+    void BuildDonDonTablet()
+    {
+        tabletRoot = new GameObject("Abyss DonDon Legend Tablet");
+        tabletRoot.transform.position = new Vector3(TabletX, AbyssY, 0f);
+
+        GameObject glow = new GameObject("Tablet Rune Glow");
+        glow.transform.SetParent(tabletRoot.transform, false);
+        glow.transform.localPosition = new Vector3(0f, 1.3f, 0f);
+        glow.transform.localScale = new Vector3(2.4f, 3.0f, 1f);
+        tabletGlowSR = glow.AddComponent<SpriteRenderer>();
+        tabletGlowSR.sprite = pixel;
+        tabletGlowSR.color = new Color(1f, 0.76f, 0.24f, 0.18f);
+        tabletGlowSR.sortingOrder = 14;
+
+        GameObject art = new GameObject("Tablet Art");
+        art.transform.SetParent(tabletRoot.transform, false);
+        art.transform.localPosition = Vector3.zero;
+        SpriteRenderer sr = art.AddComponent<SpriteRenderer>();
+        sr.sprite = spTablet != null ? spTablet : pixel;
+        sr.sortingOrder = 16;
+        if (spTablet == pixel)
+        {
+            art.transform.localScale = new Vector3(1.4f, 2.2f, 1f);
+            art.transform.localPosition = new Vector3(0f, 1.1f, 0f);
+            sr.color = new Color(0.32f, 0.36f, 0.44f, 1f);
+        }
     }
 
     void BuildPassageBarrier()
@@ -258,6 +392,7 @@ public class BogdanAbyssBosses : MonoBehaviour
 
     public void OnEnterAbyss()
     {
+        CloseCodePanel();
         CleanupActiveEncounter(true);
         abyssInvulnerable = 0.35f;
         abyssHurtFlash = 0f;
@@ -275,6 +410,8 @@ public class BogdanAbyssBosses : MonoBehaviour
 
         secondWaveQueued = false;
         secondWaveTimer = 0f;
+        donDonDashesLeft = 0;
+        donDonChargeAfterGeysers = false;
         currentAttack = -1;
         attackStage = 0;
         stageTimer = 0f;
@@ -294,6 +431,7 @@ public class BogdanAbyssBosses : MonoBehaviour
             bossHP = 0;
             bossMaxHP = 0;
             bossSecondPhase = false;
+            donDonAtmosphereActive = false;
         }
 
         if (passageBarrier != null)
@@ -302,7 +440,7 @@ public class BogdanAbyssBosses : MonoBehaviour
 
     public void GetPlayerXBounds(out float minX, out float maxX)
     {
-        if (activeBoss == ActiveBoss.Megalodon)
+        if (activeBoss == ActiveBoss.Megalodon || activeBoss == ActiveBoss.DonDon)
         {
             minX = MegalodonMinX;
             maxX = MegalodonMaxX;
@@ -362,6 +500,13 @@ public class BogdanAbyssBosses : MonoBehaviour
             halfW = 2.45f;
             halfH = 1.05f;
         }
+        else if (activeBoss == ActiveBoss.DonDon)
+        {
+            // megalodon_dondon.png: крупнее обычного Мегалодона (height 4.35 -> width ~7.7)
+            center = bossRoot.position;
+            halfW = 3.05f;
+            halfH = 1.35f;
+        }
         else
         {
             // poseidon.png: 2048x2048 @ height 4.6, pivot bottom (0.5, 0.05) -> центр торса +2.0
@@ -387,6 +532,21 @@ public class BogdanAbyssBosses : MonoBehaviour
             {
                 halfW = 2.10f;
                 halfH = 0.88f;
+            }
+        }
+        else if (activeBoss == ActiveBoss.DonDon)
+        {
+            center = bossRoot.position;
+            float zAngle = Mathf.Abs(Mathf.DeltaAngle(0f, bossRoot.eulerAngles.z));
+            if (zAngle > 45f)
+            {
+                halfW = 1.30f;
+                halfH = 2.55f;
+            }
+            else
+            {
+                halfW = 2.65f;
+                halfH = 1.15f;
             }
         }
         else
@@ -472,6 +632,50 @@ public class BogdanAbyssBosses : MonoBehaviour
         ShowBanner("ПОСЕЙДОН — ВЛАДЫКА ЗАТОПЛЕННОЙ ПУЧИНЫ", 2.8f);
     }
 
+    void StartDonDon()
+    {
+        CleanupActiveEncounter(true);
+
+        activeScale = BogdanBossScaling.GetBossScale();
+        activeBoss = ActiveBoss.DonDon;
+        donDonAtmosphereActive = true;
+        bossMaxHP = BogdanBossScaling.ScaleHP(62, activeScale);
+        bossHP = bossMaxHP;
+        bossSecondPhase = false;
+        bossFacingRight = false;
+        bossPhaseTime = 0f;
+        bossAttackCooldown = 0.85f * activeScale.cooldownMult;
+        attackIndex = 0;
+        currentAttack = -1;
+        attackStage = 0;
+        donDonDashesLeft = 0;
+        donDonChargeAfterGeysers = false;
+
+        // Плавно заводим игрока в пределы арены, если он стоял прямо у таблички слева
+        if (player != null && player.position.x < MegalodonMinX + 2.2f)
+            player.position = new Vector3(MegalodonMinX + 3.2f, Mathf.Max(AbyssY + 0.5f, player.position.y), 0f);
+
+        GameObject go = new GameObject("Boss Megalodon DonDon");
+        go.transform.position = new Vector3(41f, AbyssY + 5.2f, 0f);
+        bossRoot = go.transform;
+
+        bossSR = go.AddComponent<SpriteRenderer>();
+        bossSR.sprite = spDonDon != null ? spDonDon : spMegalodon;
+        bossSR.sortingOrder = 25;
+        if (bossSR.sprite == pixel)
+        {
+            go.transform.localScale = new Vector3(6.8f, 2.8f, 1f);
+            bossSR.color = new Color(0.55f, 0.16f, 0.22f, 1f);
+        }
+        // ВАЖНО: megalodon_dondon.png смотрит ВЛЕВО, поэтому flipX = bossFacingRight!
+        bossSR.flipX = bossFacingRight;
+
+        if (passageBarrier != null)
+            passageBarrier.SetActive(true);
+
+        ShowBanner("МЕГАЛОДОН ДОН-ДОН — ДРЕВНЯЯ ЛЕГЕНДА ПУЧИНЫ", 3.0f);
+    }
+
     // ---------------------------------------------------------
     // ГЛАВНЫЙ ЦИКЛ
     // ---------------------------------------------------------
@@ -494,8 +698,29 @@ public class BogdanAbyssBosses : MonoBehaviour
         bool inAbyss = BogdanStoryAndZones.IsInAbyss && state == 2 && (save == null || !save.Inside);
         if (!inAbyss)
         {
+            if (codePanelOpen) CloseCodePanel();
+            nearTablet = false;
             if (activeBoss != ActiveBoss.None || tridents.Count > 0 || geysers.Count > 0 || telegraphs.Count > 0)
                 CleanupActiveEncounter(true);
+            return;
+        }
+
+        if (tabletInteractCooldown > 0f)
+            tabletInteractCooldown -= Time.unscaledDeltaTime;
+
+        // Пульсация золотых рун на Табличке древней легенды Дон-Дона
+        if (tabletGlowSR != null)
+        {
+            float pulse = 0.14f + 0.14f * Mathf.Abs(Mathf.Sin(Time.time * 2.8f));
+            tabletGlowSR.color = megalodonDefeated
+                ? new Color(1f, 0.78f, 0.22f, pulse * 1.35f)
+                : new Color(0.45f, 0.72f, 0.92f, pulse * 0.7f);
+        }
+
+        if (codePanelOpen)
+        {
+            game.VelocityX = 0f;
+            game.VelocityY = 0f;
             return;
         }
 
@@ -528,9 +753,31 @@ public class BogdanAbyssBosses : MonoBehaviour
             }
         }
 
-        // Триггеры начала боёв по позиции в Пучине (с кинематографическими катсценами 1 раз за забег)
+        // Триггеры начала боёв и взаимодействие с Табличкой древней легенды Дон-Дона
         if (activeBoss == ActiveBoss.None)
         {
+            nearTablet = Mathf.Abs(player.position.x - TabletX) < 1.9f &&
+                         Mathf.Abs(player.position.y - AbyssY) < 3.6f;
+
+            bool pressE = false;
+#if ENABLE_INPUT_SYSTEM
+            if (Keyboard.current != null)
+                pressE = Keyboard.current.eKey.wasPressedThisFrame;
+#else
+            pressE = Input.GetKeyDown(KeyCode.E);
+#endif
+            if (nearTablet && pressE && tabletInteractCooldown <= 0f)
+            {
+                tabletInteractCooldown = 0.25f;
+                codePanelOpen = true;
+                focusCodeField = true;
+                codeInput = "";
+                codeFeedback = "";
+                game.VelocityX = 0f;
+                game.VelocityY = 0f;
+                return;
+            }
+
             if (!megalodonDefeated && player.position.x >= 20f)
             {
                 var sc = BogdanBossScaling.GetBossScale();
@@ -554,6 +801,8 @@ public class BogdanAbyssBosses : MonoBehaviour
             return;
         }
 
+        nearTablet = false;
+
         if (bossRoot == null || bossSR == null)
         {
             CleanupActiveEncounter(true);
@@ -565,6 +814,8 @@ public class BogdanAbyssBosses : MonoBehaviour
 
         if (activeBoss == ActiveBoss.Megalodon)
             UpdateMegalodon(dt);
+        else if (activeBoss == ActiveBoss.DonDon)
+            UpdateDonDon(dt);
         else if (activeBoss == ActiveBoss.Poseidon)
             UpdatePoseidon(dt);
 
@@ -776,6 +1027,261 @@ public class BogdanAbyssBosses : MonoBehaviour
 
             SpawnTelegraphLine(attackStartPos, attackTargetPos, 0.36f, new Color(1f, 0.28f, 0.18f, 0.62f));
         }
+    }
+
+    // ---------------------------------------------------------
+    // ИИ СЕКРЕТНОГО БОССА: МЕГАЛОДОН ДОН-ДОН (2 ФАЗЫ, СВЕРХТАРАНЫ, ВЕЕР СНАРЯДОВ, ГЕЙЗЕРЫ)
+    // ВАЖНО: megalodon_dondon.png смотрит ВЛЕВО => flipX = bossFacingRight!
+    // ---------------------------------------------------------
+
+    void SetDonDonFacing(bool faceRight)
+    {
+        bossFacingRight = faceRight;
+        if (bossSR != null)
+            bossSR.flipX = bossFacingRight;
+    }
+
+    void UpdateDonDon(float dt)
+    {
+        if (currentAttack == -1)
+        {
+            float mid = (MegalodonMinX + MegalodonMaxX) * 0.5f;
+            float targetX = player.position.x < mid ? MegalodonMaxX - 4.2f : MegalodonMinX + 4.2f;
+            float targetY = Mathf.Clamp(player.position.y + 1.5f, AbyssY + 2.4f, AbyssY + 9.4f);
+            float patrolSpd = bossSecondPhase ? 9.2f : 7.5f;
+
+            Vector3 p = bossRoot.position;
+            p.x = Mathf.MoveTowards(p.x, targetX, patrolSpd * dt);
+            p.y = Mathf.MoveTowards(p.y, targetY + Mathf.Sin(bossPhaseTime * 3.1f) * 0.65f, 5.8f * dt);
+            bossRoot.position = p;
+            bossRoot.rotation = Quaternion.Lerp(bossRoot.rotation, Quaternion.identity, dt * 8f);
+
+            SetDonDonFacing(player.position.x >= p.x);
+
+            bossAttackCooldown -= dt;
+            if (bossAttackCooldown <= 0f)
+            {
+                StartDonDonAttack(attackIndex % 3);
+                attackIndex++;
+            }
+            return;
+        }
+
+        float phaseSpd = bossSecondPhase ? 1.15f : 1.0f;
+
+        if (currentAttack == 0)
+        {
+            // АТАКА 1: Двойной (во 2-й фазе — тройной) сверхскоростной таран через арену
+            if (attackStage == 1)
+            {
+                bossRoot.position = Vector3.MoveTowards(bossRoot.position, attackStartPos, 24f * dt);
+                bossRoot.rotation = Quaternion.identity;
+                stageTimer -= dt;
+                PulseTelegraphs(new Color(1f, 0.22f, 0.16f, 0.80f));
+
+                if (stageTimer <= 0f)
+                {
+                    ClearTelegraphs();
+                    attackStage = 2;
+                    stageTimer = 1.25f;
+                    game.SpawnWaterBubbles(bossRoot.position, 10);
+                    if (hollow != null) hollow.PublicStartShake(0.14f, 0.14f);
+                }
+            }
+            else if (attackStage == 2)
+            {
+                bossRoot.position += attackVel * dt;
+                EmitTrailBubbles(dt, 0.04f);
+                stageTimer -= dt;
+
+                bool reached = (attackVel.x > 0f && bossRoot.position.x >= attackTargetPos.x) ||
+                               (attackVel.x < 0f && bossRoot.position.x <= attackTargetPos.x);
+                if (reached || stageTimer <= 0f)
+                {
+                    if (donDonDashesLeft > 0)
+                    {
+                        donDonDashesLeft--;
+                        PrepareNextDonDonCharge();
+                    }
+                    else
+                    {
+                        currentAttack = -1;
+                        attackStage = 0;
+                        bossAttackCooldown = (bossSecondPhase ? 0.68f : 0.85f) * activeScale.cooldownMult;
+                    }
+                }
+            }
+        }
+        else if (currentAttack == 1)
+        {
+            // АТАКА 2: Бросок из засады снизу вверх + веер из 5 золотых водяных снарядов
+            if (attackStage == 1)
+            {
+                bossRoot.position = Vector3.MoveTowards(bossRoot.position, attackStartPos, 28f * dt);
+                stageTimer -= dt;
+                PulseTelegraphs(new Color(1f, 0.62f, 0.18f, 0.68f));
+                EmitTrailBubbles(dt, 0.07f, new Vector3(attackStartPos.x, AbyssY + 0.3f, 0f));
+
+                if (stageTimer <= 0f)
+                {
+                    ClearTelegraphs();
+                    attackStage = 2;
+                    attackVel = new Vector3(0f, 20.6f * phaseSpd, 0f);
+                    // Так как исходник смотрит влево, при flipX = bossFacingRight нос направлен вправо -> +74, влево -> -74
+                    bossRoot.rotation = Quaternion.Euler(0f, 0f, bossFacingRight ? 74f : -74f);
+                    game.SpawnWaterBubbles(new Vector3(attackStartPos.x, AbyssY + 0.4f, 0f), 12);
+                    if (hollow != null) hollow.PublicStartShake(0.18f, 0.16f);
+                }
+            }
+            else if (attackStage == 2)
+            {
+                float prevVy = attackVel.y;
+                attackVel.y -= 27f * dt;
+                bossRoot.position += attackVel * dt;
+                EmitTrailBubbles(dt, 0.045f);
+
+                // На пике вылета Дон-Дон выпускает веер золотых водяных снарядов!
+                if (prevVy > 0f && attackVel.y <= 0f)
+                {
+                    FireDonDonOrbFan(bossRoot.position, bossSecondPhase ? 7 : 5);
+                    if (hollow != null) hollow.PublicStartShake(0.16f, 0.14f);
+                }
+
+                float angle = Mathf.Clamp(attackVel.y * 4.0f, -65f, 74f);
+                bossRoot.rotation = Quaternion.Euler(0f, 0f, bossFacingRight ? angle : -angle);
+
+                if (attackVel.y < 0f && bossRoot.position.y <= AbyssY + 4.0f)
+                {
+                    Vector3 p = bossRoot.position;
+                    p.y = AbyssY + 4.0f;
+                    bossRoot.position = p;
+                    bossRoot.rotation = Quaternion.identity;
+                    currentAttack = -1;
+                    attackStage = 0;
+                    bossAttackCooldown = (bossSecondPhase ? 0.72f : 0.90f) * activeScale.cooldownMult;
+                }
+            }
+        }
+        else if (currentAttack == 2)
+        {
+            // АТАКА 3: Подводная ударная волна + серия вертикальных гейзеров перед быстрым тараном
+            if (attackStage == 1)
+            {
+                stageTimer -= dt;
+                PulseTelegraphs(new Color(1f, 0.42f, 0.16f, 0.76f));
+                EmitTrailBubbles(dt, 0.05f);
+
+                if (stageTimer <= 0f)
+                {
+                    ClearTelegraphs();
+                    // Ударная волна (4 золотых шара веером) + 3 вертикальных гейзера по арене Мегалодона
+                    FireDonDonOrbFan(bossRoot.position, 4);
+                    SpawnGeyserWave(bossSecondPhase ? 4 : 3, 0f, MegalodonMinX, MegalodonMaxX);
+                    if (hollow != null) hollow.PublicStartShake(0.22f, 0.22f);
+
+                    if (donDonChargeAfterGeysers)
+                    {
+                        // Во 2-й фазе сразу переходим в скоростной таран пока гремят гейзеры!
+                        donDonChargeAfterGeysers = false;
+                        currentAttack = 0;
+                        donDonDashesLeft = 0;
+                        PrepareNextDonDonCharge();
+                    }
+                    else
+                    {
+                        attackStage = 3;
+                        stageTimer = 1.05f;
+                    }
+                }
+            }
+            else if (attackStage == 3)
+            {
+                bossRoot.rotation = Quaternion.Lerp(bossRoot.rotation, Quaternion.identity, dt * 8f);
+                stageTimer -= dt;
+                if (stageTimer <= 0f)
+                {
+                    currentAttack = -1;
+                    attackStage = 0;
+                    bossAttackCooldown = 0.78f * activeScale.cooldownMult;
+                }
+            }
+        }
+    }
+
+    void PrepareNextDonDonCharge()
+    {
+        ClearTelegraphs();
+        attackStage = 1;
+        float mid = (MegalodonMinX + MegalodonMaxX) * 0.5f;
+        bool fromLeft = bossRoot.position.x < mid;
+        float y = Mathf.Clamp(player.position.y + 1.0f, AbyssY + 2.0f, AbyssY + 9.4f);
+        attackStartPos = new Vector3(fromLeft ? MegalodonMinX + 2.4f : MegalodonMaxX - 2.4f, y, 0f);
+        attackTargetPos = new Vector3(fromLeft ? MegalodonMaxX - 2.4f : MegalodonMinX + 2.4f, y, 0f);
+        SetDonDonFacing(fromLeft);
+        float dashSpd = bossSecondPhase ? 26.5f : 23.5f;
+        attackVel = new Vector3(fromLeft ? dashSpd : -dashSpd, 0f, 0f);
+        stageTimer = Mathf.Max(0.46f, BogdanBossScaling.ScaleTelegraph(0.52f, activeScale));
+
+        SpawnTelegraphLine(attackStartPos, attackTargetPos, 0.52f, new Color(1f, 0.20f, 0.16f, 0.72f));
+    }
+
+    void StartDonDonAttack(int type)
+    {
+        ClearTelegraphs();
+        currentAttack = type;
+        attackStage = 1;
+
+        if (type == 0)
+        {
+            donDonDashesLeft = bossSecondPhase ? 2 : 1; // 2 рывка в Фазе 1, 3 рывка в Фазе 2!
+            PrepareNextDonDonCharge();
+        }
+        else if (type == 1)
+        {
+            float tx = Mathf.Clamp(player.position.x, MegalodonMinX + 3.2f, MegalodonMaxX - 3.2f);
+            attackStartPos = new Vector3(tx, AbyssY - 1.5f, 0f);
+            attackTargetPos = new Vector3(tx, AbyssY + 10.6f, 0f);
+            SetDonDonFacing(player.position.x >= bossRoot.position.x);
+            stageTimer = Mathf.Max(0.48f, BogdanBossScaling.ScaleTelegraph(0.58f, activeScale));
+
+            SpawnTelegraphRect(new Vector3(tx, AbyssY + 5.0f, 0f), new Vector2(3.1f, 10.2f), new Color(1f, 0.42f, 0.16f, 0.42f));
+        }
+        else
+        {
+            SetDonDonFacing(player.position.x >= bossRoot.position.x);
+            donDonChargeAfterGeysers = bossSecondPhase;
+            stageTimer = Mathf.Max(0.48f, BogdanBossScaling.ScaleTelegraph(0.54f, activeScale));
+            SpawnTelegraphRect(bossRoot.position, new Vector2(5.4f, 3.2f), new Color(1f, 0.68f, 0.18f, 0.36f));
+        }
+    }
+
+    void FireDonDonOrbFan(Vector3 origin, int count)
+    {
+        Vector3 toPlayer = ((player.position + Vector3.up * 1.0f) - origin).normalized;
+        if (toPlayer.sqrMagnitude < 0.01f)
+            toPlayer = bossFacingRight ? Vector3.right : Vector3.left;
+
+        float speed = bossSecondPhase ? 13.8f : 11.6f;
+        float spreadTotal = count >= 7 ? 120f : 84f;
+        for (int i = 0; i < count; i++)
+        {
+            float t = count <= 1 ? 0.5f : (float)i / (count - 1);
+            float ang = Mathf.Lerp(-spreadTotal * 0.5f, spreadTotal * 0.5f, t);
+            Vector3 dir = Quaternion.Euler(0f, 0f, ang) * toPlayer;
+
+            GameObject go = new GameObject("DonDon Water Orb");
+            go.transform.position = origin;
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = spGoldOrb != null ? spGoldOrb : pixel;
+            sr.sortingOrder = 66;
+            tridents.Add(new TridentProj
+            {
+                go = go,
+                vel = dir * speed,
+                life = 4.2f
+            });
+        }
+        game.SpawnWaterBubbles(origin, 8);
     }
 
     // ---------------------------------------------------------
@@ -1057,7 +1563,7 @@ public class BogdanAbyssBosses : MonoBehaviour
             t.go.transform.position += t.vel * dt;
 
             Vector3 pos = t.go.transform.position;
-            bool outOfBounds = pos.x < PoseidonMinX - 6f || pos.x > PoseidonMaxX + 6f ||
+            bool outOfBounds = pos.x < MegalodonMinX - 8f || pos.x > PoseidonMaxX + 8f ||
                                pos.y < AbyssY - 3f || pos.y > AbyssY + 18f;
 
             if (Mathf.Abs(pos.x - pCenter.x) < 0.68f && Mathf.Abs(pos.y - pCenter.y) < 0.76f)
@@ -1074,17 +1580,17 @@ public class BogdanAbyssBosses : MonoBehaviour
         }
     }
 
-    void SpawnGeyserWave(int count, float xShift)
+    void SpawnGeyserWave(int count, float xShift, float minX = PoseidonMinX, float maxX = PoseidonMaxX)
     {
         List<float> xs = new List<float>();
-        float pX = Mathf.Clamp(player.position.x + xShift, PoseidonMinX + 2.2f, PoseidonMaxX - 2.2f);
+        float pX = Mathf.Clamp(player.position.x + xShift, minX + 2.2f, maxX - 2.2f);
         xs.Add(pX);
 
-        float span = (PoseidonMaxX - 2.4f) - (PoseidonMinX + 2.4f);
+        float span = (maxX - 2.4f) - (minX + 2.4f);
         for (int i = 0; i < count - 1; i++)
         {
-            float candidate = PoseidonMinX + 2.4f + span * ((i + 0.5f) / Mathf.Max(1, count - 1)) + xShift;
-            candidate = Mathf.Clamp(candidate, PoseidonMinX + 2.2f, PoseidonMaxX - 2.2f);
+            float candidate = minX + 2.4f + span * ((i + 0.5f) / Mathf.Max(1, count - 1)) + xShift;
+            candidate = Mathf.Clamp(candidate, minX + 2.2f, maxX - 2.2f);
 
             bool tooClose = false;
             foreach (float existing in xs)
@@ -1096,7 +1602,7 @@ public class BogdanAbyssBosses : MonoBehaviour
                 }
             }
             if (tooClose)
-                candidate = Mathf.Clamp(candidate + 3.4f, PoseidonMinX + 2.2f, PoseidonMaxX - 2.2f);
+                candidate = Mathf.Clamp(candidate + 3.4f, minX + 2.2f, maxX - 2.2f);
 
             xs.Add(candidate);
         }
@@ -1268,6 +1774,14 @@ public class BogdanAbyssBosses : MonoBehaviour
                 apocalypse.PublicNotice("ВТОРАЯ ФАЗА");
             ShowBanner("ПОСЕЙДОН — ВТОРАЯ ФАЗА!", 2.2f);
         }
+        else if (activeBoss == ActiveBoss.DonDon && !bossSecondPhase && bossHP > 0 && bossHP <= bossMaxHP / 2)
+        {
+            bossSecondPhase = true;
+            if (apocalypse != null)
+                apocalypse.PublicNotice("ДОН-ДОН В ЯРОСТИ");
+            ShowBanner("МЕГАЛОДОН ДОН-ДОН В ЯРОСТИ — ФАЗА II!", 2.5f);
+            if (hollow != null) hollow.PublicStartShake(0.26f, 0.30f);
+        }
 
         if (bossHP <= 0)
             OnBossDefeated();
@@ -1300,9 +1814,41 @@ public class BogdanAbyssBosses : MonoBehaviour
                 hollow.AddSoul(35f);
 
             if (BogdanShop.Instance != null)
+            {
+                BogdanShop.Instance.UnlockTrophy(5); // Клык Мегалодона
                 BogdanShop.Instance.OnBossDefeated(22, 43.5f, AbyssY, "МЕГАЛОДОН");
+            }
 
-            ShowBanner("МЕГАЛОДОН ПОВЕРЖЕН!\n+" + gold + " ЗОЛОТА, +" + xp + " ОПЫТА, ХП ВОССТАНОВЛЕНО — ПОРТАЛ В ЛАВКУ И ПУТЬ К ПОСЕЙДОНУ ОТКРЫТЫ", 4.2f);
+            ShowBanner("МЕГАЛОДОН ПОВЕРЖЕН!\n+" + gold + " ЗОЛОТА, +" + xp + " ОПЫТА — ТРОФЕЙ В ЛАВКЕ И ПУТЬ К ПОСЕЙДОНУ ОТКРЫТЫ", 4.2f);
+        }
+        else if (defeatedBoss == ActiveBoss.DonDon)
+        {
+            donDonDefeated = true;
+            CleanupActiveEncounter(true);
+
+            int baseGold = BogdanBossScaling.ScaleReward(250, activeScale);
+            int gold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(baseGold) : baseGold;
+            int xp = BogdanBossScaling.ScaleReward(200, activeScale);
+            if (expansion != null)
+            {
+                expansion.Coins += gold;
+                expansion.HP = maxHP;
+            }
+            if (adventure != null)
+                adventure.PublicAddXP(xp);
+            if (hollow != null)
+                hollow.AddSoul(60f);
+
+            if (BogdanShop.Instance != null)
+            {
+                BogdanShop.Instance.GrantDonDonMark(); // +15% макс ХП и +15% урон копьём
+                BogdanShop.Instance.OnBossDefeated(22, 32.0f, AbyssY, "МЕГАЛОДОН ДОН-ДОН");
+            }
+
+            if (apocalypse != null)
+                apocalypse.PublicNotice("ЛЕГЕНДА ПУЧИНЫ ПОВЕРЖЕНА");
+
+            ShowBanner("ЛЕГЕНДА ПУЧИНЫ ПОВЕРЖЕНА!\n+" + gold + " ЗОЛОТА, +" + xp + " ОПЫТА • ЗНАК ДОН-ДОНА (+15% ХП И УРОН)", 5.0f);
         }
         else if (defeatedBoss == ActiveBoss.Poseidon)
         {
@@ -1326,9 +1872,12 @@ public class BogdanAbyssBosses : MonoBehaviour
                 story.SpawnPoseidonExitPortal();
 
             if (BogdanShop.Instance != null)
+            {
+                BogdanShop.Instance.UnlockTrophy(11); // Жемчужина Посейдона
                 BogdanShop.Instance.OnBossDefeated(22, 76.0f, AbyssY, "ПОСЕЙДОН");
+            }
 
-            ShowBanner("ПОСЕЙДОН ПОВЕРЖЕН!\n+" + gold + " ЗОЛОТА, +" + xp + " ОПЫТА — ОТКРЫТЫ ПОРТАЛЫ В ЛАВКУ И НА ХУТОР", 4.5f);
+            ShowBanner("ПОСЕЙДОН ПОВЕРЖЕН!\n+" + gold + " ЗОЛОТА, +" + xp + " ОПЫТА — ТРОФЕЙ В ЛАВКЕ И ПОРТАЛЫ ОТКРЫТЫ", 4.5f);
         }
     }
 
@@ -1351,6 +1900,15 @@ public class BogdanAbyssBosses : MonoBehaviour
                     tier = BogdanBossScaling.AttackTier.Heavy; // Бросок снизу с укусом: 3 ХП
                 else if ((currentAttack == 0 || currentAttack == 2) && attackStage == 2)
                     tier = BogdanBossScaling.AttackTier.Direct; // Таран / проход: 2 ХП
+            }
+            else if (activeBoss == ActiveBoss.DonDon)
+            {
+                if (currentAttack == 1 && attackStage == 2)
+                    tier = BogdanBossScaling.AttackTier.Heavy; // Выпад-укус снизу: 3 ХП
+                else if (currentAttack == 0 && attackStage == 2)
+                    tier = BogdanBossScaling.AttackTier.Direct; // Сверхскоростной таран: 2 ХП
+                else
+                    tier = BogdanBossScaling.AttackTier.Direct;
             }
             else if (activeBoss == ActiveBoss.Poseidon)
             {
@@ -1522,7 +2080,10 @@ public class BogdanAbyssBosses : MonoBehaviour
         else if (bossSecondPhase)
         {
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 8f);
-            bossSR.color = Color.Lerp(Color.white, new Color(0.65f, 0.95f, 1f, 1f), pulse * 0.4f);
+            Color rageCol = activeBoss == ActiveBoss.DonDon
+                ? new Color(1f, 0.52f, 0.28f, 1f)
+                : new Color(0.65f, 0.95f, 1f, 1f);
+            bossSR.color = Color.Lerp(Color.white, rageCol, pulse * 0.45f);
         }
         else
         {
@@ -1536,8 +2097,171 @@ public class BogdanAbyssBosses : MonoBehaviour
         bannerTimer = duration;
     }
 
+    void SubmitDonDonCode()
+    {
+        string code = (codeInput ?? "").Trim().ToUpperInvariant();
+        if (!megalodonDefeated)
+        {
+            codeFeedback = "Сначала одолей стража этих вод...";
+            if (fxSource != null && hurtClip != null) fxSource.PlayOneShot(hurtClip, 0.35f);
+            focusCodeField = true;
+            return;
+        }
+
+        if (code != "DONDON")
+        {
+            codeFeedback = "Руны молчат. Неверный код.";
+            codeInput = "";
+            if (fxSource != null && hurtClip != null) fxSource.PlayOneShot(hurtClip, 0.35f);
+            focusCodeField = true;
+            return;
+        }
+
+        // Верный код DONDON — пробуждаем Мегалодона Дон-Дона!
+        CloseCodePanel();
+        donDonAtmosphereActive = true;
+        if (hollow != null) hollow.PublicStartShake(0.28f, 0.45f);
+        if (game != null) game.SpawnWaterBubbles(new Vector3(TabletX, AbyssY + 1.5f, 0f), 16);
+
+        var sc = BogdanBossScaling.GetBossScale();
+        if (BogdanCutscenes.Instance != null &&
+            BogdanCutscenes.Instance.TryPlayDonDonCutscene(
+                new Vector3(38f, AbyssY + 5.2f, 0f),
+                sc.tier,
+                StartDonDon,
+                null))
+        {
+            return;
+        }
+        StartDonDon();
+    }
+
+    void EnsureCodeFieldStyle()
+    {
+        if (codeFieldBgTex == null)
+        {
+            codeFieldBgTex = new Texture2D(1, 1);
+            codeFieldBgTex.SetPixel(0, 0, new Color(0.05f, 0.05f, 0.09f, 0.96f));
+            codeFieldBgTex.filterMode = FilterMode.Point;
+            codeFieldBgTex.Apply();
+        }
+        if (codeFieldStyle == null)
+        {
+            codeFieldStyle = new GUIStyle(GUI.skin.textField);
+            codeFieldStyle.alignment = TextAnchor.MiddleCenter;
+            codeFieldStyle.fontSize = 20;
+            codeFieldStyle.fontStyle = FontStyle.Bold;
+            codeFieldStyle.normal.background = codeFieldBgTex;
+            codeFieldStyle.focused.background = codeFieldBgTex;
+            codeFieldStyle.hover.background = codeFieldBgTex;
+            codeFieldStyle.normal.textColor = new Color(1f, 0.88f, 0.42f);
+            codeFieldStyle.focused.textColor = new Color(1f, 0.92f, 0.54f);
+            codeFieldStyle.hover.textColor = new Color(1f, 0.90f, 0.48f);
+            codeFieldStyle.padding = new RectOffset(8, 8, 6, 6);
+        }
+        BogdanUITheme.ApplyFont(codeFieldStyle);
+    }
+
+    void DrawDonDonCodePanel()
+    {
+        EnsureCodeFieldStyle();
+
+        // Обработка Enter / Esc прямо из GUI события до TextField
+        Event ev = Event.current;
+        if (ev != null && ev.type == EventType.KeyDown)
+        {
+            if (ev.keyCode == KeyCode.Escape)
+            {
+                ev.Use();
+                CloseCodePanel();
+                return;
+            }
+            if (ev.keyCode == KeyCode.Return || ev.keyCode == KeyCode.KeypadEnter)
+            {
+                ev.Use();
+                SubmitDonDonCode();
+                return;
+            }
+        }
+
+        BogdanUITheme.FillRect(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0.02f, 0.03f, 0.06f, 0.68f));
+
+        float pw = Mathf.Min(560f, Screen.width - 40f);
+        float ph = 308f;
+        float px = (Screen.width - pw) * 0.5f;
+        float py = (Screen.height - ph) * 0.5f;
+
+        BogdanUITheme.DrawPanel(new Rect(px, py, pw, ph));
+
+        BogdanUITheme.DrawOutlinedText(
+            new Rect(px + 20f, py + 16f, pw - 40f, 30f),
+            "ТАБЛИЧКА ДРЕВНЕЙ ЛЕГЕНДЫ",
+            18,
+            new Color(1f, 0.86f, 0.44f),
+            TextAnchor.MiddleCenter,
+            true,
+            false
+        );
+
+        BogdanUITheme.DrawOutlinedText(
+            new Rect(px + 26f, py + 52f, pw - 52f, 64f),
+            "«На камне высечен гигантский силуэт древнего хищника. Под ним мерцают золотые руны призыва. Введи тайный код легенды Пучины:»",
+            12,
+            new Color(0.88f, 0.90f, 0.94f),
+            TextAnchor.MiddleCenter,
+            false,
+            true
+        );
+
+        // Поле ввода кода
+        Rect fieldBox = new Rect(px + pw * 0.5f - 150f, py + 128f, 300f, 44f);
+        BogdanUITheme.DrawBadge(new Rect(fieldBox.x - 4f, fieldBox.y - 4f, fieldBox.width + 8f, fieldBox.height + 8f));
+        GUI.SetNextControlName("DonDonCodeField");
+        codeInput = GUI.TextField(fieldBox, codeInput ?? "", 12, codeFieldStyle);
+        if (focusCodeField)
+        {
+            GUI.FocusControl("DonDonCodeField");
+            focusCodeField = false;
+        }
+
+        // Сообщение об ошибке / подсказка
+        if (!string.IsNullOrEmpty(codeFeedback))
+        {
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(px + 24f, py + 180f, pw - 48f, 28f),
+                codeFeedback,
+                13,
+                new Color(1f, 0.42f, 0.36f),
+                TextAnchor.MiddleCenter,
+                true,
+                false
+            );
+        }
+        else if (!megalodonDefeated)
+        {
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(px + 24f, py + 180f, pw - 48f, 28f),
+                "Руны тусклые... Сначала одолей стража этих вод.",
+                11,
+                new Color(0.68f, 0.78f, 0.88f),
+                TextAnchor.MiddleCenter,
+                false,
+                false
+            );
+        }
+
+        // Кнопки ВВЕСТИ / ЗАКРЫТЬ
+        float btnW = 210f;
+        float btnH = 42f;
+        float btnY = py + ph - 62f;
+        if (BogdanUITheme.DrawButton(new Rect(px + pw * 0.5f - btnW - 12f, btnY, btnW, btnH), "[ENTER] ВВЕСТИ", 13))
+            SubmitDonDonCode();
+        if (BogdanUITheme.DrawButton(new Rect(px + pw * 0.5f + 12f, btnY, btnW, btnH), "[ESC] ЗАКРЫТЬ", 13))
+            CloseCodePanel();
+    }
+
     // ---------------------------------------------------------
-    // HUD ПОЛОСКИ ХП БОССОВ ПУЧИНЫ
+    // HUD ПОЛОСКИ ХП БОССОВ ПУЧИНЫ И ОКНО КОДА ДОН-ДОНА
     // ---------------------------------------------------------
 
     void OnGUI()
@@ -1555,6 +2279,16 @@ public class BogdanAbyssBosses : MonoBehaviour
         Color oldColor = GUI.color;
         GUI.depth = -240;
 
+        // Багрово-золотой подводный тинт во время боя с Мегалодоном Дон-Доном
+        if (donDonAtmosphereActive)
+        {
+            float pulse = 0.14f + 0.06f * Mathf.Sin(Time.time * 3.5f);
+            BogdanUITheme.FillRect(
+                new Rect(0f, 0f, Screen.width, Screen.height),
+                new Color(0.42f, 0.08f, 0.06f, bossSecondPhase ? pulse + 0.07f : pulse)
+            );
+        }
+
         // Красная вспышка при получении урона в Пучине
         if (abyssHurtFlash > 0f)
         {
@@ -1564,19 +2298,37 @@ public class BogdanAbyssBosses : MonoBehaviour
             );
         }
 
+        if (codePanelOpen)
+        {
+            GUI.depth = -320;
+            DrawDonDonCodePanel();
+            GUI.color = oldColor;
+            GUI.depth = oldDepth;
+            return;
+        }
+
+        if (nearTablet && activeBoss == ActiveBoss.None && !BogdanStoryAndZones.IsInDialogue && !BogdanCutscenes.IsPlaying)
+            BogdanUITheme.DrawPromptBanner("[E] ТАБЛИЧКА ДРЕВНЕЙ ЛЕГЕНДЫ", 118f);
+
         if (bannerTimer > 0f && !string.IsNullOrEmpty(bannerText))
             BogdanUITheme.DrawNoticeBanner(bannerText, 0.16f, new Color(0.74f, 0.96f, 1f));
 
         if (activeBoss != ActiveBoss.None && !BogdanStoryAndZones.IsInDialogue && !BogdanCutscenes.IsPlaying && bossMaxHP > 0)
         {
-            string key = activeBoss == ActiveBoss.Megalodon ? "abyss_megalodon" : "abyss_poseidon";
+            string key = activeBoss == ActiveBoss.Megalodon
+                ? "abyss_megalodon"
+                : (activeBoss == ActiveBoss.DonDon ? "abyss_dondon" : "abyss_poseidon");
             string title = activeBoss == ActiveBoss.Megalodon
                 ? "МЕГАЛОДОН"
-                : (bossSecondPhase ? "ПОСЕЙДОН — II" : "ПОСЕЙДОН");
+                : (activeBoss == ActiveBoss.DonDon
+                    ? (bossSecondPhase ? "МЕГАЛОДОН ДОН-ДОН — ЯРОСТЬ" : "МЕГАЛОДОН ДОН-ДОН")
+                    : (bossSecondPhase ? "ПОСЕЙДОН — II" : "ПОСЕЙДОН"));
 
             Color fillCol = activeBoss == ActiveBoss.Megalodon
                 ? new Color(0.78f, 0.20f, 0.30f, 1f)
-                : (bossSecondPhase ? new Color(0.18f, 0.80f, 0.98f, 1f) : new Color(0.15f, 0.56f, 0.84f, 1f));
+                : (activeBoss == ActiveBoss.DonDon
+                    ? (bossSecondPhase ? new Color(0.96f, 0.38f, 0.12f, 1f) : new Color(0.88f, 0.20f, 0.18f, 1f))
+                    : (bossSecondPhase ? new Color(0.18f, 0.80f, 0.98f, 1f) : new Color(0.15f, 0.56f, 0.84f, 1f)));
 
             BogdanUITheme.DrawBossHPBar(
                 key,
@@ -1586,7 +2338,7 @@ public class BogdanAbyssBosses : MonoBehaviour
                 bossSecondPhase,
                 attackStage == 1,
                 fillCol,
-                activeBoss == ActiveBoss.Poseidon
+                activeBoss == ActiveBoss.Poseidon || activeBoss == ActiveBoss.DonDon
             );
         }
 

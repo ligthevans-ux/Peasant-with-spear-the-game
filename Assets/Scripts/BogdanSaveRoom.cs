@@ -529,7 +529,10 @@ public class BogdanSaveRoom : MonoBehaviour
         if (BogdanStoryAndZones.Instance != null)
             BogdanStoryAndZones.Instance.ExitCustomZoneSilent();
         if (BogdanAbyssBosses.Instance != null)
+        {
+            BogdanAbyssBosses.Instance.CloseCodePanel();
             BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
+        }
         if (BogdanShop.Instance != null)
         {
             BogdanShop.Instance.OnExitShop();
@@ -716,6 +719,9 @@ public class BogdanSaveRoom : MonoBehaviour
 
         timer -= Time.unscaledDeltaTime;
         cooldown -= Time.unscaledDeltaTime;
+
+        if (BogdanAbyssBosses.IsCodePanelOpen)
+            return;
 
         bool interact = false;
         bool load = false;

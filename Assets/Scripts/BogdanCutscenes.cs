@@ -242,6 +242,7 @@ public class BogdanCutscenes : MonoBehaviour
 
         portraits["velvet"] = LoadTexPoint("DeadCellsArt/sir_velvet");
         portraits["megalodon"] = LoadTexPoint("DeadCellsArt/megalodon");
+        portraits["dondon"] = LoadTexPoint("Abyss/megalodon_dondon");
         portraits["poseidon"] = LoadTexPoint("DeadCellsArt/poseidon");
         portraits["god"] = LoadTexPoint("DeadCellsArt/god");
 
@@ -462,6 +463,48 @@ public class BogdanCutscenes : MonoBehaviour
         };
 
         return PlayInGameCutscene("boss_megalodon", beats, onFinished, true);
+    }
+
+    public bool TryPlayDonDonCutscene(Vector3 deepFocusPos, int bossTier, Action onSpawnBossVisual, Action onFinished)
+    {
+        string tierTitle = BogdanBossScaling.FormatBossName("МЕГАЛОДОН ДОН-ДОН", bossTier);
+        var beats = new List<CutsceneBeat>
+        {
+            new CutsceneBeat
+            {
+                speaker = "ТАБЛИЧКА ДРЕВНЕЙ ЛЕГЕНДЫ",
+                portraitKey = "none",
+                text = "Древние руны вспыхивают багровым золотом... Вода Пучины тяжелеет, а со дна поднимается сокрушительный рёв!",
+                focusPos = deepFocusPos,
+                zoomSize = 4.65f,
+                onBeatStart = () =>
+                {
+                    if (fx != null && roarClip != null) fx.PlayOneShot(roarClip, 0.95f);
+                    if (OstrieGenerator.Instance != null)
+                        OstrieGenerator.Instance.SpawnWaterBubbles(deepFocusPos, 18);
+                    if (BogdanHollowCombat.Instance != null)
+                        BogdanHollowCombat.Instance.PublicStartShake(0.24f, 0.40f);
+                }
+            },
+            new CutsceneBeat
+            {
+                speaker = "МЕГАЛОДОН ДОН-ДОН",
+                portraitKey = "dondon",
+                text = "Старший брат акулы пробудился от векового сна! Древняя легенда Пучины требует битвы!",
+                bannerTitle = tierTitle,
+                focusPos = deepFocusPos,
+                zoomSize = 4.85f,
+                onBeatStart = () =>
+                {
+                    if (onSpawnBossVisual != null) onSpawnBossVisual();
+                    if (fx != null && roarClip != null) fx.PlayOneShot(roarClip, 1.0f);
+                    if (BogdanHollowCombat.Instance != null)
+                        BogdanHollowCombat.Instance.PublicStartShake(0.28f, 0.35f);
+                }
+            }
+        };
+
+        return PlayInGameCutscene("boss_megalodon_dondon", beats, onFinished, false);
     }
 
     public bool TryPlayPoseidonCutscene(Vector3 bossPos, int bossTier, Action onFinished)

@@ -143,10 +143,111 @@ public class BogdanLabyrinth : MonoBehaviour
         platforms = game.Platforms;
 
         CreatePixelSprites();
+        BuildRoomIsolationBoundaries();
         BuildMultiLevelGeometry();
         BuildChestsLeversAndPassages();
 
+        SyncRoomBoundsFor(CurrentRoom());
         ready = true;
+    }
+
+    public void SetTransitionCooldown(float seconds)
+    {
+        interactCD = Mathf.Max(interactCD, seconds);
+    }
+
+    public static float GetRoomFloorY(int room)
+    {
+        switch (room)
+        {
+            case 0: return 0f;
+            case 1: return 16f;
+            case 2: return 32f;
+            case 3: return 48f;
+            case 4: return 68f;
+            case 5: return 100f;
+            case 7: return 212f;
+            case 8: return 240f;
+            case 9: return 268f;
+            case 10: return 296f;
+            case 11: return 324f;
+            case 12: return 352f;
+            case 13: return 380f;
+            case 20: return SwampY;
+            case 21: return JunkyardY;
+            case 22: return AbyssY;
+            case 23: return BogdanShop.ShopY;
+            default: return 0f;
+        }
+    }
+
+    public static void GetRoomBounds(int room, out float minX, out float maxX, out float floorY, out float ceilingY)
+    {
+        floorY = GetRoomFloorY(room);
+        minX = -8f;
+        maxX = 44f;
+        ceilingY = floorY + 14.2f;
+
+        if (room == 4) ceilingY = 86.0f;
+        else if (room == 5) ceilingY = 122.0f;
+        else if (room >= 7 && room <= 13) ceilingY = floorY + 18.0f;
+        else if (room == 20 || room == 21) { minX = -5f; maxX = 36f; ceilingY = floorY + 15.0f; }
+        else if (room == 22) { minX = -4f; maxX = 88f; ceilingY = AbyssY + 21.0f; }
+        else if (room == 23) { minX = -9.5f; maxX = 13.5f; ceilingY = BogdanShop.ShopY + 13.0f; }
+    }
+
+    public static void SyncRoomBoundsFor(int room)
+    {
+        if (OstrieGenerator.Instance == null) return;
+        if (room < 0)
+        {
+            OstrieGenerator.Instance.RoomBoundsActive = false;
+            return;
+        }
+        GetRoomBounds(room, out float minX, out float maxX, out float floorY, out float ceilingY);
+        OstrieGenerator.Instance.MinWorldX = minX;
+        OstrieGenerator.Instance.MaxWorldX = maxX;
+        OstrieGenerator.Instance.RoomFloorY = floorY;
+        OstrieGenerator.Instance.RoomCeilingY = ceilingY;
+        OstrieGenerator.Instance.RoomBoundsActive = true;
+    }
+
+    void BuildRoomIsolationBoundaries()
+    {
+        Transform boundsRoot = new GameObject("Labyrinth Room Isolation Bounds").transform;
+        int[] allRooms = { 0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 20, 21, 22, 23 };
+
+        foreach (int r in allRooms)
+        {
+            GetRoomBounds(r, out float minX, out float maxX, out float floorY, out float ceilingY);
+            float w = (maxX - minX) + 24f;
+            float cx = (minX + maxX) * 0.5f;
+            float h = (ceilingY - floorY) + 8f;
+            float cy = (floorY + ceilingY) * 0.5f;
+
+            // Сплошной непробиваемый пол для кастомной физики платформ (убирает падение сквозь этажи!)
+            platforms.Add(new Rect(minX - 12f, floorY - 6f, w, 6f));
+
+            // Реальные BoxCollider2D: сплошной пол, потолок и левая/правая стены
+            GameObject box = new GameObject("RoomBounds_" + r);
+            box.transform.SetParent(boundsRoot, false);
+
+            BoxCollider2D floorCol = box.AddComponent<BoxCollider2D>();
+            floorCol.offset = new Vector2(cx, floorY - 3f);
+            floorCol.size = new Vector2(w, 6f);
+
+            BoxCollider2D ceilCol = box.AddComponent<BoxCollider2D>();
+            ceilCol.offset = new Vector2(cx, ceilingY + 2f);
+            ceilCol.size = new Vector2(w, 4f);
+
+            BoxCollider2D leftCol = box.AddComponent<BoxCollider2D>();
+            leftCol.offset = new Vector2(minX - 2f, cy);
+            leftCol.size = new Vector2(4f, h);
+
+            BoxCollider2D rightCol = box.AddComponent<BoxCollider2D>();
+            rightCol.offset = new Vector2(maxX + 2f, cy);
+            rightCol.size = new Vector2(4f, h);
+        }
     }
 
     // ---------------------------------------------------------
@@ -519,11 +620,18 @@ public class BogdanLabyrinth : MonoBehaviour
     {
         if (p == null) return;
         int cur = CurrentRoom();
+        if (story != null)
+            story.SanitizeTransitionState(false);
 
         if (p.toRoom >= 20)
         {
             if (story != null)
-                story.EnterCustomZoneAt(p.toRoom, p.destX, p.destY, cur < 20 ? cur : 0, player.position.x, player.position.y);
+            {
+                int safeBackRoom = (cur >= 0 && cur < 20) ? cur : 0;
+                float safeBackY = (cur >= 0 && cur < 20) ? player.position.y : GetRoomFloorY(safeBackRoom);
+                float safeBackX = (cur >= 0 && cur < 20) ? player.position.x : 10f;
+                story.EnterCustomZoneAt(p.toRoom, p.destX, p.destY, safeBackRoom, safeBackX, safeBackY);
+            }
         }
         else
         {
@@ -534,12 +642,13 @@ public class BogdanLabyrinth : MonoBehaviour
                 adventure.enabled = true;
                 adventure.PublicTravel(p.toRoom, p.destX, p.destY);
             }
+            SyncRoomBoundsFor(p.toRoom);
             if (save != null && player != null)
                 save.SyncLastState(player.position, p.toRoom);
         }
 
         MarkRoomVisited(p.toRoom);
-        interactCD = 0.55f;
+        SetTransitionCooldown(0.65f);
     }
 
     // ---------------------------------------------------------
@@ -635,7 +744,7 @@ public class BogdanLabyrinth : MonoBehaviour
         if (interactCD > 0f) interactCD -= udt;
 
         int state = apocalypse != null ? apocalypse.State : 2;
-        if (state != 2 || (save != null && save.Inside) || BogdanCutscenes.IsPlaying || BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanShop.IsRomanDuelActive)
+        if (state != 2 || (save != null && save.Inside) || BogdanCutscenes.IsPlaying || BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanShop.IsRomanDuelActive || BogdanAbyssBosses.IsCodePanelOpen)
         {
             nearChest = null;
             nearLever = null;
@@ -645,6 +754,7 @@ public class BogdanLabyrinth : MonoBehaviour
 
         int room = CurrentRoom();
         MarkRoomVisited(room);
+        SyncRoomBoundsFor(room);
 
         // Обновляем спрайты ворот в текущей комнате (например, сразу после победы над Вельветом / Мегалодоном)
         foreach (LabPassage p in passages)
@@ -709,7 +819,8 @@ public class BogdanLabyrinth : MonoBehaviour
             {
                 openedChestsMask |= (1 << nearChest.id);
                 if (nearChest.sr != null) nearChest.sr.sprite = spChestOpen;
-                int gold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(nearChest.gold) : nearChest.gold;
+                int baseGold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleChestGold(nearChest.gold) : nearChest.gold;
+                int gold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(baseGold) : baseGold;
                 if (expansion != null) expansion.Coins += gold;
                 if (adventure != null) adventure.PublicAddXP(nearChest.xp);
                 SaveLabyrinthState();
@@ -743,7 +854,7 @@ public class BogdanLabyrinth : MonoBehaviour
     {
         if (!ready) return;
         int state = apocalypse != null ? apocalypse.State : 2;
-        if (state != 2 || (save != null && save.Inside) || BogdanCutscenes.IsPlaying || BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen)
+        if (state != 2 || (save != null && save.Inside) || BogdanCutscenes.IsPlaying || BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen || BogdanAbyssBosses.IsCodePanelOpen)
             return;
 
         int oldDepth = GUI.depth;
@@ -849,6 +960,18 @@ public class BogdanLabyrinth : MonoBehaviour
         return false;
     }
 
+    bool RoomHasUnclaimedSecret(int room)
+    {
+        foreach (SecretChest c in chests)
+            if (c.room == room && (openedChestsMask & (1 << c.id)) == 0) return true;
+        foreach (ShortcutLever l in levers)
+        {
+            bool on = l.id == 0 ? shortcutSwampVillage : shortcutJunkyardTower;
+            if (l.room == room && !on) return true;
+        }
+        return false;
+    }
+
     public void DrawLabyrinthMap()
     {
         float w = Mathf.Min(780f, Screen.width - 30f);
@@ -944,14 +1067,16 @@ public class BogdanLabyrinth : MonoBehaviour
                 false
             );
 
-            // Иконки прямо внутри прямоугольника комнаты: [S] Синяя комната, [F] Кузница, [$] Лавка, [!] Босс
+            // Иконки прямо внутри прямоугольника комнаты: [S] Синяя комната, [F] Кузница, [$] Лавка, [!] Босс, [*] Компас Еретика
             if (visited)
             {
                 string badges = "";
                 if (n.hasSaveRoom) badges += "[S] ";
                 if (n.hasForge) badges += "[F] ";
                 if (n.hasShop) badges += "[$] ";
-                if (RoomHasUndefeatedBoss(n.room)) badges += "[!]";
+                if (RoomHasUndefeatedBoss(n.room)) badges += "[!] ";
+                if (BogdanShop.Instance != null && BogdanShop.Instance.HasHereticCompass && RoomHasUnclaimedSecret(n.room))
+                    badges += "[*]";
 
                 if (!string.IsNullOrEmpty(badges))
                 {
@@ -968,15 +1093,28 @@ public class BogdanLabyrinth : MonoBehaviour
             }
         }
 
-        // Подсчёт открытых сундуков и легенда внизу карты
+        // Подсчёт открытых сундуков и легенда внизу карты (+ заметка Свёртка Ромчика, если получен!)
         int chestCount = 0;
         for (int i = 0; i < chests.Count; i++)
             if ((openedChestsMask & (1 << i)) != 0) chestCount++;
 
         int shCount = (shortcutSwampVillage ? 1 : 0) + (shortcutJunkyardTower ? 1 : 0);
 
+        if (BogdanShop.Instance != null && BogdanShop.Instance.HasRomchikScroll)
+        {
+            BogdanUITheme.DrawOutlinedText(
+                new Rect(x + 18f, y + h - 106f, w - 36f, 22f),
+                "СВЁРТОК РОМЧИКА: Код «DONDON» — введи у Таблички древней легенды в Затопленной Пучине!",
+                10,
+                new Color(1f, 0.86f, 0.42f),
+                TextAnchor.MiddleCenter,
+                true,
+                false
+            );
+        }
+
         BogdanUITheme.DrawOutlinedText(
-            new Rect(x + 18f, y + h - 86f, w - 36f, 24f),
+            new Rect(x + 18f, y + h - 82f, w - 36f, 24f),
             "ТАЙНИКИ: " + chestCount + "/" + chests.Count + "   •   ШОРТКАТЫ: " + shCount + "/2   •   ЗЕЛЁНАЯ ЛИНИЯ — ШОРТКАТ   •   КРАСНАЯ — ЗАПЕЧАТАНО",
             10,
             new Color(0.86f, 0.84f, 0.74f),
@@ -986,8 +1124,8 @@ public class BogdanLabyrinth : MonoBehaviour
         );
 
         BogdanUITheme.DrawOutlinedText(
-            new Rect(x + 18f, y + h - 56f, w - 36f, 24f),
-            "[S] Синяя комната   [F] Кузница Билли   [$] Лавка Ромчика   [!] Живой босс   [TAB] Закрыть",
+            new Rect(x + 18f, y + h - 54f, w - 36f, 24f),
+            "[S] Синяя комната   [F] Кузница Билли   [$] Лавка Ромчика   [!] Босс   [*] Тайник   [TAB] Закрыть",
             11,
             new Color(0.95f, 0.84f, 0.56f),
             TextAnchor.MiddleCenter,

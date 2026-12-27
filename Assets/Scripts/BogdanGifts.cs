@@ -1312,7 +1312,7 @@ public class BogdanGifts : MonoBehaviour
 
         AnimateAltars(dt);
 
-        if (BogdanCutscenes.IsPlaying)
+        if (BogdanCutscenes.IsPlaying || BogdanAbyssBosses.IsCodePanelOpen)
             return;
 
         if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen)
@@ -1351,7 +1351,7 @@ public class BogdanGifts : MonoBehaviour
         if (skills)
             showSkills = !showSkills;
 
-        float reduction = count >= 11 ? 0.7f : 1;
+        float reduction = (count >= 11 ? 0.7f : 1f) * (BogdanShop.Instance != null ? BogdanShop.Instance.GiftsCooldownMult : 1f);
 
         spearCD -= dt;
         turnipCD -= dt;

@@ -29,24 +29,50 @@ public class BogdanStoryAndZones : MonoBehaviour
         Instance = this;
     }
 
-    public void ExitCustomZoneSilent()
+    public void SanitizeTransitionState(bool keepCutscene = false)
     {
-        customZone = -1;
-        shopReturnCustomZone = -1;
+        Time.timeScale = 1f;
         inDialogue = false;
         activeNPC = null;
         nearNPC = null;
         nearPortal = null;
+
+        if (!keepCutscene && BogdanCutscenes.Instance != null)
+            BogdanCutscenes.Instance.AbortCutsceneSilent();
+        if (BogdanForge.Instance != null)
+            BogdanForge.Instance.CloseMenu();
+        if (BogdanAbyssBosses.Instance != null)
+            BogdanAbyssBosses.Instance.CloseCodePanel();
+        if (BogdanHollowCombat.Instance != null)
+            BogdanHollowCombat.Instance.ResetTransientCombatState();
+
+        if (game != null)
+        {
+            game.enabled = true;
+            game.VelocityX = 0f;
+            game.VelocityY = 0f;
+            game.AttackTimer = 0f;
+            game.JumpBuffer = 0f;
+            game.Grounded = false;
+        }
+
+        portalCooldown = 0.65f;
+        if (BogdanLabyrinth.Instance != null)
+            BogdanLabyrinth.Instance.SetTransitionCooldown(0.65f);
+    }
+
+    public void ExitCustomZoneSilent()
+    {
+        customZone = -1;
+        shopReturnCustomZone = -1;
+        SanitizeTransitionState(false);
+
         if (activeBgSR != null)
             activeBgSR.gameObject.SetActive(false);
         if (BogdanAbyssBosses.Instance != null)
             BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
         if (BogdanShop.Instance != null)
             BogdanShop.Instance.OnExitShop();
-        if (BogdanForge.Instance != null)
-            BogdanForge.Instance.CloseMenu();
-        if (BogdanCutscenes.Instance != null)
-            BogdanCutscenes.Instance.AbortCutsceneSilent();
         if (BogdanGifts.Instance != null)
             BogdanGifts.Instance.ClearMissilesPublic();
         if (game != null)
@@ -182,45 +208,47 @@ public class BogdanStoryAndZones : MonoBehaviour
     {
         if (player == null) return;
 
+        // Гарантируем валидную точку возврата (нельзя запомнить Y=420 при backRoom=0!)
+        int safeBackRoom = (backRoom >= 0 && backRoom < 20) ? backRoom : 0;
+        float expectedFloor = BogdanLabyrinth.GetRoomFloorY(safeBackRoom);
+        float safeBackY = Mathf.Abs(backY - expectedFloor) <= 10f ? backY : expectedFloor;
+        float safeBackX = Mathf.Clamp(backX, -4f, 39f);
+
         if (zone == 23)
         {
-            shopReturnCustomZone = customZone;
-            shopReturnRoom = backRoom;
-            shopReturnX = backX;
-            shopReturnY = backY;
+            shopReturnCustomZone = (customZone >= 20 && customZone != 23) ? customZone : -1;
+            shopReturnRoom = safeBackRoom;
+            shopReturnX = shopReturnCustomZone >= 20 ? player.position.x : safeBackX;
+            shopReturnY = shopReturnCustomZone >= 20 ? player.position.y : safeBackY;
         }
-        else
+        else if (customZone < 20)
         {
-            returnRoom = backRoom;
-            returnX = backX;
-            returnY = backY;
+            returnRoom = safeBackRoom;
+            returnX = safeBackX;
+            returnY = safeBackY;
         }
+
+        SanitizeTransitionState(false);
 
         if (customZone == 22 && zone != 22 && BogdanAbyssBosses.Instance != null)
             BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
         if (customZone == 23 && zone != 23 && BogdanShop.Instance != null)
             BogdanShop.Instance.OnExitShop();
-        if (customZone == 20 && zone != 20 && BogdanForge.Instance != null)
-            BogdanForge.Instance.CloseMenu();
+        if (BogdanGifts.Instance != null)
+            BogdanGifts.Instance.ClearMissilesPublic();
 
         customZone = zone;
         if (expansion != null) expansion.enabled = false;
+        if (adventure != null) adventure.enabled = true;
 
         player.position = new Vector3(spawnX, spawnY + 0.15f, 0f);
+        BogdanLabyrinth.SyncRoomBoundsFor(zone);
         if (game != null)
-        {
-            game.VelocityX = 0f;
-            game.VelocityY = 0f;
-            game.Grounded = false;
-            game.MinWorldX = zone == 22 ? -4f : (zone == 23 ? -9.5f : -8f);
-            game.MaxWorldX = zone == 22 ? 88f : (zone == 23 ? 13.5f : 44f);
             game.RefreshUnderwaterState(true);
-        }
         if (adventure != null) adventure.AirJumpUsed = false;
         if (cam != null) cam.transform.position = new Vector3(spawnX, spawnY + 3f, -10f);
         if (zone == 22 && BogdanAbyssBosses.Instance != null) BogdanAbyssBosses.Instance.OnEnterAbyss();
         if (zone == 23 && BogdanShop.Instance != null) BogdanShop.Instance.OnEnterShop();
-        portalCooldown = 0.6f;
     }
 
     Texture2D LoadTex(string name)
@@ -502,37 +530,36 @@ public class BogdanStoryAndZones : MonoBehaviour
 
     void EnterCustomZone(int zone)
     {
+        if (player == null) return;
+
+        int cur = CurrentRoom();
         if (zone == 23)
         {
-            // Запоминаем точку возврата из Лавки отдельно (чтобы можно было войти из Пучины и вернуться обратно в Пучину!)
-            shopReturnCustomZone = customZone;
-            shopReturnRoom = CurrentRoom();
+            shopReturnCustomZone = (customZone >= 20 && customZone != 23) ? customZone : -1;
+            shopReturnRoom = (cur >= 0 && cur < 20) ? cur : 0;
             shopReturnX = player.position.x;
             shopReturnY = player.position.y;
         }
         else
         {
-            returnRoom = CurrentRoom();
-            returnX = player.position.x;
-            returnY = player.position.y;
+            returnRoom = (cur >= 0 && cur < 20) ? cur : 0;
+            float fl = BogdanLabyrinth.GetRoomFloorY(returnRoom);
+            returnX = Mathf.Clamp(player.position.x, -4f, 39f);
+            returnY = Mathf.Abs(player.position.y - fl) <= 10f ? player.position.y : fl;
         }
+
+        SanitizeTransitionState(false);
 
         customZone = zone;
         if (expansion != null) expansion.enabled = false;
-        // BogdanAdventure остаётся включённым, чтобы в доп. зонах работал двойной прыжок, опыт, карта и навыки
+        if (adventure != null) adventure.enabled = true;
 
         float y = zone == 20 ? SwampY : (zone == 21 ? JunkyardY : (zone == 22 ? AbyssY : ShopY));
         float startX = zone == 22 ? 2.5f : (zone == 23 ? -6.2f : 3f);
         player.position = new Vector3(startX, y + 0.15f, 0);
+        BogdanLabyrinth.SyncRoomBoundsFor(zone);
         if (game != null)
-        {
-            game.VelocityX = 0f;
-            game.VelocityY = 0f;
-            game.Grounded = false;
-            game.MinWorldX = zone == 22 ? -4f : (zone == 23 ? -9.5f : -8f);
-            game.MaxWorldX = zone == 22 ? 88f : (zone == 23 ? 13.5f : 44f);
             game.RefreshUnderwaterState(true);
-        }
         if (adventure != null)
             adventure.AirJumpUsed = false;
         if (cam != null)
@@ -541,12 +568,13 @@ public class BogdanStoryAndZones : MonoBehaviour
             BogdanAbyssBosses.Instance.OnEnterAbyss();
         if (zone == 23 && BogdanShop.Instance != null)
             BogdanShop.Instance.OnEnterShop();
-        portalCooldown = 0.6f;
     }
 
     void ExitCustomZone()
     {
+        if (player == null) return;
         int leaving = customZone;
+        SanitizeTransitionState(false);
 
         if (leaving == 23)
         {
@@ -558,36 +586,36 @@ public class BogdanStoryAndZones : MonoBehaviour
             // Если входили в Лавку из Затопленной Пучины (или другой доп. зоны) — возвращаем прямо туда
             if (shopReturnCustomZone >= 20 && shopReturnCustomZone != 23)
             {
-                customZone = shopReturnCustomZone;
+                int destCustom = shopReturnCustomZone;
+                customZone = destCustom;
                 shopReturnCustomZone = -1;
-                player.position = new Vector3(shopReturnX, shopReturnY + 0.15f, 0f);
-                if (game != null)
-                {
-                    game.VelocityX = 0f;
-                    game.VelocityY = 0f;
-                    game.Grounded = false;
-                    game.MinWorldX = customZone == 22 ? -4f : -8f;
-                    game.MaxWorldX = customZone == 22 ? 88f : 44f;
-                    game.RefreshUnderwaterState(true);
-                }
+                float destFloor = BogdanLabyrinth.GetRoomFloorY(destCustom);
+                float safeY = Mathf.Abs(shopReturnY - destFloor) <= 16f ? shopReturnY : destFloor;
+                player.position = new Vector3(shopReturnX, safeY + 0.15f, 0f);
+                BogdanLabyrinth.SyncRoomBoundsFor(destCustom);
+                if (game != null) game.RefreshUnderwaterState(true);
                 if (cam != null)
-                    cam.transform.position = new Vector3(shopReturnX, shopReturnY + 3f, -10f);
-                portalCooldown = 0.6f;
+                    cam.transform.position = new Vector3(shopReturnX, safeY + 3f, -10f);
                 return;
             }
 
             customZone = -1;
             shopReturnCustomZone = -1;
             if (activeBgSR != null) activeBgSR.gameObject.SetActive(false);
-            if (game != null) { game.MinWorldX = -8f; game.MaxWorldX = 44f; }
+
+            int safeRoom = (shopReturnRoom >= 0 && shopReturnRoom < 20) ? shopReturnRoom : 0;
+            float safeFloor = BogdanLabyrinth.GetRoomFloorY(safeRoom);
+            float sx = Mathf.Clamp(shopReturnX, -4f, 39f);
+            float sy = Mathf.Abs(shopReturnY - safeFloor) <= 10f ? shopReturnY : safeFloor;
+
             if (adventure != null)
             {
                 adventure.enabled = true;
-                adventure.PublicTravel(shopReturnRoom, shopReturnX, shopReturnY);
+                adventure.PublicTravel(safeRoom, sx, sy);
             }
+            BogdanLabyrinth.SyncRoomBoundsFor(safeRoom);
             if (game != null) game.RefreshUnderwaterState(true);
-            if (save != null && player != null) save.SyncLastState(player.position, shopReturnRoom);
-            portalCooldown = 0.6f;
+            if (save != null) save.SyncLastState(player.position, safeRoom);
             return;
         }
 
@@ -598,21 +626,23 @@ public class BogdanStoryAndZones : MonoBehaviour
             BogdanAbyssBosses.Instance.CleanupActiveEncounter(true);
         if (BogdanGifts.Instance != null)
             BogdanGifts.Instance.ClearMissilesPublic();
-        if (game != null)
-        {
-            game.MinWorldX = -8f;
-            game.MaxWorldX = 44f;
-        }
+
+        // Подбираем гарантированно безопасную основную комнату возврата
+        int targetRoom = (returnRoom >= 0 && returnRoom < 20) ? returnRoom : (leaving == 20 ? 1 : (leaving == 21 ? 4 : 0));
+        float targetFloor = BogdanLabyrinth.GetRoomFloorY(targetRoom);
+        float rx = Mathf.Abs(returnY - targetFloor) <= 10f ? Mathf.Clamp(returnX, -4f, 39f) : (leaving == 20 ? 14f : (leaving == 21 ? 22f : 10f));
+        float ry = Mathf.Abs(returnY - targetFloor) <= 10f ? returnY : targetFloor;
+
         if (adventure != null)
         {
             adventure.enabled = true;
-            adventure.PublicTravel(returnRoom, returnX, returnY);
+            adventure.PublicTravel(targetRoom, rx, ry);
         }
+        BogdanLabyrinth.SyncRoomBoundsFor(targetRoom);
         if (game != null)
             game.RefreshUnderwaterState(true);
-        if (save != null && player != null)
-            save.SyncLastState(player.position, returnRoom);
-        portalCooldown = 0.6f;
+        if (save != null)
+            save.SyncLastState(player.position, targetRoom);
     }
 
     void StartDialogue(StoryNPC npc)
@@ -787,7 +817,7 @@ public class BogdanStoryAndZones : MonoBehaviour
             }
         }
 
-        if (BogdanForge.IsOpen || BogdanCutscenes.IsPlaying || BogdanShop.IsRomanDuelActive)
+        if (BogdanForge.IsOpen || BogdanCutscenes.IsPlaying || BogdanShop.IsRomanDuelActive || BogdanAbyssBosses.IsCodePanelOpen)
         {
             nearNPC = null;
             nearPortal = null;
@@ -887,7 +917,7 @@ public class BogdanStoryAndZones : MonoBehaviour
         }
 
         // Подсказка [E]
-        if (!inDialogue && !BogdanForge.IsOpen && !BogdanShop.IsRomanDuelActive && (nearNPC != null || nearPortal != null))
+        if (!inDialogue && !BogdanForge.IsOpen && !BogdanShop.IsRomanDuelActive && !BogdanAbyssBosses.IsCodePanelOpen && (nearNPC != null || nearPortal != null))
         {
             string txt = nearNPC != null ? "[E] ПОГОВОРИТЬ: " + nearNPC.name : "[E] " + nearPortal.label;
             BogdanUITheme.DrawPromptBanner(txt, 118f);
