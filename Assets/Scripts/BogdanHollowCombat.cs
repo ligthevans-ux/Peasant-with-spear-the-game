@@ -108,7 +108,7 @@ public class BogdanHollowCombat : MonoBehaviour
     {
         if (!ready || dashTimer > 0f || slashTimer > 0f || slashCooldown > 0f)
             return false;
-        if (BogdanStoryAndZones.IsInDialogue)
+        if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen)
             return false;
         int state = apocalypse != null ? apocalypse.State : 0;
         if ((state != 2 && state != 3) || (save != null && save.Inside) || Time.timeScale <= 0f)
@@ -490,7 +490,7 @@ public class BogdanHollowCombat : MonoBehaviour
 
         healFlash = Mathf.MoveTowards(healFlash, 0f, Time.unscaledDeltaTime * 1.4f);
 
-        if ((state != 2 && state != 3) || inside || Time.timeScale <= 0f || BogdanStoryAndZones.IsInDialogue)
+        if ((state != 2 && state != 3) || inside || Time.timeScale <= 0f || BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen)
         {
             focusing = false;
             focusProgress = 0f;
@@ -785,12 +785,10 @@ public class BogdanHollowCombat : MonoBehaviour
 
                         if (vulnerable)
                         {
-                            game.KnightDead = true;
-                            knight.gameObject.SetActive(false);
-                            game.PublicShowMessage(
-                                "ТЕОРЕМА ДОКАЗАНА\nКрестьянин с копьём может победить элитного рыцаря.", 7f);
+                            bool killed = game.DamageKnight(dmg);
                             OnSuccessfulSlashHit(kHead, true);
-                            AddSoul(36f);
+                            if (killed)
+                                AddSoul(36f);
                         }
                         else
                         {
@@ -924,7 +922,9 @@ public class BogdanHollowCombat : MonoBehaviour
         if (focusProgress >= 1f)
         {
             focusProgress = 0f;
-            int healAmt = BogdanShop.Instance != null ? BogdanShop.Instance.FocusHealAmount : 1;
+            int baseHeal = BogdanShop.Instance != null ? BogdanShop.Instance.FocusHealAmount : 1;
+            float forgeHealMult = BogdanForge.Instance != null ? BogdanForge.Instance.HealPowerMult : 1f;
+            int healAmt = Mathf.Max(baseHeal, Mathf.RoundToInt(baseHeal * forgeHealMult));
             int newHP = Mathf.Min(maxHP, currentHP + healAmt);
 
             if (state == 3)

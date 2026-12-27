@@ -1321,8 +1321,9 @@ public class BogdanCampaign : MonoBehaviour
         if (id < 0 || id >= bossHP.Length)
             return;
 
-        apocalypse.BossMaxHP = bossHP[id];
-        apocalypse.BossHP = bossHP[id];
+        int scaledBossHP = BogdanBossScaling.ScaleHP(bossHP[id], apocalypse.ActiveBossScale);
+        apocalypse.BossMaxHP = scaledBossHP;
+        apocalypse.BossHP = scaledBossHP;
 
         battlePlatforms =
             new GameObject("Unique Boss Arena").transform;

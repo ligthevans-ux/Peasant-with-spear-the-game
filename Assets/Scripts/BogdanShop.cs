@@ -262,6 +262,9 @@ public class BogdanShop : MonoBehaviour
     public Sprite ShopBackgroundSprite => spShopBg;
     public Sprite ShopFloorSprite => spShopFloor;
     public bool WardShieldReady => wardShieldReady;
+    public int BonusMaxHP => 20 * owned[1];
+    public float DashCooldownMult => Mathf.Pow(0.75f, owned[3]);
+    public int TotalCombatStacks => owned[0] + owned[1] + owned[2] + owned[3] + owned[4] + owned[5] + owned[6] + owned[7] + owned[9];
     public float MoveSpeedMult => 1f + 0.12f * owned[2];
     public float DashBonusIFrames => 0.08f * owned[3];
     public float SpearReachMult => 1f + 0.20f * owned[4];
@@ -277,10 +280,14 @@ public class BogdanShop : MonoBehaviour
 
     public int ComputeSpearDamage(int baseDamage)
     {
-        if (owned[0] <= 0)
+        float forgeMult = BogdanForge.Instance != null ? BogdanForge.Instance.SpearDamageMult : 1f;
+        float shopMult = 1f + 0.15f * owned[0];
+        float totalMult = forgeMult * shopMult;
+
+        if (totalMult <= 1.0001f)
             return baseDamage;
 
-        float scaled = baseDamage * (1f + 0.15f * owned[0]);
+        float scaled = baseDamage * totalMult;
         spearDamageAccum += scaled;
         int finalDmg = Mathf.Max(baseDamage, Mathf.FloorToInt(spearDamageAccum + 0.0001f));
         spearDamageAccum = Mathf.Max(0f, spearDamageAccum - finalDmg);
@@ -668,8 +675,7 @@ public class BogdanShop : MonoBehaviour
 
     void ApplyPassiveModifiers()
     {
-        BogdanHollowCombat.BonusMaxHP = 20 * owned[1];
-        BogdanHollowCombat.DashCooldownMult = Mathf.Pow(0.75f, owned[3]);
+        BogdanForge.RecomputeSharedModifiers();
         BogdanHollowCombat.SlashRangeMult = 1f + 0.20f * owned[4];
         BogdanHollowCombat.FocusSpeedMult = 1f + 0.30f * owned[7];
     }
@@ -677,11 +683,13 @@ public class BogdanShop : MonoBehaviour
     void HealPlayer(int amount)
     {
         if (amount <= 0) return;
+        float healMult = BogdanForge.Instance != null ? BogdanForge.Instance.HealPowerMult : 1f;
+        int finalAmt = Mathf.Max(amount, Mathf.RoundToInt(amount * healMult));
         int maxHP = hollow != null ? hollow.GetMaxPlayerHP() : (5 + BogdanHollowCombat.BonusMaxHP);
         if (apocalypse != null && apocalypse.State == 3)
-            apocalypse.PlayerHP = Mathf.Min(maxHP, apocalypse.PlayerHP + amount);
+            apocalypse.PlayerHP = Mathf.Min(maxHP, apocalypse.PlayerHP + finalAmt);
         else if (expansion != null)
-            expansion.HP = Mathf.Min(maxHP, expansion.HP + amount);
+            expansion.HP = Mathf.Min(maxHP, expansion.HP + finalAmt);
     }
 
     // ---------------------------------------------------------

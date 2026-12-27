@@ -40,6 +40,7 @@ public class BogdanApocalypse : MonoBehaviour
     public bool AirJumpUsed { get => airJumpUsed; set => airJumpUsed = value; }
     public Transform BossTransform => boss;
     public Transform SecondSpear => secondSpear;
+    public BogdanBossScaling.BossScaleInfo ActiveBossScale => activeScale;
     public void PublicWinBoss() => WinBoss();
     public void PublicUpdateSecondSpear() => UpdateSecondSpear();
     public void PublicNotice(string text) => Notice(text);
@@ -90,6 +91,9 @@ public class BogdanApocalypse : MonoBehaviour
     int hp;
     int maxHP;
     int playerHP;
+    BogdanBossScaling.BossScaleInfo activeScale;
+    int lastVictoryGold = 25;
+    int lastVictoryXP = 45;
 
     float attackTimer;
     float attackDelay;
@@ -485,6 +489,8 @@ public class BogdanApocalypse : MonoBehaviour
         wonLastBoss = false;
         if (BogdanShop.Instance != null)
             BogdanShop.Instance.ResetRunUpgrades(false);
+        if (BogdanForge.Instance != null)
+            BogdanForge.Instance.ResetForgeUpgrades(false);
         UpdateSecondSpear();
     }
 
@@ -728,11 +734,13 @@ public class BogdanApocalypse : MonoBehaviour
         if (cam != null)
             cam.transform.position = new Vector3(center, floor + 3, -10);
 
-        maxHP = id == 12 ? 36 : 7 + id;
+        activeScale = BogdanBossScaling.GetBossScale();
+        int baseHP = id == 12 ? 36 : 7 + id;
+        maxHP = BogdanBossScaling.ScaleHP(baseHP, activeScale);
         hp = maxHP;
         playerHP = BogdanHollowCombat.Instance != null ? BogdanHollowCombat.Instance.GetMaxPlayerHP() : 5;
 
-        attackTimer = 2.2f;
+        attackTimer = 2.2f * activeScale.cooldownMult;
         attackDelay = 0;
         warningTimer = 0;
         phase = 0;
@@ -943,7 +951,8 @@ public class BogdanApocalypse : MonoBehaviour
             return;
         }
 
-        playerHP--;
+        int dmg = Mathf.Clamp(activeScale.bossDamage, 1, BogdanBossScaling.MaxBossDamage);
+        playerHP -= dmg;
         invulnerability = 1.05f;
         hurtTimer = 0.24f;
 
@@ -1087,9 +1096,10 @@ public class BogdanApocalypse : MonoBehaviour
 
         if (attackTimer <= 0 && warningTimer <= 0)
         {
-            warningTimer = secondPhase ? 0.37f : 0.58f;
+            float baseWarn = secondPhase ? 0.45f : 0.58f;
+            warningTimer = BogdanBossScaling.ScaleTelegraph(baseWarn, activeScale);
             attackDelay = warningTimer;
-            attackTimer = secondPhase ? 1.45f : 2.15f;
+            attackTimer = (secondPhase ? 1.45f : 2.15f) * activeScale.cooldownMult;
         }
 
         if (warningTimer > 0)
@@ -1180,14 +1190,15 @@ public class BogdanApocalypse : MonoBehaviour
         if (music != null) music.Stop();
         if (fx != null) fx.PlayOneShot(victory, 0.85f);
 
+        int scaledGold = BogdanBossScaling.ScaleReward(25, activeScale);
+        lastVictoryGold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(scaledGold) : scaledGold;
+        lastVictoryXP = BogdanBossScaling.ScaleReward(45, activeScale);
+
         if (expansion != null)
-        {
-            int rewardGold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(25) : 25;
-            expansion.Coins += rewardGold;
-        }
+            expansion.Coins += lastVictoryGold;
 
         if (adventure != null)
-            adventure.PublicAddXP(45);
+            adventure.PublicAddXP(lastVictoryXP);
 
         UpdateSecondSpear();
     }
@@ -1641,7 +1652,7 @@ public class BogdanApocalypse : MonoBehaviour
         {
             BogdanUITheme.DrawBossHPBar(
                 "apocalypse_" + bossID,
-                names[bossID] + (secondPhase ? " — II" : ""),
+                BogdanBossScaling.FormatBossName(names[bossID] + (secondPhase ? " — II" : ""), activeScale.tier),
                 hp,
                 maxHP,
                 secondPhase,
@@ -1702,7 +1713,7 @@ public class BogdanApocalypse : MonoBehaviour
 
             Text(bossID == 12 ? "БОГ ПОВЕРЖЕН" : "АПОСТОЛ ПОВЕРЖЕН", 0, h * 0.20f, w, 58, 28, C("F1D196"));
             Text(deaths[bossID], w * 0.12f, h * 0.35f, w * 0.76f, 80, 16, C("E2D6C4"));
-            Text("+25 ЗОЛОТА      +45 ОПЫТА", 0, h * 0.53f, w, 40, 16, C("E8B961"));
+            Text("+" + lastVictoryGold + " ЗОЛОТА      +" + lastVictoryXP + " ОПЫТА", 0, h * 0.53f, w, 40, 16, C("E8B961"));
 
             if (CountDefeated() == 12 && bossID != 12)
                 Text("ПОЛУЧЕНО ВТОРОЕ КОПЬЁ", 0, h * 0.62f, w, 40, 20, C("FFEBC0"));

@@ -57,8 +57,22 @@ public class BogdanGifts : MonoBehaviour
 
     float unlockTimer;
     string unlocked = "";
+    float giftDamageAccum;
 
     bool showSkills;
+
+    int ScaleGiftDamage(int baseDamage)
+    {
+        float mult = BogdanForge.Instance != null ? BogdanForge.Instance.GiftsDamageMult : 1f;
+        if (mult <= 1.0001f)
+            return baseDamage;
+
+        float scaled = baseDamage * mult;
+        giftDamageAccum += scaled;
+        int finalDmg = Mathf.Max(baseDamage, Mathf.FloorToInt(giftDamageAccum + 0.0001f));
+        giftDamageAccum = Mathf.Max(0f, giftDamageAccum - finalDmg);
+        return finalDmg;
+    }
 
     readonly string[] skillNames =
     {
@@ -622,7 +636,7 @@ public class BogdanGifts : MonoBehaviour
         m.velocity = Vector3.right * facing * 17f;
 
         m.type = 0;
-        m.damage = count >= 6 ? 3 : 2;
+        m.damage = ScaleGiftDamage(count >= 6 ? 3 : 2);
         m.life = 1.15f;
 
         missiles.Add(m);
@@ -740,7 +754,7 @@ public class BogdanGifts : MonoBehaviour
         {
             auraHitTimer = 0.62f;
 
-            AreaDamage(center, 2.75f, 1);
+            AreaDamage(center, 2.75f, ScaleGiftDamage(1));
         }
 
         if (auraTime <= 0)
@@ -808,7 +822,7 @@ public class BogdanGifts : MonoBehaviour
         m.velocity = Vector3.down * 15;
 
         m.type = 2;
-        m.damage = 1;
+        m.damage = ScaleGiftDamage(1);
         m.life = 0.85f;
 
         missiles.Add(m);
@@ -950,7 +964,7 @@ public class BogdanGifts : MonoBehaviour
 
         Vector3 position = m.root.position;
 
-        AreaDamage(position, radius, 4);
+        AreaDamage(position, radius, ScaleGiftDamage(4));
 
         Burst(position, 30, "FFB64D");
         Burst(position, 18, "FFF0A6");
@@ -1268,7 +1282,7 @@ public class BogdanGifts : MonoBehaviour
 
         AnimateAltars(dt);
 
-        if (BogdanStoryAndZones.IsInDialogue)
+        if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen)
         {
             UpdateAura(dt);
             UpdateRain(dt);
