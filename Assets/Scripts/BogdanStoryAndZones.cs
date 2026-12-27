@@ -714,11 +714,19 @@ public class BogdanStoryAndZones : MonoBehaviour
             }
         }
 
+        if (BogdanForge.IsOpen)
+        {
+            nearNPC = null;
+            nearPortal = null;
+            return;
+        }
+
         int room = CurrentRoom();
         nearNPC = null;
         foreach (StoryNPC npc in npcs)
         {
-            if (npc.room == room && Mathf.Abs(player.position.x - npc.x) < 1.8f && Mathf.Abs(player.position.y - npc.y) < 1.8f)
+            float npcRadius = (npc.room == 20 && Mathf.Abs(npc.x - 20f) < 0.5f) ? 1.45f : 1.8f;
+            if (npc.room == room && Mathf.Abs(player.position.x - npc.x) < npcRadius && Mathf.Abs(player.position.y - npc.y) < 1.8f)
             {
                 nearNPC = npc;
                 break;
@@ -806,7 +814,7 @@ public class BogdanStoryAndZones : MonoBehaviour
         }
 
         // Подсказка [E]
-        if (!inDialogue && (nearNPC != null || nearPortal != null))
+        if (!inDialogue && !BogdanForge.IsOpen && (nearNPC != null || nearPortal != null))
         {
             string txt = nearNPC != null ? "[E] ПОГОВОРИТЬ: " + nearNPC.name : "[E] " + nearPortal.label;
             BogdanUITheme.DrawPromptBanner(txt, 118f);

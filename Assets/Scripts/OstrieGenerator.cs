@@ -79,6 +79,14 @@ public class OstrieGenerator : MonoBehaviour
     float knightTimer;
     float messageTimer;
 
+    // Автолевелинг Сира Вельвета
+    int velvetHP = 1;
+    int velvetMaxHP = 1;
+    int velvetTier = 1;
+    float velvetCooldownMult = 1f;
+    float velvetFlashTimer;
+    bool velvetEngaged;
+
     // --- ПОДВОДНАЯ ФИЗИКА (MARIO-STYLE) ---
     int waterZoneCount;
     int manualWaterCount;
@@ -131,6 +139,56 @@ public class OstrieGenerator : MonoBehaviour
     public float MinWorldX { get => minWorldX; set => minWorldX = value; }
     public float MaxWorldX { get => maxWorldX; set => maxWorldX = value; }
     public void PublicShowMessage(string text, float duration) => ShowMessage(text, duration);
+
+    public bool DamageKnight(int damage)
+    {
+        if (knightDead || knight == null)
+            return false;
+
+        if (!velvetEngaged)
+        {
+            var sc = BogdanBossScaling.GetBossScale();
+            velvetTier = sc.tier;
+            velvetMaxHP = Mathf.Clamp(1 + (sc.tier - 1) / 2, 1, 5);
+            velvetHP = velvetMaxHP;
+            velvetCooldownMult = sc.cooldownMult;
+            velvetEngaged = true;
+        }
+
+        velvetHP -= Mathf.Max(1, damage);
+        velvetFlashTimer = 0.16f;
+
+        if (velvetHP <= 0)
+        {
+            velvetHP = 0;
+            knightDead = true;
+            knight.gameObject.SetActive(false);
+
+            // Бонусная масштабируемая награда при усиленном тире Сира Вельвета
+            var sc = BogdanBossScaling.GetBossScale();
+            if (sc.tier >= 2)
+            {
+                int baseGold = BogdanBossScaling.ScaleReward(15, sc);
+                int gold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(baseGold) : baseGold;
+                int xp = BogdanBossScaling.ScaleReward(25, sc);
+                if (BogdanExpansion.Instance != null)
+                    BogdanExpansion.Instance.Coins += gold;
+                if (BogdanAdventure.Instance != null)
+                    BogdanAdventure.Instance.PublicAddXP(xp);
+            }
+
+            ShowMessage(
+                "ТЕОРЕМА ДОКАЗАНА\n" +
+                "Крестьянин с копьём может победить элитного рыцаря.",
+                7);
+            return true;
+        }
+
+        float dist = knight.position.x - (player != null ? player.position.x : 0f);
+        velocityX = -Mathf.Sign(dist == 0f ? 1f : dist) * 5.2f;
+        ShowMessage("УДАР ПРОБИЛ КИРАСУ! ОСТАЛОСЬ ХП: " + velvetHP, 1.3f);
+        return false;
+    }
 
     public void AddManualWaterZone() => manualWaterCount++;
     public void RemoveManualWaterZone() => manualWaterCount = Mathf.Max(0, manualWaterCount - 1);
@@ -966,7 +1024,7 @@ void AnimateBogdan(float dt, float thrust)
         float dt = Time.deltaTime;
         justJumpedFromGround = false;
 
-        if (BogdanStoryAndZones.IsInDialogue)
+        if (BogdanStoryAndZones.IsInDialogue || BogdanForge.IsOpen)
         {
             velocityX = 0f;
             attackTimer = Mathf.Max(0f, attackTimer - dt);
@@ -1033,13 +1091,15 @@ void AnimateBogdan(float dt, float thrust)
         swimStrokeTimer = Mathf.Max(0f, swimStrokeTimer - dt);
 
         float shopSpeedMult = BogdanShop.Instance != null ? BogdanShop.Instance.MoveSpeedMult : 1f;
+        float forgeSpeedMult = BogdanForge.Instance != null ? BogdanForge.Instance.MoveSpeedMult : 1f;
+        float totalSpeedMult = shopSpeedMult * forgeSpeedMult;
         bool hasWaterGills = BogdanShop.Instance != null && BogdanShop.Instance.HasWaterGills;
         float swimBoostMult = BogdanShop.Instance != null ? BogdanShop.Instance.SwimImpulseMult : 1f;
 
         if (underwater)
         {
             float waterSpd = hasWaterGills ? 1.0f : UnderwaterSpeedMult;
-            float targetVx = input * speed * waterSpd * shopSpeedMult;
+            float targetVx = input * speed * waterSpd * totalSpeedMult;
             float rate = input != 0 ? UnderwaterAccel : UnderwaterDrag;
             velocityX = Mathf.MoveTowards(velocityX, targetVx, rate * dt);
 
@@ -1060,7 +1120,7 @@ void AnimateBogdan(float dt, float thrust)
         {
             velocityX = Mathf.MoveTowards(
                 velocityX,
-                input * speed * shopSpeedMult,
+                input * speed * totalSpeedMult,
                 55f * dt);
 
             if (grounded)
@@ -1193,17 +1253,39 @@ void AnimateBogdan(float dt, float thrust)
         if (knightDead || knight == null || knightBody == null)
             return;
 
+        if (velvetFlashTimer > 0f)
+        {
+            velvetFlashTimer = Mathf.Max(0f, velvetFlashTimer - dt);
+            float pulse = 1f + velvetFlashTimer * 0.45f;
+            knightBody.localScale = new Vector3(pulse, pulse, 1f);
+        }
+        else if (knightBody.localScale != Vector3.one)
+        {
+            knightBody.localScale = Vector3.one;
+        }
+
         float distance = knight.position.x - player.position.x;
         float dy = Mathf.Abs(player.position.y - knight.position.y);
 
         if (Mathf.Abs(distance) > 8 || dy > 5f)
         {
             knightTimer = 0;
+            velvetEngaged = false;
             knightBody.localPosition = Vector3.zero;
             return;
         }
 
-        knightTimer += dt;
+        if (!velvetEngaged)
+        {
+            var sc = BogdanBossScaling.GetBossScale();
+            velvetTier = sc.tier;
+            velvetMaxHP = Mathf.Clamp(1 + (sc.tier - 1) / 2, 1, 5);
+            velvetHP = velvetMaxHP;
+            velvetCooldownMult = sc.cooldownMult;
+            velvetEngaged = true;
+        }
+
+        knightTimer += dt / Mathf.Max(BogdanBossScaling.MinCooldownMultiplier, velvetCooldownMult);
 
         float cycle = knightTimer % 4f;
 
@@ -1227,13 +1309,10 @@ void AnimateBogdan(float dt, float thrust)
 
             if (vulnerable)
             {
-                knightDead = true;
-                knight.gameObject.SetActive(false);
-
-                ShowMessage(
-                    "ТЕОРЕМА ДОКАЗАНА\n" +
-                    "Крестьянин с копьём может победить элитного рыцаря.",
-                    7);
+                int dmg = BogdanShop.Instance != null ? BogdanShop.Instance.ComputeSpearDamage(1) : 1;
+                DamageKnight(dmg);
+                if (BogdanShop.Instance != null)
+                    BogdanShop.Instance.OnSpearHitEnemyOrBoss();
             }
             else
             {
@@ -1267,6 +1346,7 @@ void AnimateBogdan(float dt, float thrust)
         velocityX = 0;
         velocityY = 0;
         knightTimer = 0;
+        velvetEngaged = false;
         attackTimer = 0;
         grounded = false;
         RefreshUnderwaterState(true);
@@ -1353,11 +1433,12 @@ void AnimateBogdan(float dt, float thrust)
             Mathf.Abs(player.position.x - knight.position.x) < 8f &&
             Mathf.Abs(player.position.y - knight.position.y) < 5f)
         {
+            int displayTier = velvetEngaged ? velvetTier : BogdanBossScaling.GetBossScale().tier;
             BogdanUITheme.DrawBossHPBar(
                 "sir_velvet",
-                "СИР ВЕЛЬВЕТ — ЭЛИТНЫЙ РЫЦАРЬ",
-                1,
-                1,
+                BogdanBossScaling.FormatBossName("СИР ВЕЛЬВЕТ — ЭЛИТНЫЙ РЫЦАРЬ", displayTier),
+                velvetHP,
+                Mathf.Max(1, velvetMaxHP),
                 false,
                 false,
                 C("8C1F2E"),

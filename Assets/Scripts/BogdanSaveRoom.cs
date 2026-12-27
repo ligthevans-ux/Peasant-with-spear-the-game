@@ -76,6 +76,10 @@ public class BogdanSaveRoom : MonoBehaviour
     Transform monitor;
     Transform chair;
 
+    readonly List<Transform> roomDust = new List<Transform>();
+    readonly List<SpriteRenderer> roomDustSR = new List<SpriteRenderer>();
+    readonly List<Vector4> roomDustData = new List<Vector4>();
+
     GUIStyle labelStyle;
 
     BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
@@ -211,123 +215,96 @@ public class BogdanSaveRoom : MonoBehaviour
         return Box(name, x, roomY + y, w, h, color, order);
     }
 
+    Sprite LoadSaveRoomSprite(string name, float ppu, Vector2 pivot, FilterMode filter)
+    {
+        Texture2D tex = Resources.Load<Texture2D>("SaveRoom/" + name);
+        if (tex == null)
+        {
+            Sprite sp = Resources.Load<Sprite>("SaveRoom/" + name);
+            if (sp != null) tex = sp.texture;
+        }
+        if (tex == null) return null;
+        tex.filterMode = filter;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), pivot, ppu, 0, SpriteMeshType.FullRect);
+    }
+
     void BuildRoom()
     {
-        RoomBox("Blue wall", 0, 4, 150, 25, "244B86", -30);
-
-        for (int i = 0; i < 20; i++)
-        {
-            Color col = Color.Lerp(C("18345F"), C("3C74B7"), i / 19f);
-            Transform strip = RoomBox("Wallpaper", 0, i * 0.45f, 150, 0.46f, "FFFFFF", -29);
-            strip.GetComponent<SpriteRenderer>().color = col;
-        }
-
-        for (int i = -35; i <= 35; i++)
-            RoomBox("Wallpaper seam", i * 0.65f, 4.3f, 0.025f, 8.6f, "182F553F", -26);
-
-        RoomBox("Ceiling", 0, 8.4f, 150, 0.4f, "A8BAD2", -10);
-        RoomBox("Ceiling shadow", 0, 8.15f, 150, 0.12f, "617D9E", -9);
-
-        RoomBox("Floor", 0, -3, 150, 6, "392B2B", 0);
-        RoomBox("Floor surface", 0, -0.12f, 150, 0.24f, "967053", 2);
-        RoomBox("Baseboard", 0, 0.17f, 150, 0.34f, "B2B4AD", -5);
-
-        for (int i = -30; i < 30; i++)
-            RoomBox("Wood plank", i * 1.4f, -0.6f, 1.36f, 0.65f, i % 2 == 0 ? "694735" : "79533C", 1);
-
         platforms.Add(new Rect(-60, roomY - 6, 120, 6));
 
-        // Окно
-        RoomBox("Window frame", -5, 4.8f, 4.4f, 4.6f, "C2D3E2", -20);
-        RoomBox("Night sky", -5, 4.8f, 4.05f, 4.2f, "101C38", -19);
+        // Тёмный обрамляющий фон за пределами комнаты (для ультрашироких экранов)
+        RoomBox("Outer void", 0, 4f, 150, 32, "0B1220", -35);
 
-        for (int i = 0; i < 35; i++)
-            RoomBox("Star", Random.Range(-6.9f, -3.1f), Random.Range(4.4f, 6.8f), 0.04f, 0.04f, "CDDBFF", -18);
+        Sprite bgSp = LoadSaveRoomSprite("saveroom_bg", 19.2f, new Vector2(0.5f, 38f / 208f), FilterMode.Point);
+        Sprite deskSp = LoadSaveRoomSprite("saveroom_desk", 22f, new Vector2(0.5f, 2f / 80f), FilterMode.Point);
+        Sprite glowSp = LoadSaveRoomSprite("saveroom_glow", 64f, new Vector2(0.5f, 0.5f), FilterMode.Bilinear);
 
-        for (int i = 0; i < 7; i++)
+        if (bgSp != null)
         {
-            float x = -6.75f + i * 0.58f;
-            float h = Random.Range(0.8f, 2.2f);
-            RoomBox("Apartment", x, 2.7f + h / 2, 0.54f, h, "27344D", -17);
-
-            for (int j = 0; j < 4; j++)
-            {
-                if (j * 0.34f + 0.2f < h)
-                    RoomBox("Apartment light", x, 2.9f + j * 0.34f, 0.16f, 0.14f, Random.value > 0.5f ? "F8C877" : "486081", -16);
-            }
+            GameObject bgObj = new GameObject("SaveRoom Pixel Interior");
+            bgObj.transform.position = new Vector3(0f, roomY, 0f);
+            SpriteRenderer bgSR = bgObj.AddComponent<SpriteRenderer>();
+            bgSR.sprite = bgSp;
+            bgSR.sortingOrder = -15;
+        }
+        else
+        {
+            RoomBox("Fallback wall", 0, 4f, 20f, 10f, "1E3B6B", -20);
+            RoomBox("Fallback floor", 0, -0.5f, 20f, 1f, "5D4230", 0);
         }
 
-        RoomBox("Window divider", -5, 4.8f, 0.14f, 4.4f, "D4E0E9", -15);
-        RoomBox("Window divider", -5, 4.9f, 4.2f, 0.14f, "D4E0E9", -15);
-        RoomBox("Windowsill", -5, 2.5f, 4.8f, 0.23f, "C6D7E1", -14);
+        if (deskSp != null)
+        {
+            GameObject deskObj = new GameObject("SaveRoom Pixel Desk");
+            deskObj.transform.position = new Vector3(2.0f, roomY, 0f);
+            SpriteRenderer deskSR = deskObj.AddComponent<SpriteRenderer>();
+            deskSR.sprite = deskSp;
+            deskSR.sortingOrder = 8;
+            chair = deskObj.transform;
+        }
 
-        for (int i = 0; i < 12; i++)
-            RoomBox("Radiator", -6.65f + i * 0.3f, 1.15f, 0.24f, 1.45f, "A5B8C5", -10);
+        // Тёпло-зелёное свечение от экрана монитора с кодом (пульсирует в Update)
+        GameObject monGlow = new GameObject("SaveRoom Monitor Glow");
+        monGlow.transform.position = new Vector3(2.2f, roomY + 2.65f, 0f);
+        monGlow.transform.localScale = new Vector3(4.8f, 3.6f, 1f);
+        monitorSR = monGlow.AddComponent<SpriteRenderer>();
+        monitorSR.sprite = glowSp != null ? glowSp : pixel;
+        monitorSR.color = new Color(0.28f, 0.94f, 0.62f, 0.30f);
+        monitorSR.sortingOrder = 10;
+        monitor = monGlow.transform;
 
-        RoomBox("Carpet", 1, 0.035f, 7.3f, 0.07f, "742E3E", 3);
-        RoomBox("Carpet pattern", 1, 0.075f, 6.7f, 0.04f, "D4A55A", 4);
+        // Мягкий лунный свет из ночного окна слева
+        GameObject winGlow = new GameObject("SaveRoom Window Moonlight");
+        winGlow.transform.position = new Vector3(-4.8f, roomY + 4.4f, 0f);
+        winGlow.transform.localScale = new Vector3(6.4f, 5.4f, 1f);
+        SpriteRenderer winSR = winGlow.AddComponent<SpriteRenderer>();
+        winSR.sprite = glowSp != null ? glowSp : pixel;
+        winSR.color = new Color(0.42f, 0.68f, 1f, 0.24f);
+        winSR.sortingOrder = -10;
 
-        // Стол
-        RoomBox("Desk left", 0.1f, 0.8f, 0.25f, 1.6f, "59402F", 5);
-        RoomBox("Desk right", 4.3f, 0.8f, 0.25f, 1.6f, "59402F", 5);
-        RoomBox("Desk", 2.2f, 1.65f, 4.9f, 0.22f, "986D47", 6);
-        RoomBox("Desk edge", 2.2f, 1.75f, 4.9f, 0.07f, "C39D72", 7);
-
-        // ПК
-        RoomBox("PC case", 3.6f, 0.78f, 0.85f, 1.5f, "171D29", 7);
-        RoomBox("PC front", 3.7f, 0.8f, 0.52f, 1.35f, "282F3B", 8);
-        RoomBox("Power LED", 3.7f, 1.25f, 0.09f, 0.09f, "58D2FF", 9);
-
-        for (int i = 0; i < 8; i++)
-            RoomBox("Vent", 3.7f, 0.25f + i * 0.09f, 0.38f, 0.035f, "11141C", 9);
-
-        for (int i = 0; i < 7; i++)
-            RoomBox("Monitor glow", 2.15f, 3.2f, 2.7f + i * 0.48f, 1.8f + i * 0.39f, "73BAFF0B", -2);
-
-        RoomBox("Stand", 2.15f, 2.02f, 0.24f, 0.55f, "1D202A", 7);
-        RoomBox("Stand base", 2.15f, 1.83f, 1.18f, 0.1f, "121722", 8);
-        RoomBox("Monitor frame", 2.15f, 3.05f, 2.9f, 1.85f, "11141D", 8);
-        monitor = RoomBox("Monitor screen", 2.15f, 3.08f, 2.66f, 1.57f, "356DA4", 9);
-
-        RoomBox("Taskbar", 2.15f, 2.37f, 2.66f, 0.15f, "1C3859", 10);
-        for (int i = 0; i < 5; i++)
-            RoomBox("Desktop icon", 1.05f, 3.65f - i * 0.25f, 0.14f, 0.14f, i % 2 == 0 ? "DAC85F" : "E1EAF4", 10);
-
-        RoomBox("Game window", 2.4f, 3.12f, 1.62f, 1.05f, "16212C", 10);
-        RoomBox("Game title", 2.4f, 3.58f, 1.62f, 0.13f, "ABBBCD", 11);
-        RoomBox("Play button", 2.4f, 3.07f, 0.85f, 0.19f, "59884C", 11);
-
-        RoomBox("Keyboard", 1.3f, 1.86f, 1.55f, 0.12f, "191D26", 11);
-        for (int i = 0; i < 12; i++)
-            RoomBox("Key", 0.62f + i * 0.12f, 1.94f, 0.09f, 0.05f, "596472", 12);
-
-        RoomBox("Mouse", 2.55f, 1.88f, 0.28f, 0.17f, "16191F", 12);
-        RoomBox("Water bottle", 4.12f, 2.13f, 0.3f, 0.7f, "8AC9E8", 11);
-        RoomBox("Bottle cap", 4.12f, 2.53f, 0.18f, 0.13f, "254D99", 12);
-        RoomBox("Bottle label", 4.12f, 2.14f, 0.31f, 0.23f, "DCECF6", 12);
-
-        chair = RoomBox("Gaming chair", 0.15f, 1.35f, 0.38f, 1.85f, "171A22", 13);
-        chair.rotation = Quaternion.Euler(0, 0, 8);
-        RoomBox("Chair padding", 0.31f, 1.5f, 0.22f, 1.25f, "30343E", 14);
-        RoomBox("Chair seat", 0.62f, 0.78f, 1.22f, 0.29f, "20242E", 14);
-        RoomBox("Chair leg", 0.62f, 0.4f, 0.15f, 0.6f, "484C55", 14);
-        RoomBox("Chair base", 0.62f, 0.16f, 1.1f, 0.11f, "171A22", 14);
-        RoomBox("Wheel", 0.13f, 0.1f, 0.15f, 0.17f, "11131B", 15);
-        RoomBox("Wheel", 1.11f, 0.1f, 0.15f, 0.17f, "11131B", 15);
-
-        RoomBox("Wardrobe", 7.6f, 2.65f, 3.3f, 5.3f, "60432F", 5);
-        RoomBox("Wardrobe door", 6.82f, 2.64f, 1.46f, 5.05f, "89603F", 6);
-        RoomBox("Wardrobe door", 8.38f, 2.64f, 1.46f, 5.05f, "795236", 6);
-        RoomBox("Handle", 7.38f, 2.4f, 0.08f, 0.53f, "C2B495", 7);
-        RoomBox("Handle", 7.82f, 2.4f, 0.08f, 0.53f, "C2B495", 7);
-
-        RoomBox("Exit door", -8, 1.75f, 1.9f, 3.5f, "47342D", 5);
-        RoomBox("Exit door panel", -8, 1.75f, 1.65f, 3.3f, "805B41", 6);
-        RoomBox("Door handle", -7.4f, 1.6f, 0.18f, 0.18f, "D2AF73", 7);
-
-        RoomBox("Shelf", 2.2f, 5.45f, 4, 0.14f, "946842", 5);
-        for (int i = 0; i < 8; i++)
-            RoomBox("Book", 0.55f + i * 0.23f, 5.85f, 0.2f, 0.7f, i % 2 == 0 ? "833C39" : "B69358", 6);
+        // Плавающие пылинки в свете монитора и окна
+        roomDust.Clear();
+        roomDustSR.Clear();
+        roomDustData.Clear();
+        for (int i = 0; i < 16; i++)
+        {
+            float dx = Random.Range(-8.2f, 8.2f);
+            float dy = Random.Range(0.5f, 7.6f);
+            float sz = Random.Range(0.045f, 0.085f);
+            GameObject d = new GameObject("SaveRoom Dust " + i);
+            d.transform.position = new Vector3(dx, roomY + dy, 0f);
+            d.transform.localScale = new Vector3(sz, sz, 1f);
+            SpriteRenderer dsr = d.AddComponent<SpriteRenderer>();
+            dsr.sprite = pixel;
+            dsr.color = i % 3 == 0
+                ? new Color(0.58f, 0.96f, 0.78f, 0.34f)
+                : new Color(0.76f, 0.88f, 1f, 0.28f);
+            dsr.sortingOrder = 16;
+            roomDust.Add(d.transform);
+            roomDustSR.Add(dsr);
+            roomDustData.Add(new Vector4(dx, dy, Random.Range(0.22f, 0.52f), Random.Range(0f, 6.28f)));
+        }
     }
 
     void AddEntrance(int area, float x, float y)
@@ -511,6 +488,8 @@ public class BogdanSaveRoom : MonoBehaviour
         PlayerPrefs.Save();
         if (BogdanShop.Instance != null)
             BogdanShop.Instance.SaveShopState();
+        if (BogdanForge.Instance != null)
+            BogdanForge.Instance.SaveForgeState();
         Debug.Log("GAME SAVED");
     }
 
@@ -554,6 +533,8 @@ public class BogdanSaveRoom : MonoBehaviour
             BogdanShop.Instance.OnExitShop();
             BogdanShop.Instance.LoadShopState();
         }
+        if (BogdanForge.Instance != null)
+            BogdanForge.Instance.LoadForgeState();
         if (BogdanGifts.Instance != null)
             BogdanGifts.Instance.ClearMissilesPublic();
         if (BogdanHollowCombat.Instance != null)
@@ -783,7 +764,7 @@ public class BogdanSaveRoom : MonoBehaviour
 
         if (!inside)
         {
-            if (!BogdanStoryAndZones.IsInDialogue && !BogdanStoryAndZones.IsInCustomZone)
+            if (!BogdanStoryAndZones.IsInDialogue && !BogdanStoryAndZones.IsInCustomZone && !BogdanForge.IsOpen)
             {
                 Entrance entrance = NearbyEntrance();
                 if (entrance != null && interact && cooldown <= 0)
@@ -803,7 +784,25 @@ public class BogdanSaveRoom : MonoBehaviour
             if (monitorSR == null)
                 monitorSR = monitor.GetComponent<SpriteRenderer>();
             if (monitorSR != null)
-                monitorSR.color = Color.Lerp(C("315C98"), C("497DB4"), glow);
+                monitorSR.color = new Color(0.26f, Mathf.Lerp(0.84f, 0.98f, glow), Mathf.Lerp(0.56f, 0.72f, glow), Mathf.Lerp(0.22f, 0.34f, glow));
+        }
+
+        // Плавное движение пылинок в Синей комнате
+        float tNow = Time.time;
+        for (int i = 0; i < roomDust.Count; i++)
+        {
+            Transform dtTr = roomDust[i];
+            if (dtTr == null) continue;
+            Vector4 d = roomDustData[i];
+            float x = d.x + Mathf.Sin(tNow * d.z + d.w) * 0.35f;
+            float y = roomY + 0.5f + Mathf.Repeat(d.y + tNow * d.z * 0.38f, 7.2f);
+            dtTr.position = new Vector3(x, y, 0f);
+            if (roomDustSR[i] != null)
+            {
+                Color c = roomDustSR[i].color;
+                c.a = 0.14f + 0.20f * (0.5f + 0.5f * Mathf.Sin(tNow * 1.8f + d.w));
+                roomDustSR[i].color = c;
+            }
         }
 
         Vector3 pos = player.position;

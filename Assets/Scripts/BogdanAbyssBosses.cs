@@ -59,6 +59,7 @@ public class BogdanAbyssBosses : MonoBehaviour
     int bossMaxHP;
     bool bossSecondPhase;
     bool bossFacingRight = false;
+    BogdanBossScaling.BossScaleInfo activeScale;
     float bossFlashTimer;
     float bossPhaseTime;
     float bossAttackCooldown;
@@ -406,13 +407,14 @@ public class BogdanAbyssBosses : MonoBehaviour
     {
         CleanupActiveEncounter(true);
 
+        activeScale = BogdanBossScaling.GetBossScale();
         activeBoss = ActiveBoss.Megalodon;
-        bossMaxHP = 28;
+        bossMaxHP = BogdanBossScaling.ScaleHP(28, activeScale);
         bossHP = bossMaxHP;
         bossSecondPhase = false;
         bossFacingRight = false;
         bossPhaseTime = 0f;
-        bossAttackCooldown = 1.0f;
+        bossAttackCooldown = 1.0f * activeScale.cooldownMult;
         attackIndex = 0;
         currentAttack = -1;
         attackStage = 0;
@@ -441,13 +443,14 @@ public class BogdanAbyssBosses : MonoBehaviour
     {
         CleanupActiveEncounter(true);
 
+        activeScale = BogdanBossScaling.GetBossScale();
         activeBoss = ActiveBoss.Poseidon;
-        bossMaxHP = 42;
+        bossMaxHP = BogdanBossScaling.ScaleHP(42, activeScale);
         bossHP = bossMaxHP;
         bossSecondPhase = false;
         bossFacingRight = false;
         bossPhaseTime = 0f;
-        bossAttackCooldown = 1.1f;
+        bossAttackCooldown = 1.1f * activeScale.cooldownMult;
         attackIndex = 0;
         currentAttack = -1;
         attackStage = 0;
@@ -622,7 +625,7 @@ public class BogdanAbyssBosses : MonoBehaviour
                 {
                     currentAttack = -1;
                     attackStage = 0;
-                    bossAttackCooldown = 0.85f;
+                    bossAttackCooldown = 0.85f * activeScale.cooldownMult;
                 }
             }
         }
@@ -662,7 +665,7 @@ public class BogdanAbyssBosses : MonoBehaviour
                     bossRoot.rotation = Quaternion.identity;
                     currentAttack = -1;
                     attackStage = 0;
-                    bossAttackCooldown = 0.95f;
+                    bossAttackCooldown = 0.95f * activeScale.cooldownMult;
                 }
             }
         }
@@ -714,7 +717,7 @@ public class BogdanAbyssBosses : MonoBehaviour
                 {
                     currentAttack = -1;
                     attackStage = 0;
-                    bossAttackCooldown = 0.65f;
+                    bossAttackCooldown = 0.65f * activeScale.cooldownMult;
                 }
             }
         }
@@ -735,7 +738,7 @@ public class BogdanAbyssBosses : MonoBehaviour
             bossFacingRight = fromLeft;
             bossSR.flipX = !bossFacingRight;
             attackVel = new Vector3(fromLeft ? 19.5f : -19.5f, 0f, 0f);
-            stageTimer = 0.55f;
+            stageTimer = BogdanBossScaling.ScaleTelegraph(0.55f, activeScale);
 
             SpawnTelegraphLine(attackStartPos, attackTargetPos, 0.42f, new Color(1f, 0.18f, 0.18f, 0.65f));
         }
@@ -746,7 +749,7 @@ public class BogdanAbyssBosses : MonoBehaviour
             attackTargetPos = new Vector3(tx, AbyssY + 10.2f, 0f);
             bossFacingRight = player.position.x >= bossRoot.position.x;
             bossSR.flipX = !bossFacingRight;
-            stageTimer = 0.60f;
+            stageTimer = BogdanBossScaling.ScaleTelegraph(0.60f, activeScale);
 
             SpawnTelegraphRect(new Vector3(tx, AbyssY + 4.8f, 0f), new Vector2(2.6f, 9.8f), new Color(1f, 0.18f, 0.24f, 0.38f));
         }
@@ -757,7 +760,7 @@ public class BogdanAbyssBosses : MonoBehaviour
             attackTargetPos = new Vector3(fromLeft ? MegalodonMaxX - 3.5f : MegalodonMinX + 3.5f, AbyssY + 2.6f, 0f);
             bossFacingRight = fromLeft;
             bossSR.flipX = !bossFacingRight;
-            stageTimer = 0.55f;
+            stageTimer = BogdanBossScaling.ScaleTelegraph(0.55f, activeScale);
 
             SpawnTelegraphLine(attackStartPos, attackTargetPos, 0.36f, new Color(1f, 0.28f, 0.18f, 0.62f));
         }
@@ -846,7 +849,7 @@ public class BogdanAbyssBosses : MonoBehaviour
                     bossRoot.rotation = Quaternion.identity;
                     currentAttack = -1;
                     attackStage = 0;
-                    bossAttackCooldown = bossSecondPhase ? 0.75f : 1.1f;
+                    bossAttackCooldown = (bossSecondPhase ? 0.75f : 1.1f) * activeScale.cooldownMult;
                 }
             }
         }
@@ -879,7 +882,7 @@ public class BogdanAbyssBosses : MonoBehaviour
                     game.SpawnWaterBubbles(origin, 6);
                     currentAttack = -1;
                     attackStage = 0;
-                    bossAttackCooldown = bossSecondPhase ? 0.85f : 1.25f;
+                    bossAttackCooldown = (bossSecondPhase ? 0.85f : 1.25f) * activeScale.cooldownMult;
                 }
             }
         }
@@ -894,7 +897,7 @@ public class BogdanAbyssBosses : MonoBehaviour
                     SpawnGeyserWave(bossSecondPhase ? 4 : 3, 0f);
                     currentAttack = -1;
                     attackStage = 0;
-                    bossAttackCooldown = bossSecondPhase ? 1.0f : 1.4f;
+                    bossAttackCooldown = (bossSecondPhase ? 1.0f : 1.4f) * activeScale.cooldownMult;
                 }
             }
         }
@@ -941,7 +944,7 @@ public class BogdanAbyssBosses : MonoBehaviour
 
                     currentAttack = -1;
                     attackStage = 0;
-                    bossAttackCooldown = 1.25f;
+                    bossAttackCooldown = 1.25f * activeScale.cooldownMult;
                 }
             }
         }
@@ -957,7 +960,7 @@ public class BogdanAbyssBosses : MonoBehaviour
         {
             bossFacingRight = player.position.x >= bossRoot.position.x;
             bossSR.flipX = !bossFacingRight;
-            stageTimer = 0.50f;
+            stageTimer = BogdanBossScaling.ScaleTelegraph(0.50f, activeScale);
             float dir = bossFacingRight ? 1f : -1f;
             Vector3 from = bossRoot.position + Vector3.up * 1.9f;
             Vector3 to = from + new Vector3(dir * 9.5f, 0f, 0f);
@@ -967,7 +970,7 @@ public class BogdanAbyssBosses : MonoBehaviour
         {
             bossFacingRight = player.position.x >= bossRoot.position.x;
             bossSR.flipX = !bossFacingRight;
-            stageTimer = 0.52f;
+            stageTimer = BogdanBossScaling.ScaleTelegraph(0.52f, activeScale);
 
             Vector3 origin = bossRoot.position + new Vector3(bossFacingRight ? 1.2f : -1.2f, 2.2f, 0f);
             Vector3 toPlayer = ((player.position + Vector3.up * 1.0f) - origin).normalized;
@@ -983,12 +986,12 @@ public class BogdanAbyssBosses : MonoBehaviour
         }
         else if (type == 2)
         {
-            // Сама волна гейзеров имеет собственный телеграф столбов 0.60с
+            // Сама волна гейзеров имеет собственный телеграф столбов (>= 0.42с)
             stageTimer = 0.12f;
         }
         else
         {
-            stageTimer = 0.55f;
+            stageTimer = BogdanBossScaling.ScaleTelegraph(0.55f, activeScale);
             bool goRight = bossRoot.position.x < (PoseidonMinX + PoseidonMaxX) * 0.5f;
             Vector3 from = bossRoot.position + Vector3.up * 1.8f;
             Vector3 to = new Vector3(goRight ? PoseidonMaxX - 2f : PoseidonMinX + 2f, from.y, 0f);
@@ -1103,7 +1106,7 @@ public class BogdanAbyssBosses : MonoBehaviour
                 telegraphGo = tel,
                 telegraphSR = tsr,
                 x = gx,
-                telegraphTimer = 0.60f,
+                telegraphTimer = BogdanBossScaling.ScaleTelegraph(0.60f, activeScale),
                 activeTimer = 0.92f,
                 maxActiveTimer = 0.92f,
                 active = false
@@ -1270,35 +1273,39 @@ public class BogdanAbyssBosses : MonoBehaviour
             megalodonDefeated = true;
             CleanupActiveEncounter(true);
 
-            int gold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(40) : 40;
+            int baseGold = BogdanBossScaling.ScaleReward(40, activeScale);
+            int gold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(baseGold) : baseGold;
+            int xp = BogdanBossScaling.ScaleReward(60, activeScale);
             if (expansion != null)
             {
                 expansion.Coins += gold;
                 expansion.HP = maxHP;
             }
             if (adventure != null)
-                adventure.PublicAddXP(60);
+                adventure.PublicAddXP(xp);
             if (hollow != null)
                 hollow.AddSoul(35f);
 
             if (BogdanShop.Instance != null)
                 BogdanShop.Instance.OnBossDefeated(22, 43.5f, AbyssY, "МЕГАЛОДОН");
 
-            ShowBanner("МЕГАЛОДОН ПОВЕРЖЕН!\n+" + gold + " ЗОЛОТА, ХП ВОССТАНОВЛЕНО — ПОРТАЛ В ЛАВКУ И ПУТЬ К ПОСЕЙДОНУ ОТКРЫТЫ", 4.2f);
+            ShowBanner("МЕГАЛОДОН ПОВЕРЖЕН!\n+" + gold + " ЗОЛОТА, +" + xp + " ОПЫТА, ХП ВОССТАНОВЛЕНО — ПОРТАЛ В ЛАВКУ И ПУТЬ К ПОСЕЙДОНУ ОТКРЫТЫ", 4.2f);
         }
         else if (defeatedBoss == ActiveBoss.Poseidon)
         {
             poseidonDefeated = true;
             CleanupActiveEncounter(true);
 
-            int gold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(100) : 100;
+            int baseGold = BogdanBossScaling.ScaleReward(100, activeScale);
+            int gold = BogdanShop.Instance != null ? BogdanShop.Instance.ScaleGold(baseGold) : baseGold;
+            int xp = BogdanBossScaling.ScaleReward(120, activeScale);
             if (expansion != null)
             {
                 expansion.Coins += gold;
                 expansion.HP = maxHP;
             }
             if (adventure != null)
-                adventure.PublicAddXP(120);
+                adventure.PublicAddXP(xp);
             if (hollow != null)
                 hollow.AddSoul(50f);
 
@@ -1308,7 +1315,7 @@ public class BogdanAbyssBosses : MonoBehaviour
             if (BogdanShop.Instance != null)
                 BogdanShop.Instance.OnBossDefeated(22, 76.0f, AbyssY, "ПОСЕЙДОН");
 
-            ShowBanner("ПОСЕЙДОН ПОВЕРЖЕН!\n+" + gold + " ЗОЛОТА, +120 ОПЫТА — ОТКРЫТЫ ПОРТАЛЫ В ЛАВКУ И НА ХУТОР", 4.5f);
+            ShowBanner("ПОСЕЙДОН ПОВЕРЖЕН!\n+" + gold + " ЗОЛОТА, +" + xp + " ОПЫТА — ОТКРЫТЫ ПОРТАЛЫ В ЛАВКУ И НА ХУТОР", 4.5f);
         }
     }
 
@@ -1346,7 +1353,8 @@ public class BogdanAbyssBosses : MonoBehaviour
 
         abyssInvulnerable = 0.92f;
         abyssHurtFlash = 0.36f;
-        expansion.HP -= 1;
+        int dmg = Mathf.Clamp(activeScale.bossDamage, 1, BogdanBossScaling.MaxBossDamage);
+        expansion.HP -= dmg;
 
         if (fxSource != null && hurtClip != null)
             fxSource.PlayOneShot(hurtClip, 0.85f);
@@ -1544,7 +1552,7 @@ public class BogdanAbyssBosses : MonoBehaviour
 
             BogdanUITheme.DrawBossHPBar(
                 key,
-                title,
+                BogdanBossScaling.FormatBossName(title, activeScale.tier),
                 bossHP,
                 bossMaxHP,
                 bossSecondPhase,
